@@ -49,6 +49,18 @@ table{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:16px}
 td{padding:7px 4px;border-bottom:1px solid #efe4cc1a}td:last-child{text-align:right;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 #load{position:fixed;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;background:#0b0603;z-index:6;font:400 30px "Pirata One",serif;text-align:center;padding:20px}
 #load small{font:16px "Alegreya Sans";color:var(--mute)}
+#start{z-index:4;background:radial-gradient(120% 80% at 50% 30%,#000a,#000e)}
+#start .sheet{text-align:center}
+#start h1{font:400 44px/1 "Pirata One",serif;margin:4px 0 4px}
+#start .tag{color:var(--mute);margin:0 0 16px}
+.modes{display:grid;gap:10px}
+.modes .btn{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.modes .btn small{font:500 13px "Alegreya Sans";opacity:.75}
+.acct{margin-top:16px;padding-top:12px;border-top:1px solid #efe4cc1f;color:var(--mute);font-size:14px}
+.field{display:grid;gap:4px;text-align:left;margin:0 0 10px}
+.field input{font:16px "Alegreya Sans";min-height:46px;border-radius:10px;border:1px solid #efe4cc40;background:#00000040;color:var(--ink);padding:0 12px}
+.field input:focus-visible{outline:3px solid var(--me);outline-offset:1px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -93,11 +105,30 @@ td{padding:7px 4px;border-bottom:1px solid #efe4cc1a}td:last-child{text-align:ri
  </table>
  <p>Przykład: cztery czwórki dają 800, pięć czwórek 1600.</p>
  <button class="btn p" id="closeMenu" style="width:100%;margin-top:6px">Do gry</button>
+ <button class="btn" id="toStart" style="width:100%;margin-top:10px;background:#2b1e14;color:var(--ink)">Menu główne (zmień tryb)</button>
+</div></div>
+
+<div class="ov" id="start"><div class="sheet">
+ <h1>Kości w karczmie</h1>
+ <p class="tag">Wybierz, z kim grasz</p>
+ <div class="modes" id="modes">
+  <button class="btn p" id="playAi">Graj z karczmarzem<small>Ty przeciwko komputerowi</small></button>
+  <button class="btn p" id="playLocal">Dwóch graczy na jednym telefonie<small>Podajecie sobie telefon</small></button>
+  <button class="btn" disabled>Szybka gra online<small>Losowy przeciwnik · wkrótce</small></button>
+  <button class="btn" disabled>Pokój ze znajomym<small>Kod lub link do pokoju · wkrótce</small></button>
+ </div>
+ <form id="localForm" hidden>
+  <label class="field">Gracz 1 (zaczyna)<input id="n1" maxlength="16" placeholder="Gracz 1" autocomplete="off"></label>
+  <label class="field">Gracz 2<input id="n2" maxlength="16" placeholder="Gracz 2" autocomplete="off"></label>
+  <div class="two"><button type="button" class="btn" id="localBack" style="background:#2b1e14;color:var(--ink)">Wstecz</button><button class="btn s" type="submit">Zaczynamy</button></div>
+ </form>
+ <p class="acct">Konto i nick: logowanie przez Google pojawi się razem z grą online.</p>
 </div></div>
 
 <div class="ov" id="end"><div class="sheet" style="text-align:center">
  <h2 id="endT"></h2><p id="endP"></p>
  <button class="btn p" id="again" style="width:100%;margin-top:10px">Jeszcze raz</button>
+ <button class="btn" id="endMenu" style="width:100%;margin-top:10px;background:#2b1e14;color:var(--ink)">Menu główne</button>
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -443,12 +474,13 @@ function syncMeshes(dt){
 function syncWorld(){D.forEach(d=>{if((d.kept||d.parked)&&d.inWorld){world.remove(d.body);d.inWorld=false}})}
 
 /* kamera dopasowana do wolnego miejsca między napisem a przyciskami */
-const tgt=new T.Vector3(0,0,.3),EL=57*Math.PI/180;
+const tgt=new T.Vector3(0,0,0),EL=57*Math.PI/180;let camR=30,camAz=0;
+function placeCam(){camera.position.set(tgt.x+Math.sin(camAz)*Math.cos(EL)*camR,tgt.y+Math.sin(EL)*camR,tgt.z+Math.cos(camAz)*Math.cos(EL)*camR);camera.lookAt(tgt)}
 const fitPts=[];for(const x of [-BW/2,BW/2])for(const z of [-BL/2,BL/2])for(const y of [BASE,RH])fitPts.push(new T.Vector3(x,y,z));
 function fit(){
   const W=innerWidth,H=innerHeight;renderer.setSize(W,H,false);camera.aspect=W/H;camera.clearViewOffset();
   const top=$('#msg').getBoundingClientRect().bottom-4,bot=$('.acts').getBoundingClientRect().top-10,rh=Math.max(120,bot-top),rw=W*.98;
-  const place=r=>{camera.position.set(tgt.x,tgt.y+Math.sin(EL)*r,tgt.z+Math.cos(EL)*r);camera.lookAt(tgt);camera.updateProjectionMatrix();camera.updateMatrixWorld()};
+  const place=r=>{camR=r;placeCam();camera.updateProjectionMatrix();camera.updateMatrixWorld()};
   const bbox=()=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;fitPts.forEach(p=>{const v=p.clone().project(camera),x=(v.x+1)/2*W,y=(1-v.y)/2*H;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});return {x0,x1,y0,y1}};
   let lo=5,hi=120;for(let i=0;i<34;i++){const m=(lo+hi)/2;place(m);const b=bbox();if(b.x1-b.x0<=rw&&b.y1-b.y0<=rh)hi=m;else lo=m}
   place(hi);const b=bbox();camera.setViewOffset(W,H,0,(b.y0+b.y1)/2-(top+bot)/2,W,H);
@@ -456,7 +488,7 @@ function fit(){
 /* wskazywanie kości palcem: najbliższa kość do promienia */
 const ray=new T.Raycaster(),ndc=new T.Vector2();
 canvas.addEventListener('pointerdown',e=>{
-  if(!S||S.cur!==0||S.phase!=='pick'||S.busy)return;
+  if(!S||!human(S.cur)||S.phase!=='pick'||S.busy)return;
   const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
   ray.setFromCamera(ndc,camera);
   let best=null,bd=.95;D.forEach(d=>{if(d.kept||d.parked)return;const dist=ray.ray.distanceToPoint(d.mesh.position);if(dist<bd){bd=dist;best=d}});
@@ -466,7 +498,9 @@ canvas.addEventListener('pointerdown',e=>{
 window.__kosci={dice:()=>D.map((d,i)=>{const v=d.mesh.position.clone().project(camera);return {i,v:d.v,kept:d.kept,parked:d.parked,sel:d.sel,x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight}}),state:()=>S};
 
 /* ================= LOGIKA GRY ================= */
-let S;
+let S,MODE='ai',LNAMES=['Gracz 1','Gracz 2'];
+const human=p=>MODE==='local'||p===0;
+const NM=p=>MODE==='local'?LNAMES[p]:(p?'Karczmarz':'Ty');
 const active=()=>S.dice.filter(d=>!d.kept);
 const selVals=()=>S.dice.filter(d=>d.sel&&!d.kept).map(d=>d.v);
 function msg(t,bad){const m=$('#msg');m.textContent=t;m.classList.toggle('bad',!!bad)}
@@ -478,8 +512,8 @@ function render(){
   $('#selPts').textContent=ss>0?ss:0;$('#goal').textContent=S.target;
   $('#stats').textContent=`Bilans: wygrane ${stats.w}, przegrane ${stats.l}.`;
   syncWorld();
-  $('#newBtn').disabled=$('#target').disabled=S.busy&&S.phase!=='over';
-  const mine=S.cur===0&&!S.busy,rb=$('#rollBtn'),bb=$('#bankBtn');
+  $('#newBtn').disabled=$('#target').disabled=$('#toStart').disabled=S.busy&&S.phase!=='over';
+  const mine=human(S.cur)&&!S.busy,rb=$('#rollBtn'),bb=$('#bankBtn');
   if(S.phase==='start'){rb.textContent='Rzuć kośćmi';rb.disabled=!mine;bb.textContent='Zapisz punkty';bb.disabled=true}
   else if(S.phase==='pick'){
     const ok=mine&&ss>0,left=(active().length-sv.length)||6;
@@ -497,7 +531,7 @@ async function roll(){
   await throwDice(act);
   if(!options(act.map(d=>d.v)).length){
     S.phase='farkle';render();
-    msg(`${S.cur?'Karczmarz pudłuje':'Pudło'}! Nic nie punktuje, przepada ${S.turn} pkt.`,true);
+    msg(MODE==='local'?`${NM(S.cur)}: pudło! Nic nie punktuje, przepada ${S.turn} pkt.`:`${S.cur?'Karczmarz pudłuje':'Pudło'}! Nic nie punktuje, przepada ${S.turn} pkt.`,true);
     await wait(1900);nextTurn();return false;
   }
   S.phase='pick';render();return true;
@@ -512,20 +546,20 @@ function commit(){
 function clearTable(){S.dice.forEach(d=>{if(d.kept)d.parked=true;d.kept=false;d.sel=false})}
 async function bank(){
   commit();const p=S.cur;S.scores[p]+=S.turn;
-  msg(`${p?'Karczmarz zapisuje':'Zapisujesz'} ${S.turn} pkt.`);
+  msg(MODE==='local'?`${NM(p)} zapisuje ${S.turn} pkt.`:`${p?'Karczmarz zapisuje':'Zapisujesz'} ${S.turn} pkt.`);
   S.turn=0;S.phase='banked';render();
   if(S.scores[p]>=S.target){
-    S.phase='over';S.busy=false;p?stats.l++:stats.w++;saveStats();render();
+    S.phase='over';S.busy=false;if(MODE==='ai'){p?stats.l++:stats.w++;saveStats()}render();
     await wait(900);
-    $('#endT').textContent=p?'Karczmarz wygrywa':'Wygrałeś!';
-    $('#endP').textContent=p?`${S.scores[1]} do ${S.scores[0]}. Kości bywają złośliwe.`:`${S.scores[0]} do ${S.scores[1]}. Karczmarz stawia kolejkę.`;
+    $('#endT').textContent=MODE==='local'?`${NM(p)} wygrywa!`:(p?'Karczmarz wygrywa':'Wygrałeś!');
+    $('#endP').textContent=MODE==='local'?`${S.scores[p]} do ${S.scores[1-p]}. ${NM(1-p)} stawia kolejkę.`:(p?`${S.scores[1]} do ${S.scores[0]}. Kości bywają złośliwe.`:`${S.scores[0]} do ${S.scores[1]}. Karczmarz stawia kolejkę.`);
     $('#end').classList.add('show');return;
   }
   await wait(1300);nextTurn();
 }
 function nextTurn(){
   S.turn=0;clearTable();S.cur=1-S.cur;S.phase='start';S.busy=false;render();
-  if(S.cur===1)aiTurn();else msg('Twoja kolej. Rzuć kośćmi.');
+  if(MODE==='ai'&&S.cur===1)aiTurn();else msg(MODE==='local'?`${NM(S.cur)}: twoja kolej. Rzuć kośćmi.`:'Twoja kolej. Rzuć kośćmi.');
 }
 async function aiTurn(){
   S.busy=true;msg('Karczmarz potrząsa kubkiem…');render();await wait(900);
@@ -552,17 +586,20 @@ async function aiTurn(){
 function newGame(){
   if(S&&S.busy&&S.phase!=='over')return;
   S={scores:[0,0],cur:0,turn:0,dice:D,phase:'start',target:+$('#target').value,busy:false};
-  clearTable();$('#end').classList.remove('show');$('#menu').classList.remove('show');render();msg('Twoja kolej. Rzuć kośćmi.');
+  $('#c0 h3').textContent=NM(0);$('#c1 h3').textContent=NM(1);
+  $('#stats').hidden=MODE!=='ai';
+  clearTable();$('#end').classList.remove('show');$('#menu').classList.remove('show');render();
+  msg(MODE==='local'?`${NM(0)} zaczyna. Rzuć kośćmi.`:'Twoja kolej. Rzuć kośćmi.');
 }
 $('#rollBtn').addEventListener('click',async()=>{
-  if(S.cur!==0||S.busy)return;
+  if(!human(S.cur)||S.busy)return;
   if(S.phase==='start'){S.busy=true;await roll();S.busy=false;render();return}
   if(S.phase!=='pick'||scoreOf(selVals())<=0)return;
   S.busy=true;const hot=commit();render();
   if(hot){msg('Wszystkie kości punktują! Rzucasz znowu kompletem.');await wait(900)}else await wait(450);
   const ok=await roll();if(ok){S.busy=false;render()}
 });
-$('#bankBtn').addEventListener('click',()=>{if(S.cur!==0||S.busy||S.phase!=='pick'||scoreOf(selVals())<=0)return;S.busy=true;bank()});
+$('#bankBtn').addEventListener('click',()=>{if(!human(S.cur)||S.busy||S.phase!=='pick'||scoreOf(selVals())<=0)return;S.busy=true;bank()});
 $('#target').addEventListener('change',()=>{try{localStorage.setItem('kosci-target',$('#target').value)}catch(e){}newGame()});
 $('#newBtn').addEventListener('click',newGame);
 $('#again').addEventListener('click',newGame);
@@ -570,14 +607,27 @@ $('#menuBtn').addEventListener('click',()=>{render();$('#menu').classList.add('s
 $('#closeMenu').addEventListener('click',()=>$('#menu').classList.remove('show'));
 $('#menu').addEventListener('click',e=>{if(e.target.id==='menu')$('#menu').classList.remove('show')});
 
+/* ekran startowy */
+function showStart(){$('#end').classList.remove('show');$('#menu').classList.remove('show');$('#localForm').hidden=true;$('#modes').hidden=false;$('#start').classList.add('show')}
+function startMode(m){MODE=m;$('#start').classList.remove('show');S=null;newGame()}
+$('#playAi').addEventListener('click',()=>startMode('ai'));
+$('#playLocal').addEventListener('click',()=>{$('#modes').hidden=true;$('#localForm').hidden=false;$('#n1').focus()});
+$('#localBack').addEventListener('click',()=>{$('#localForm').hidden=true;$('#modes').hidden=false});
+$('#localForm').addEventListener('submit',e=>{e.preventDefault();
+  const clean=s=>s.replace(/\s+/g,' ').trim().slice(0,16);
+  LNAMES=[clean($('#n1').value)||'Gracz 1',clean($('#n2').value)||'Gracz 2'];if(LNAMES[0]===LNAMES[1])LNAMES[1]+=' (2)';startMode('local')});
+$('#toStart').addEventListener('click',()=>{if(S&&S.busy&&S.phase!=='over')return;showStart()});
+$('#endMenu').addEventListener('click',showStart);
+
 /* start */
-newGame();fit();
+MODE='ai';newGame();fit();showStart();
 let rz=null;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(fit,150)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{try{fit()}catch(e){}});
 let last=performance.now(),first=true;
 function frame(now){
   const dt=Math.min(.25,(now-last)/1000);last=now;const t=now/1000;
   stepPhysics(dt);syncMeshes(dt);
+  const az=MODE==='local'&&S&&S.cur===1?Math.PI:0;if(Math.abs(camAz-az)>.001){camAz+=(az-camAz)*(1-Math.exp(-dt*4));placeCam()}
   const f=1+.07*Math.sin(t*11.3)+.05*Math.sin(t*23.7+1.3)+.03*Math.sin(t*41.1);
   point.intensity=2.2*f;spot.intensity=2.4*f;flame.scale.set(.34*(2-f),.7*f,1);glow.material.opacity=.5*f;
   renderer.render(scene,camera);
