@@ -74,8 +74,12 @@ td{padding:7px 4px;border-bottom:1px solid #efe4cc1a}td:last-child{text-align:ri
 .msgrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;position:relative}
 #shoutBtn{pointer-events:auto;width:46px;height:46px;border-radius:50%;border:1px solid #efe4cc40;background:#140c07e6;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 10px #0008;margin-top:4px}
 #shoutBtn:focus-visible{outline:3px solid var(--me)}
-#shoutList{pointer-events:auto;position:relative;z-index:4;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#1b120af5;border:1px solid var(--gold);border-radius:14px;padding:8px;margin-top:6px;box-shadow:0 10px 24px #000c;max-height:46vh;overflow:auto}
+#shoutList{pointer-events:auto;position:relative;z-index:4;display:block;background:#1b120af5;border:1px solid var(--gold);border-radius:14px;padding:8px;margin-top:6px;box-shadow:0 10px 24px #000c;max-height:46vh;overflow:auto}
 #shoutList[hidden]{display:none}
+#shoutList .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#shoutList .stabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:8px}
+#shoutList .stabs button{min-height:38px;text-align:center;font-size:13px;padding:4px;border-radius:999px}
+#shoutList .stabs button[aria-pressed=true]{background:var(--gold);color:#2a1a08;border-color:var(--gold)}
 #shoutList button{min-height:44px;border-radius:10px;border:1px solid #efe4cc26;background:#2b1e14;color:var(--ink);font:600 14px/1.2 "Alegreya Sans";padding:6px 8px;text-align:left;cursor:pointer}
 .bubs{position:relative;height:0;z-index:3}
 .bub{position:absolute;top:2px;left:4px;max-width:62%;background:#f3e9d2;color:#2a170a;font:700 15px/1.25 "Alegreya Sans";padding:8px 12px;border-radius:14px 14px 14px 4px;box-shadow:0 6px 16px #000a;opacity:0;transform:translateY(-6px) scale(.9);transform-origin:top left;transition:opacity .25s,transform .25s;pointer-events:none}
@@ -466,7 +470,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.9';
+const VERSION='1.10';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -913,7 +917,13 @@ function nextTurn(){
   if(MODE==='ai'&&S.cur===1)aiTurn();else msg(MODE==='local'?`${NM(S.cur)}: twoja kolej. Rzuć kośćmi.`:'Twoja kolej. Rzuć kośćmi.');
 }
 /* okrzyki i komentarze karczmarza */
-const SHOUTS=['Na moją brodę, cóż za rzut!','Szczęście ci sprzyja, waćpanie!','Kości dziś łaskawe!','Psiakrew, co za pech!','Niechże cię gęsi zadziobią!','Jeszcze się odegram!','Lej piwa, karczmarzu!','Toś mnie przyskrzynił!','Ha! A nie mówiłem?','Czary to, nie kości!','Rzucaj, waćpan, nie mędrkuj!','Dzięki za zacną grę!'];
+const SHOUT_CATS=[
+  ['Pochwała',['Na moją brodę, cóż za rzut!','Szczęście ci sprzyja, waćpanie!','Kości dziś łaskawe!','Zacna tura, chwalę!','Mistrzowski rzut!','Niech ci grosz płynie!']],
+  ['Pech',['Psiakrew, co za pech!','Niechże cię gęsi zadziobią!','Toś mnie przyskrzynił!','Czary to, nie kości!','Kości mnie nie kochają…','A niech to kaczki zdziobią!']],
+  ['Zaczepki',['Jeszcze się odegram!','Ha! A nie mówiłem?','Rzucaj, waćpan, nie mędrkuj!','Drżyj, bo idę po swoje!','Grosz twój będzie mój!','Toż to gra dla dziatek!']],
+  ['Przy stole',['Lej piwa, karczmarzu!','Zdrowie waszmości!','Witam przy stole!','Daj chwilę, myślę…','Dzięki za zacną grę!','Jeszcze jedna partyjka?']]
+];
+const SHOUTS=SHOUT_CATS.flatMap(c=>c[1]);let shoutCat=+(localStorage.getItem('kosci-shoutcat')||0)||0;
 const KQ={
   reply:['Gadaj zdrów, waćpanie!','Kości nie słuchają gadania.','Hehe, zobaczym, kto się zaśmieje na końcu.','Dolej se piwa i rzucaj.','Słowa jak z kufla, puste!','A cóż mi tu dworujesz?'],
   myFarkle:['Tfu, a niech to licho!','Kości mnie zdradziły!','Ech, przeklęte kostki…'],
@@ -936,8 +946,10 @@ function shout(i){
   if(MODE==='ai'&&Math.random()<.55)setTimeout(()=>bubble(1,pickQ(KQ.reply)),1300);
 }
 $('#shoutBtn').addEventListener('click',e=>{e.stopPropagation();const l=$('#shoutList');l.hidden=!l.hidden});
-$('#shoutList').innerHTML=SHOUTS.map((s,i)=>`<button type="button" data-i="${i}">${s}</button>`).join('');
-$('#shoutList').addEventListener('click',e=>{const b=e.target.closest('button');if(b)shout(+b.dataset.i)});
+function shoutRender(){let off=0;for(let c=0;c<shoutCat;c++)off+=SHOUT_CATS[c][1].length;
+  $('#shoutList').innerHTML='<div class="stabs">'+SHOUT_CATS.map((c,i)=>`<button type="button" data-c="${i}" aria-pressed="${i===shoutCat}">${c[0]}</button>`).join('')+'</div><div class="sgrid">'+SHOUT_CATS[shoutCat][1].map((s,i)=>`<button type="button" data-i="${off+i}">${s}</button>`).join('')+'</div>'}
+shoutRender();
+$('#shoutList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c!=null){shoutCat=+b.dataset.c;try{localStorage.setItem('kosci-shoutcat',shoutCat)}catch(_){}shoutRender();return}shout(+b.dataset.i)});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#shoutList,#shoutBtn'))$('#shoutList').hidden=true});
 
 /* samouczek */
