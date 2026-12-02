@@ -295,6 +295,10 @@ function faceTex(v){return tex(cvs(128,128,(g)=>{
 const floorM=std({map:floorT,roughness:.82});
 const sideM=std({map:sideT,roughness:.78}),endM=std({map:endT,roughness:.78});
 const grooveM=std({color:0x170d06,roughness:.95});
+const feltT=tex(cvs(256,64,(g,w,hh)=>{const R=rng(77);g.fillStyle='#5a161b';g.fillRect(0,0,w,hh);
+  for(let i=0;i<5000;i++){const v=R();g.fillStyle=v<.5?`rgba(0,0,0,${.08+R()*.12})`:`rgba(255,160,150,${.03+R()*.05})`;g.fillRect(R()*w,R()*hh,1+R()*2.5,1)}
+  const sh=g.createLinearGradient(0,0,0,hh);sh.addColorStop(0,'rgba(0,0,0,.45)');sh.addColorStop(.3,'rgba(0,0,0,0)');sh.addColorStop(.7,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.45)');g.fillStyle=sh;g.fillRect(0,0,w,hh)}));
+const feltM=std({map:feltT,roughness:1,color:0xffffff,emissive:0x0c0102});
 const ironM=std({map:ironT,color:0xb8b8c0,metalness:.75,roughness:.5});
 const tableM=std({map:tableT,roughness:.88});
 
@@ -313,7 +317,7 @@ for(const s of [-1,1]){
   const z=s*(BL/2-ER/2),seg=(FW-GW)/2,lip=(ER-GD)/2;
   for(const t of [-1,1])add(boxG(seg,RT,ER),endM,t*(GW/2+seg/2),BASE+RT/2,z);
   for(const t of [-1,1])add(boxG(GW,RT,lip),endM,0,BASE+RT/2,z+t*(GD/2+lip/2));
-  add(boxG(GW,-BASE,GD),grooveM,0,BASE/2,z,false,true);
+  add(boxG(GW,-BASE,GD),[grooveM,grooveM,feltM,grooveM,grooveM,grooveM],0,BASE/2,z,false,true);
 }
 /* okucia i nity */
 const rivetG=new T.SphereGeometry(.075,10,6);
