@@ -130,6 +130,26 @@ table.stats td{font-size:15px}
 .dstreak{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0}.dd{background:#00000040;border:1px solid #efe4cc22;border-radius:10px;padding:6px 0;text-align:center;line-height:1.05}.dd small{display:block;font-size:11px;font-weight:700;color:var(--mute)}.dd b{display:block;font:400 20px "Pirata One",serif;color:var(--ink)}.dd em{font-style:normal;font-size:10px;color:var(--mute)}.dd.done{opacity:.45}.dd.done b{color:var(--me)}.dd.today{border-color:var(--gold);background:#5a3f1a66;box-shadow:0 0 10px #e8b04b55}.dd.today b{color:var(--gold)}
 .qh{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px}.qh .lbl{margin:0}.qh small{color:var(--mute);font-size:12px}
 .qt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #efe4cc14}.qt b{font-size:15px;line-height:1.2;display:block}.qt small{color:var(--mute);font-size:12px}.qt .pbar{margin:5px 0 2px}.qt .btn{min-height:40px;min-width:74px;font-size:14px;padding:4px 10px}.qt .btn.xs{background:#2b1e14;color:var(--mute)}.qt .ok{color:var(--me);font-weight:700;font-size:13px}.qt.got{opacity:.6}
+#comic{position:fixed;inset:0;z-index:8;background:radial-gradient(circle at 50% 40%,#2a1a0e,#0a0604);display:none;align-items:center;justify-content:center;padding:12px}
+#comic.show{display:flex}.cwrap{width:100%;max-width:520px;display:flex;flex-direction:column;gap:12px}
+.ctop{display:flex;justify-content:space-between;align-items:center;color:var(--gold)}.ctop b{font:400 24px/1.1 "Pirata One",serif}
+#comicSkip{background:none;border:1px solid #efe4cc44;color:var(--mute);border-radius:999px;padding:8px 14px;font:700 14px "Alegreya Sans";min-height:40px}
+#comicPanel{position:relative;aspect-ratio:3/2;background:#f4ecd8;border:5px solid #f4ecd8;outline:3px solid #1a0f08;box-shadow:0 10px 30px #000c;transform:rotate(-.6deg);overflow:hidden;cursor:pointer}
+#comicPanel.pop{animation:cpop .35s cubic-bezier(.2,1.3,.4,1)}@keyframes cpop{from{transform:rotate(-2deg) scale(.92);opacity:.3}to{transform:rotate(-.6deg) scale(1);opacity:1}}
+.cpanel{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ccap{position:absolute;left:0;bottom:0;max-width:80%;background:#ffe9a0;color:#1a0f08;border:2.5px solid #1a0f08;border-width:2.5px 2.5px 0 0;padding:6px 10px;font:italic 700 14px/1.25 "Alegreya Sans";z-index:2}
+.ccap.bot{left:auto;right:0;border-width:2.5px 0 0 2.5px}
+.cbub{position:absolute;top:3%;width:max-content;max-width:47%;background:#fff;color:#1a0f08;border:2.5px solid #1a0f08;border-radius:18px;padding:7px 11px;font:700 13px/1.22 "Alegreya Sans";z-index:2;box-shadow:2px 3px 0 #1a0f0866}
+.cbub::after{content:'';position:absolute;bottom:-12px;width:16px;height:14px;background:#fff;border:2.5px solid #1a0f08;border-top:0;border-left:0;clip-path:polygon(0 0,100% 0,100% 100%)}
+.cbub.r{right:2%}.cbub.l{left:2%}.cbub.one{max-width:64%}.cbub.r::after{right:26px;transform:skewX(25deg)}.cbub.l::after{left:26px;transform:scaleX(-1) skewX(25deg)}
+.cbot{display:flex;align-items:center;justify-content:space-between;gap:12px}.cbot .btn{min-width:150px}
+#comicDots{display:flex;gap:6px}#comicDots i{width:9px;height:9px;border-radius:50%;background:#efe4cc33}#comicDots i.on{background:var(--gold)}
+.sheet.camp{max-width:480px}.pmap{width:100%;height:auto;display:block;max-height:50vh;margin:0 auto}
+.mk{cursor:pointer}.mk .mkn{font:700 13px "Alegreya Sans",sans-serif;fill:#3a2410;paint-order:stroke;stroke:#f2e2b8;stroke-width:3px}.mk.lock{opacity:.55}.mk.lock .mkn{fill:#5a4a38}
+.mk .pulse{animation:mkp 1.4s ease-in-out infinite;transform-origin:center}@keyframes mkp{50%{opacity:.3;transform:scale(1.15)}}
+#campCard{margin:10px 0}.cc-h{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center}.cc-face{width:64px;height:120px;background:#00000035;border-radius:12px}
+.cc-h small{display:block;color:var(--mute);font-size:13px}.cc-h b{display:block;font:400 24px/1.1 "Pirata One",serif;color:var(--gold)}.cc-h span{display:block;font-size:14px;color:#e5d9c0;line-height:1.3;margin-top:2px}
+.cc-meta{display:flex;justify-content:space-between;gap:6px;margin-top:8px;font-size:13px;color:var(--mute)}.cc-meta b{color:var(--ink)}
 #rmStatus{color:var(--gold);font-weight:700}
 #shopTabs{display:grid;grid-template-columns:1fr 1fr;overflow:visible}#shopTabs button{width:100%}
 .chips button[data-v=all]{flex:1.7;font-size:14px}
@@ -222,6 +242,7 @@ table.stats td{font-size:15px}
  <p class="tag">Wybierz, z kim grasz</p>
  <div class="modes" id="modes">
   <button class="btn s" id="tutBtn">Samouczek<small>Partia z podpowiedziami</small></button>
+  <button class="btn p" id="campBtn">Kampania: Karczmy królestwa<small>Historia, mistrzowie, nagrody</small></button>
   <button class="btn p" id="playAi">Graj z karczmarzem<small>Ty przeciwko komputerowi</small></button>
   <button class="btn p" id="playLocal">Dwóch graczy na jednym telefonie<small>Podajecie sobie telefon</small></button>
   <button class="btn p" id="playRoom" data-sub="Online, kod lub link do pokoju" disabled>Gra ze znajomym<small>Wymaga zalogowania i nicku</small></button>
@@ -298,6 +319,19 @@ table.stats td{font-size:15px}
  <h2>Statystyki</h2>
  <div id="statList"></div>
  <button class="btn p" id="closeStat" style="width:100%;margin-top:12px">Wróć</button>
+</div></div>
+<div class="ov" id="campOv" style="z-index:6"><div class="sheet camp">
+ <h2>Karczmy królestwa</h2><p class="acctmsg" id="campProg"></p>
+ <div id="campMap"></div>
+ <div id="campCard"></div>
+ <button class="btn s" id="campPlay" type="button" style="width:100%">Zagraj</button>
+ <div class="two"><button class="btn p" id="campStory" type="button">Pokaż historię</button><button class="btn p" id="campBack" type="button">Menu główne</button></div>
+ <button class="btn s" id="campEnd" type="button" hidden style="width:100%;margin-top:10px">Zobacz zakończenie</button>
+</div></div>
+<div id="comic" role="dialog" aria-label="Historia"><div class="cwrap">
+ <div class="ctop"><b id="comicTitle"></b><button type="button" id="comicSkip">Pomiń</button></div>
+ <div id="comicPanel"></div>
+ <div class="cbot"><div id="comicDots"></div><button class="btn s" id="comicNext" type="button">Dalej</button></div>
 </div></div>
 <div class="ov" id="questOv" style="z-index:6"><div class="sheet">
  <h2>Nagroda dnia</h2>
@@ -647,7 +681,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.28';
+const VERSION='1.29';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -1013,16 +1047,17 @@ window.__kosci={dice:()=>D.map((d,i)=>{const v=d.mesh.position.clone().project(c
 function setFor(p){
   let skin='ivory',spec=[];
   if(MODE==='online'){skin=(ON&&ON.players[p]&&SKINS[ON.players[p].skin])?ON.players[p].skin:'ivory'}
+  else if(MODE==='ai'&&p===1&&CAMP){skin=CAMP.skin;spec=CAMP.spec.slice()}
   else if(MODE==='ai'&&p===1){skin='bone';if(S&&S.diff==='hard')spec=['szczesc','szczesc','szczesc']}
   else{skin=SAVE.skin||'ivory';if(MODE==='ai')spec=(SAVE.set||[]).filter(id=>SPECIAL[id]&&SAVE.owned.spec[id]).slice(0,3)}
   return [0,1,2,3,4,5].map(i=>i<spec.length?{style:spec[i],w:SPECIAL[spec[i]].w}:{style:skin,w:UNI});
 }
 function applySetFor(p){const s=setFor(p);D.forEach((d,i)=>{d.w=s[i].w;applyStyle(d,s[i].style)})}
 /* ================= LOGIKA GRY ================= */
-let S,MODE='ai',LNAMES=['Gracz 1','Gracz 2'];
+let S,MODE='ai',LNAMES=['Gracz 1','Gracz 2'],CAMP=null;
 const ME=()=>MODE==='online'&&ON?ON.me:0;
 const human=p=>MODE==='local'||(MODE==='online'?!!ON&&p===ON.me:p===0);
-const NM=p=>MODE==='local'?LNAMES[p]:MODE==='online'?((ON&&ON.players[p]&&ON.players[p].nick)||'Gracz '+(p+1)):(p?'Karczmarz':(NICK||'Ty'));
+const NM=p=>MODE==='local'?LNAMES[p]:MODE==='online'?((ON&&ON.players[p]&&ON.players[p].nick)||'Gracz '+(p+1)):(p?(CAMP?CAMP.name:'Karczmarz'):(NICK||'Ty'));
 const active=()=>S.dice.filter(d=>!d.kept);
 const selVals=()=>S.dice.filter(d=>d.sel&&!d.kept).map(d=>d.v);
 function msg(t,bad){const m=$('#msg');m.textContent=t;m.classList.toggle('bad',!!bad)}
@@ -1055,7 +1090,7 @@ async function roll(forced){
   await throwDice(act,forced);
   if(!options(act.map(d=>d.v)).length){
     S.phase='farkle';if(TUT)TUT.farkle=S.cur===0;render();kSay(S.cur?'myFarkle':'yourFarkle');if(S.cur===ME()&&!TUT){stat('farkles');S.farkle0=true;saveGame()}vibe([90,60,90]);
-    msg(MODE!=='ai'?`${NM(S.cur)}: pudło! Nic nie punktuje, przepada ${S.turn} pkt.`:`${S.cur?'Karczmarz pudłuje':'Pudło'}! Nic nie punktuje, przepada ${S.turn} pkt.`,true);
+    msg(MODE!=='ai'?`${NM(S.cur)}: pudło! Nic nie punktuje, przepada ${S.turn} pkt.`:`${S.cur?NM(1)+' pudłuje':'Pudło'}! Nic nie punktuje, przepada ${S.turn} pkt.`,true);
     await wait(1900);nextTurn();return false;
   }
   if(TUT&&S.cur===0){const vals=active().map(d=>d.v);let best=null,bv=-1;for(const o of options(vals)){const v=o.score+((vals.length-o.idx.length)||6)*55;if(v>bv){bv=v;best=o}}const act=active();D.forEach(d=>d.hint=false);best.idx.forEach(i=>act[i].hint=true);TUT.hintPts=best.score}
@@ -1076,7 +1111,7 @@ async function bank(){
   if(p===ME()&&!TUT){stat('banks');if(S.turn>=1000)stat('turn1000');statMax('bestTurn',S.turn);saveGame()}
   if(TUT&&p===0)TUT.turns=(TUT.turns||0)+1;
   if(p===1&&S.turn>=500)kSay('myBank',.5);if(p===0&&S.turn>=1000)kSay('yourBank',.7);if(MODE==='ai')S.maxDef=Math.max(S.maxDef||0,S.scores[1]-S.scores[0]);
-  msg(MODE!=='ai'?`${NM(p)} zapisuje ${S.turn} pkt.`:`${p?'Karczmarz zapisuje':'Zapisujesz'} ${S.turn} pkt.`);
+  msg(MODE!=='ai'?`${NM(p)} zapisuje ${S.turn} pkt.`:`${p?NM(1)+' zapisuje':'Zapisujesz'} ${S.turn} pkt.`);
   S.turn=0;S.phase='banked';render();
   if(S.scores[p]>=S.target){
     S.phase='over';S.busy=false;render();
@@ -1095,8 +1130,9 @@ async function bank(){
       stat('onlineGames');h2hRec(won);saveGame();checkAch();vibe(won?[80,60,80,60,200]:[300]);onlineFinish(p);
     }else{stat('localGames');saveGame();checkAch();vibe([80,60,200])}
     await wait(900);
-    $('#endT').textContent=MODE==='local'?`${NM(p)} wygrywa!`:MODE==='online'?(p===ON.me?'Wygrałeś!':`${NM(p)} wygrywa`):(p?'Karczmarz wygrywa':'Wygrałeś!');
-    $('#endP').textContent=(MODE!=='ai'?`${S.scores[p]} do ${S.scores[1-p]}. ${NM(1-p)} stawia kolejkę.`:(p?`${S.scores[1]} do ${S.scores[0]}. Kości bywają złośliwe.`:`${S.scores[0]} do ${S.scores[1]}. Karczmarz stawia kolejkę.`))+money;
+    $('#endT').textContent=MODE==='local'?`${NM(p)} wygrywa!`:MODE==='online'?(p===ON.me?'Wygrałeś!':`${NM(p)} wygrywa`):(p?NM(1)+' wygrywa':'Wygrałeś!');
+    $('#endP').textContent=(MODE!=='ai'?`${S.scores[p]} do ${S.scores[1-p]}. ${NM(1-p)} stawia kolejkę.`:(p?`${S.scores[1]} do ${S.scores[0]}. Kości bywają złośliwe.`:`${S.scores[0]} do ${S.scores[1]}. ${NM(1)} stawia kolejkę.`))+money;
+    if(CAMP&&MODE==='ai'){$('#endP').textContent=`${S.scores[0]} do ${S.scores[1]}. `+campResult(p===0);$('#again').textContent=p===0?'Zagraj jeszcze raz':'Spróbuj jeszcze raz';$('#endMenu').textContent=p===0&&CAMP.final&&!campState().seenEnd?'Dalej':'Mapa kampanii'}
     $('#end').classList.add('show');return;
   }
   await wait(1300);nextTurn();
@@ -1131,12 +1167,12 @@ let bubT=[0,0],lastShout=0;
 function bubble(side,text){
   const el=$('#bub'+side);el.textContent=text;el.classList.add('show');clearTimeout(bubT[side]);bubT[side]=setTimeout(()=>el.classList.remove('show'),2800);
 }
-function kSay(kind,prob){if(MODE!=='ai'||TUT&&kind!=='start')return;if(Math.random()<(prob==null?.45:prob))setTimeout(()=>bubble(1,pickQ(KQ[kind])),350)}
+function kSay(kind,prob){if(MODE!=='ai'||TUT&&kind!=='start')return;const L=CAMP&&CAMP.lines[kind]||KQ[kind];if(Math.random()<(prob==null?.45:prob))setTimeout(()=>bubble(1,pickQ(L)),350)}
 function shout(i){
   const n=performance.now();if(n-lastShout<1500)return;lastShout=n;
   if(MODE==='online'&&ON){emit({a:'shout',i});$('#shoutList').hidden=true;stat('shouts');saveGame();checkAch();return}
   const side=MODE==='local'?S.cur:0;bubble(side,SHOUTS[i]);$('#shoutList').hidden=true;stat('shouts');saveGame();checkAch();
-  if(MODE==='ai'&&Math.random()<.55)setTimeout(()=>bubble(1,pickQ(KQ.reply)),1300);
+  if(MODE==='ai'&&Math.random()<.55)setTimeout(()=>bubble(1,pickQ(CAMP?[...CAMP.lines.start,...CAMP.lines.myBank]:KQ.reply)),1300);
 }
 $('#shoutBtn').addEventListener('click',e=>{e.stopPropagation();const l=$('#shoutList');l.hidden=!l.hidden});
 function shoutRender(){let off=0;for(let c=0;c<shoutCat;c++)off+=SHOUT_CATS[c][1].length;
@@ -1190,27 +1226,27 @@ function aiDecide(vals){
   return {pick,stop};
 }
 async function aiTurn(){
-  S.busy=true;msg('Karczmarz potrząsa kubkiem…');render();await wait(900);
+  S.busy=true;msg(`${NM(1)} potrząsa kubkiem…`);render();await wait(900);
   for(;;){
     if(!await roll())return;
-    msg('Karczmarz się zastanawia…');
+    msg(`${NM(1)} się zastanawia…`);
     const act=active(),vals=act.map(d=>d.v);
     const {pick,stop}=aiDecide(vals);
     await wait(700);
     pick.idx.forEach(i=>act[i].sel=true);render();
     const total=S.turn+pick.score;
-    msg(`Karczmarz odkłada ${pick.score} pkt (w turze ${total}).`);
+    msg(`${NM(1)} odkłada ${pick.score} pkt (w turze ${total}).`);
     await wait(1100);
     if(stop){await bank();return}
-    if(commit())msg('Karczmarz odłożył wszystkie kości i rzuca znowu kompletem!');
+    if(commit())msg(`${NM(1)} odkłada wszystkie kości i rzuca znowu kompletem!`);
     render();await wait(800);
   }
 }
 function newGame(){
   if(S&&S.busy&&S.phase!=='over')return;
-  S={scores:[0,0],cur:0,turn:0,dice:D,phase:'start',target:TUT?Infinity:MODE==='online'&&ON?ON.target:SAVE.target,busy:false,stake:MODE==='ai'&&!TUT?(PENDING.stake||0):0,diff:TUT?'easy':MODE==='ai'?SAVE.diff:'normal'};PENDING.stake=0;if($('#coach').hidden===!!TUT){$('#coach').hidden=!TUT;setTimeout(fit,0)}
+  S={scores:[0,0],cur:0,turn:0,dice:D,phase:'start',target:TUT?Infinity:MODE==='online'&&ON?ON.target:CAMP?CAMP.target:SAVE.target,busy:false,stake:MODE==='ai'&&!TUT&&!CAMP?(PENDING.stake||0):0,diff:TUT?'easy':CAMP?CAMP.diff:MODE==='ai'?SAVE.diff:'normal'};PENDING.stake=0;if($('#coach').hidden===!!TUT){$('#coach').hidden=!TUT;setTimeout(fit,0)}
   $('#c0 h3').textContent=NM(0);$('#c1 h3').textContent=NM(1);
-  $('#d1').textContent=MODE==='ai'?DIFF[S.diff].name.toLowerCase():'';
+  $('#d1').textContent=CAMP?'kampania':MODE==='ai'?DIFF[S.diff].name.toLowerCase():'';applySetFor(0);
   clearTable();$('#end').classList.remove('show');$('#menu').classList.remove('show');endReset();render();
   msg(MODE==='online'?(human(0)?'Zaczynasz! Rzuć kośćmi.':`Zaczyna ${NM(0)}. Czekaj na rzut…`):MODE==='local'?`${NM(0)} zaczyna. Rzuć kośćmi.`:'Twoja kolej. Rzuć kośćmi.');$('#bub0').classList.remove('show');$('#bub1').classList.remove('show');kSay('start',.8);
 }
@@ -1224,7 +1260,7 @@ $('#rollBtn').addEventListener('click',async()=>{
   const ok=await roll();if(ok){S.busy=false;render()}
 });
 $('#bankBtn').addEventListener('click',()=>{if(!human(S.cur)||S.busy||S.phase!=='pick'||scoreOf(selVals())<=0)return;if(MODE==='online'){S.busy=true;render();emit({a:'bank',sel:selIdx()});return}S.busy=true;bank()});
-const replay=()=>{if(MODE==='online'){if(ON&&ON.over){if(ON.stake>SAVE.gr)return;ON.ref.child('rematch/'+ON.me).set(true).catch(e=>rmStatus('Nie udało się: '+errTxt(e)));ON.rm=Object.assign({},ON.rm,{[ON.me]:true});rematchUI();return}onlineLeave();showStart();openRoom();return}if(S&&S.busy&&S.phase!=='over')return;if(MODE==='ai')openPrep();else newGame()};
+const replay=()=>{if(CAMP&&MODE==='ai'){campPlay(CAMP.i,false);return}if(MODE==='online'){if(ON&&ON.over){if(ON.stake>SAVE.gr)return;ON.ref.child('rematch/'+ON.me).set(true).catch(e=>rmStatus('Nie udało się: '+errTxt(e)));ON.rm=Object.assign({},ON.rm,{[ON.me]:true});rematchUI();return}onlineLeave();showStart();openRoom();return}if(S&&S.busy&&S.phase!=='over')return;if(MODE==='ai')openPrep();else newGame()};
 $('#newBtn').addEventListener('click',replay);
 $('#again').addEventListener('click',replay);
 $('#menuBtn').addEventListener('click',()=>{render();$('#menu').classList.add('show')});
@@ -1380,13 +1416,14 @@ const ACH_DEF=[
   ['tablesOwned','Gospodarz','Miej {n} stołów',[2,3,5],[30,100,400]],
   ['loans','Na kredyt','Pożycz grosze od karczmarza',[1],[0]],
   ['tutorial','Uczeń','Ukończ samouczek',[1],[50]],
+  ['camp','Wędrowiec','Pokonaj {n} mistrzów kampanii',[1,4,7],[30,100,300]],
   ['dailyBest','Wierny gość','Odbierz nagrodę dnia {n} dni z rzędu',[3,7],[30,100]],
   ['questsDone','Zleceniobiorca','Wykonaj {n} zadań',[5,25,100],[30,120,400]],
   ['shouts','Gaduła','Zawołaj {n} razy przy stole',[10,100],[10,40]],
   ['friends','Kompania','Miej {n} znajomych w grze',[1,5,10],[20,60,150]]
 ];
 const ACH=[];ACH_DEF.forEach(([st,name,desc,goals,rew])=>goals.forEach((g,i)=>ACH.push({id:st+'_'+g,st,tier:goals.length>1?i:2,multi:goals.length>1,name:goals.length>1?`${name} ${['I','II','III','IV','V','VI','VII','VIII'][i]}`:name,desc:desc.replace('{n}',g.toLocaleString('pl-PL')),goal:g,rew:rew[i]})));
-function achVal(st){const o=SAVE.owned;const n=k=>Object.keys(o[k]||{}).length;if(st==='friends')return Math.max(SAVE.stats.friends||0,Object.keys(FR.list||{}).length);
+function achVal(st){if(st==='camp')return Object.keys((SAVE.camp&&SAVE.camp.done)||{}).length;const o=SAVE.owned;const n=k=>Object.keys(o[k]||{}).length;if(st==='friends')return Math.max(SAVE.stats.friends||0,Object.keys(FR.list||{}).length);
   return st==='skinsOwned'?n('skin'):st==='specOwned'?n('spec'):st==='boardsOwned'?n('board'):st==='tablesOwned'?n('table'):(SAVE.stats[st]||0)}
 /* medaliony osiągnięć: własne grafiki SVG */
 const TIER=[['#c7894f','#7a4a22'],['#e4e7ee','#8a909c'],['#f3d27a','#a87a1e'],['#ff7a7a','#9a1c24'],['#7fe0a8','#1d7a4a'],['#8fb8ff','#22448e'],['#d2a2ff','#5a2a8e'],['#ffe9a8','#2a2018']];
@@ -1425,6 +1462,7 @@ const ICON={
   shouts:`<path d="M14 18h36c2 0 3 1 3 3v16c0 2-1 3-3 3H30l-9 8v-8h-7c-2 0-3-1-3-3V21c0-2 1-3 3-3z" fill="${IV}"/><circle cx="24" cy="29" r="2.5" fill="#2a170a"/><circle cx="32" cy="29" r="2.5" fill="#2a170a"/><circle cx="40" cy="29" r="2.5" fill="#2a170a"/>`,
   dailyBest:`<rect x="16" y="18" width="32" height="30" rx="3" fill="${IV}"/><rect x="16" y="18" width="32" height="8" fill="#b8a888"/><path d="M23 14v8M41 14v8" stroke="${IV}" stroke-width="3"/><path d="M25 37l5 5 9-10" stroke="#2a170a" stroke-width="3" fill="none"/>`,
   questsDone:`<path d="M18 16h26v30c0 3-2 4-4 4H22c-2 0-4-1-4-4z" fill="${IV}"/><path d="M24 26h14M24 32h14M24 38h9" stroke="#2a170a" stroke-width="2"/><circle cx="44" cy="44" r="7" fill="#c03a2a"/>`,
+  camp:`<path d="M14 18 l12 -4 l12 4 l12 -4 v32 l-12 4 l-12 -4 l-12 4z" fill="${IV}"/><path d="M26 14v32M38 18v32" stroke="#2a170a" stroke-width="2"/><path d="M18 38 q8 -10 14 -4 t14 -10" stroke="#a82222" stroke-width="2.5" stroke-dasharray="3 3" fill="none"/>`,
   tutorial:`<path d="M20 18h22c3 0 4 2 4 4v24H24c-3 0-4-2-4-4z" fill="${IV}"/><path d="M26 26h14M26 31h14M26 36h10" stroke="#2a170a" stroke-width="2"/><circle cx="20" cy="44" r="4" fill="#d8ccb0"/>`
 };
 const ROMAN=['I','II','III','IV','V','VI','VII','VIII'];
@@ -1573,8 +1611,8 @@ function walletRender(){
   const today=new Date().toISOString().slice(0,10),lb=$('#loanBtn');lb.hidden=!(SAVE.gr<10&&SAVE.loanDay!==today);
 }
 $('#loanBtn').addEventListener('click',()=>{SAVE.gr+=50;SAVE.loanDay=new Date().toISOString().slice(0,10);stat('loans');saveGame();checkAch();walletRender()});
-function showStart(){walletRender();TUT=false;if(!$('#coach').hidden){$('#coach').hidden=true;setTimeout(fit,0)}D.forEach(d=>d.hint=false);$('#end').classList.remove('show');$('#menu').classList.remove('show');$('#localForm').hidden=true;$('#start .sheet').classList.remove('lf');$('#modes').hidden=false;$('#start').classList.add('show')}
-function startMode(m){if(m!=='tut')TUT=false;else{TUT={};m='ai'}MODE=m;$('#start').classList.remove('show');$('#prep').classList.remove('show');S=null;newGame()}
+function showStart(){CAMP=null;$('#endMenu').textContent='Menu główne';walletRender();TUT=false;if(!$('#coach').hidden){$('#coach').hidden=true;setTimeout(fit,0)}D.forEach(d=>d.hint=false);$('#end').classList.remove('show');$('#menu').classList.remove('show');$('#localForm').hidden=true;$('#start .sheet').classList.remove('lf');$('#modes').hidden=false;$('#start').classList.add('show')}
+function startMode(m){CAMP=null;if(m!=='tut')TUT=false;else{TUT={};m='ai'}MODE=m;$('#start').classList.remove('show');$('#prep').classList.remove('show');S=null;newGame()}
 /* przygotowanie partii z karczmarzem: poziom i zakład */
 const PENDING={stake:0};
 function prepRender(){
@@ -1607,7 +1645,7 @@ $('#localForm').addEventListener('submit',e=>{e.preventDefault();
   const clean=s=>s.replace(/\s+/g,' ').trim().slice(0,16);
   SAVE.target=+$('#targetL').value;saveGame();LNAMES=[NICK||clean($('#n1').value)||'Gracz 1',clean($('#n2').value)||'Gracz 2'];if(LNAMES[0]===LNAMES[1])LNAMES[1]+=' (2)';startMode('local')});
 $('#toStart').addEventListener('click',()=>{if(MODE==='online'&&ON&&S&&S.phase!=='over'){if(confirmResign())return}if(S&&S.busy&&S.phase!=='over'&&MODE!=='online')return;showStart()});
-$('#endMenu').addEventListener('click',()=>{if(MODE==='online')onlineLeave();showStart()});
+$('#endMenu').addEventListener('click',()=>{if(MODE==='online')onlineLeave();if(CAMP&&MODE==='ai'){const fin=CAMP.final&&campState().fin&&!campState().seenEnd;CAMP=null;$('#end').classList.remove('show');if(fin){campState().seenEnd=1;saveGame();comicShow(CAMP_END,'Zakończenie',Object.assign(()=>campOpen(),{label:'Wróć do mapy'}))}else campOpen();return}showStart()});
 
 /* ================= GRA ONLINE: POKÓJ ZE ZNAJOMYM ================= */
 let ON=null;
@@ -1933,7 +1971,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
 }
 
 /* stały przycisk X w oknach z przewijaniem */
-const XCLOSE={questOv:'#closeQuest',profOv:'#closeProf',friendsOv:'#closeFriends',achOv:'#closeAch',statOv:'#closeStat',shop:'#closeShop',menu:'#closeMenu',settings:'#closeSettings',prep:'#prepBack'};
+const XCLOSE={campOv:'#campBack',questOv:'#closeQuest',profOv:'#closeProf',friendsOv:'#closeFriends',achOv:'#closeAch',statOv:'#closeStat',shop:'#closeShop',menu:'#closeMenu',settings:'#closeSettings',prep:'#prepBack'};
 for(const [ov,btn] of Object.entries(XCLOSE)){const sh=document.querySelector('#'+ov+' .sheet');if(!sh)continue;
   const bar=document.createElement('div');bar.className='xbar';bar.innerHTML='<button type="button" class="xclose" aria-label="Zamknij"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>';
   bar.querySelector('button').onclick=()=>document.querySelector(btn).click();sh.prepend(bar)}
@@ -1956,6 +1994,210 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+/* ================= KAMPANIA: KARCZMY KRÓLESTWA ================= */
+/* --- komiks: rysowane w SVG postacie i tła (własne grafiki) --- */
+const INK='#1a0f08';
+function fig(o){
+  const s=(o.s||1)*.84,f=o.flip?-1:1,sk=o.skin||'#f0c8a0',cc=o.coat||'#6a4a2a',hc=o.hair||'#4a2e18',lc=o.legs||'#3a2a1c';
+  const face=o.face||'calm';let g='';
+  // nogi albo suknia
+  if(o.dress)g+=`<path d="M-26 -62 L-36 0 L36 0 L26 -62 Z" fill="${cc}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+  else g+=`<rect x="-17" y="-48" width="13" height="48" rx="3" fill="${lc}" stroke="${INK}" stroke-width="3"/><rect x="4" y="-48" width="13" height="48" rx="3" fill="${lc}" stroke="${INK}" stroke-width="3"/><path d="M-20 -2h17v4h-19zM3 -2h19v4H3z" fill="${INK}"/>`;
+  // tułów
+  g+=`<path d="M-24 -100 Q-28 -72 -26 -44 L26 -44 Q28 -72 24 -100 Q0 -108 -24 -100 Z" fill="${cc}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+  if(o.cloak)g+=`<path d="M-24 -100 Q-40 -60 -34 -36 L-22 -40 Q-26 -70 -18 -98 Z M24 -100 Q40 -60 34 -36 L22 -40 Q26 -70 18 -98 Z" fill="${o.cloak}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+  if(!o.dress)g+=`<rect x="-26" y="-56" width="52" height="7" fill="${o.belt||'#2a1a0c'}" stroke="${INK}" stroke-width="2"/><rect x="-4" y="-57" width="8" height="9" fill="#d8b46a" stroke="${INK}" stroke-width="1.5"/>`;
+  else g+=`<path d="M-24 -76 Q0 -70 24 -76" stroke="${o.trim||'#d8b46a'}" stroke-width="4" fill="none"/>`;
+  // ręce
+  const arm=(side,pose)=>{const x=side*24;let d;
+    if(pose==='up')d=`M${x} -96 L${x+side*18} -128`;else if(pose==='point')d=`M${x} -96 L${x+side*34} -100`;else if(pose==='hip')d=`M${x} -96 L${x+side*16} -74 L${x+side*4} -58`;else if(pose==='hold')d=`M${x} -96 L${x+side*10} -70 L${x-side*6} -66`;else d=`M${x} -96 L${x+side*6} -56`;
+    return `<path d="${d}" stroke="${INK}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${d}" stroke="${o.sleeve||cc}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`};
+  g+=arm(-1,o.armL||'down')+arm(1,o.armR||'down');
+  // głowa
+  g+=`<rect x="-6" y="-112" width="12" height="10" fill="${sk}" stroke="${INK}" stroke-width="2.5"/><circle cx="0" cy="-128" r="18" fill="${sk}" stroke="${INK}" stroke-width="3"/>`;
+  if(o.hat!=='hood'&&o.hat!=='helm'&&o.hat!=='veil')g+=o.bald?`<path d="M-17 -126 Q-20 -138 -14 -142 M17 -126 Q20 -138 14 -142" stroke="${hc}" stroke-width="6" fill="none" stroke-linecap="round"/>`:`<path d="M-18 -126 Q-20 -148 0 -147 Q20 -148 18 -126 Q12 -140 0 -139 Q-12 -140 -18 -126 Z" fill="${hc}" stroke="${INK}" stroke-width="2.5"/>`;
+  // twarz
+  const br={calm:['M-11 -135 L-4 -135','M4 -135 L11 -135'],happy:['M-11 -136 Q-7 -139 -3 -136','M3 -136 Q7 -139 11 -136'],angry:['M-12 -138 L-3 -134','M3 -134 L12 -138'],sly:['M-11 -135 L-3 -136','M3 -138 L11 -134'],sad:['M-12 -134 L-3 -138','M3 -138 L12 -134'],shock:['M-11 -140 Q-7 -142 -3 -140','M3 -140 Q7 -142 11 -140']}[face];
+  const mouth={calm:'M-6 -118 L6 -118',happy:'M-8 -120 Q0 -112 8 -120',angry:'M-7 -116 Q0 -121 7 -116',sly:'M-7 -118 Q2 -116 8 -121',sad:'M-7 -116 Q0 -121 7 -116',shock:'M-4 -119 a4 5 0 1 0 8 0 a4 5 0 1 0 -8 0'}[face];
+  g+=`<path d="${br[0]} ${br[1]}" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/><circle cx="-7" cy="-129" r="2.4" fill="${INK}"/><circle cx="7" cy="-129" r="2.4" fill="${INK}"/><path d="M-1 -127 L-3 -122 L1 -122" stroke="${INK}" stroke-width="1.8" fill="none"/><path d="${mouth}" stroke="${INK}" stroke-width="2.5" fill="${face==='shock'?INK:'none'}" stroke-linecap="round"/>`;
+  if(o.cheeks)g+=`<circle cx="-11" cy="-121" r="3" fill="#e88a7a88"/><circle cx="11" cy="-121" r="3" fill="#e88a7a88"/>`;
+  if(o.beard)g+=`<path d="M-17 -126 Q-18 ${o.beard==='long'?-92:-106} 0 ${o.beard==='long'?-88:-102} Q18 ${o.beard==='long'?-92:-106} 17 -126 Q12 -116 6 -114 Q0 -110 -6 -114 Q-12 -116 -17 -126 Z" fill="${o.beardC||hc}" stroke="${INK}" stroke-width="2.5"/><path d="${mouth}" stroke="${INK}" stroke-width="2.5" fill="none"/>`;
+  if(o.goatee)g+=`<path d="M-5 -114 L0 -100 L5 -114 Z" fill="${hc}" stroke="${INK}" stroke-width="2"/><path d="M-9 -119 Q0 -116 9 -119" stroke="${hc}" stroke-width="3" fill="none"/>`;
+  if(o.scar)g+=`<path d="M8 -140 L13 -122" stroke="#9a3a2a" stroke-width="2.5"/>`;
+  if(o.patch)g+=`<path d="M-18 -136 L18 -128" stroke="${INK}" stroke-width="2"/><ellipse cx="7" cy="-130" rx="6" ry="5" fill="${INK}"/>`;
+  // nakrycie głowy
+  const H={cap:`<path d="M-20 -136 Q-22 -156 2 -156 Q26 -154 22 -138 Q30 -136 28 -132 L-20 -134 Z" fill="${o.hatC||'#9a2a22'}" stroke="${INK}" stroke-width="3"/><path d="M14 -154 q10 -8 16 2" stroke="#e8e0c8" stroke-width="3" fill="none"/>`,
+    straw:`<ellipse cx="0" cy="-140" rx="34" ry="7" fill="#d8b860" stroke="${INK}" stroke-width="3"/><path d="M-16 -141 Q-14 -160 0 -160 Q14 -160 16 -141 Z" fill="#e2c46e" stroke="${INK}" stroke-width="3"/><path d="M-15 -146 h30" stroke="#8a3a22" stroke-width="3"/>`,
+    hood:`<path d="M-24 -116 Q-30 -156 0 -158 Q30 -156 24 -116 Q20 -104 14 -104 L14 -126 Q14 -144 0 -144 Q-14 -144 -14 -126 L-14 -104 Q-20 -104 -24 -116 Z" fill="${o.hatC||cc}" stroke="${INK}" stroke-width="3"/>`,
+    helm:`<path d="M-21 -128 Q-22 -154 0 -155 Q22 -154 21 -128 Z" fill="#9a9aa2" stroke="${INK}" stroke-width="3"/><path d="M-30 -128 h60" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M-30 -128 h60" stroke="#b8b8c0" stroke-width="3.5" stroke-linecap="round"/><path d="M0 -154 v24" stroke="#6a6a72" stroke-width="2"/>`,
+    tonsure:`<path d="M-19 -128 Q-20 -142 -12 -146 M19 -128 Q20 -142 12 -146" stroke="${hc}" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+    veil:`<path d="M-22 -128 Q-24 -154 0 -154 Q24 -154 22 -128 L28 -96 L-28 -96 Z" fill="${o.hatC||'#f0e8d8'}" stroke="${INK}" stroke-width="3"/><circle cx="0" cy="-128" r="16" fill="${sk}" stroke="${INK}" stroke-width="2.5"/><path d="M-16 -140 Q0 -150 16 -140" stroke="${INK}" stroke-width="2.5" fill="none"/><path d="M-11 -135 Q-7 -137 -3 -135 M3 -135 Q7 -137 11 -135" stroke="${INK}" stroke-width="2.2"/><circle cx="-7" cy="-129" r="2.3" fill="${INK}"/><circle cx="7" cy="-129" r="2.3" fill="${INK}"/><path d="${mouth}" stroke="#9a2a22" stroke-width="2.5" fill="none"/><path d="M-14 -148 L-8 -158 L0 -150 L8 -158 L14 -148 Z" fill="#e0b84a" stroke="${INK}" stroke-width="2"/>`,
+    devil:`<path d="M-24 -116 Q-30 -156 0 -158 Q30 -156 24 -116 Q20 -104 14 -104 L14 -126 Q14 -144 0 -144 Q-14 -144 -14 -126 L-14 -104 Q-20 -104 -24 -116 Z" fill="#1e1416" stroke="${INK}" stroke-width="3"/><path d="M-14 -126 Q-14 -144 0 -144 Q14 -144 14 -126" stroke="#a82222" stroke-width="3" fill="none"/><path d="M-12 -150 l-8 -12 l12 6 Z M12 -150 l8 -12 l-12 6 Z" fill="#a82222" stroke="${INK}" stroke-width="2"/>`};
+  if(o.hat&&H[o.hat])g+=H[o.hat];
+  if(o.prop==='mug')g+=`<g transform="translate(${-30} -72)"><rect x="-8" y="-12" width="16" height="20" rx="2" fill="#8a5a2e" stroke="${INK}" stroke-width="2.5"/><path d="M8 -6 q8 0 8 6 q0 6 -8 6" stroke="${INK}" stroke-width="2.5" fill="none"/><ellipse cx="0" cy="-12" rx="9" ry="4" fill="#f4ecd8" stroke="${INK}" stroke-width="2"/></g>`;
+  if(o.prop==='die')g+=`<g transform="translate(${o.armR==='up'?42:30} ${o.armR==='up'?-134:-102}) rotate(15)"><rect x="-8" y="-8" width="16" height="16" rx="3" fill="#fff6e0" stroke="${INK}" stroke-width="2.5"/><circle r="2" fill="${INK}"/><circle cx="-4" cy="-4" r="1.6" fill="${INK}"/><circle cx="4" cy="4" r="1.6" fill="${INK}"/></g>`;
+  if(o.prop==='staff')g+=`<path d="M-34 -150 L-30 0" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M-34 -150 L-30 0" stroke="#8a6238" stroke-width="3.5" stroke-linecap="round"/>`;
+  if(o.prop==='sword')g+=`<path d="M30 -60 L36 4" stroke="${INK}" stroke-width="6"/><path d="M30 -60 L36 4" stroke="#c8c8d0" stroke-width="3"/><path d="M22 -60 h18" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`;
+  if(o.prop==='scroll')g+=`<g transform="translate(-28 -70) rotate(-12)"><rect x="-14" y="-9" width="28" height="18" fill="#efe0b8" stroke="${INK}" stroke-width="2.5"/><circle cx="0" cy="9" r="4" fill="#a82222" stroke="${INK}" stroke-width="1.5"/></g>`;
+  if(o.prop==='bag')g+=`<g transform="translate(-30 -60)"><path d="M-10 -8 Q-16 10 0 12 Q16 10 10 -8 Z" fill="#9a6a3a" stroke="${INK}" stroke-width="2.5"/><path d="M-9 -8 h18" stroke="#d8b46a" stroke-width="3"/></g>`;
+  return `<g transform="translate(${o.x} ${o.y!=null?o.y:234}) scale(${f*s} ${s})">${g}</g>`;
+}
+const HT=`<pattern id="ht" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.1" fill="#000"/></pattern>`;
+function sceneBg(k){
+  const sky=(a,b)=>`<defs><linearGradient id="sk${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>${HT}</defs><rect width="360" height="240" fill="url(#sk${k})"/>`;
+  const wall=(c1,c2)=>`<defs>${HT}</defs><rect width="360" height="240" fill="${c1}"/>`+[0,1,2,3,4,5,6,7,8].map(i=>`<rect x="${i*42-8}" y="0" width="40" height="240" fill="${i%2?c1:c2}" stroke="${INK}" stroke-width="2"/>`).join('')+`<rect y="0" width="360" height="16" fill="#3a2414" stroke="${INK}" stroke-width="3"/><rect y="66" width="360" height="12" fill="#3a2414" stroke="${INK}" stroke-width="3"/>`;
+  const table=`<path d="M-10 196 L370 196 L370 240 L-10 240 Z" fill="#7a4e28" stroke="${INK}" stroke-width="3"/><path d="M-10 196 L370 196" stroke="#a87a48" stroke-width="3"/><path d="M0 214 h360" stroke="#5a3818" stroke-width="2"/>`;
+  const candle=(x,y)=>`<g transform="translate(${x} ${y})"><rect x="-6" y="-26" width="12" height="26" fill="#f4ecd8" stroke="${INK}" stroke-width="2.5"/><path d="M0 -26 q-6 -10 0 -20 q6 10 0 20" fill="#ffc04a" stroke="${INK}" stroke-width="2"/><circle cx="0" cy="-34" r="20" fill="#ffd27a33"/></g>`;
+  const B={
+    home:`${wall('#6a4a30','#5e4028')}<rect x="226" y="96" width="84" height="64" fill="#1e2a40" stroke="${INK}" stroke-width="4"/><path d="M268 96v64M226 128h84" stroke="${INK}" stroke-width="4"/><circle cx="292" cy="112" r="7" fill="#f4ecd8"/><rect x="0" y="170" width="190" height="70" fill="#8a5a30" stroke="${INK}" stroke-width="3"/><rect x="6" y="150" width="60" height="34" rx="8" fill="#e8e0d0" stroke="${INK}" stroke-width="3"/><path d="M0 182 Q90 168 190 184 L190 240 L0 240 Z" fill="#7a3a2a" stroke="${INK}" stroke-width="3"/>${candle(330,196)}`,
+    village:`${sky('#9ad0f0','#e8f4f0')}<circle cx="300" cy="44" r="20" fill="#ffe680" stroke="${INK}" stroke-width="3"/><path d="M0 170 Q90 130 180 160 Q270 130 360 158 L360 240 L0 240 Z" fill="#7ab060" stroke="${INK}" stroke-width="3"/><g><rect x="40" y="110" width="150" height="90" fill="#d8c09a" stroke="${INK}" stroke-width="3"/><path d="M28 116 L115 56 L202 116 Z" fill="#c8a050" stroke="${INK}" stroke-width="3"/><path d="M50 106 L115 64 L180 106" stroke="#a87a30" stroke-width="2" fill="none"/><rect x="100" y="150" width="30" height="50" fill="#6a4020" stroke="${INK}" stroke-width="3"/><rect x="56" y="130" width="26" height="22" fill="#ffd27a" stroke="${INK}" stroke-width="3"/><rect x="150" y="130" width="26" height="22" fill="#ffd27a" stroke="${INK}" stroke-width="3"/><path d="M190 120 h28" stroke="${INK}" stroke-width="4"/><rect x="204" y="124" width="30" height="24" fill="#efe0b8" stroke="${INK}" stroke-width="2.5"/><path d="M212 142 q6 -14 14 -6 q-2 6 -8 4 l2 6z" fill="#c03a2a" stroke="${INK}" stroke-width="1.5"/></g><path d="M0 214 Q180 200 360 222 L360 240 L0 240 Z" fill="#c8a870" stroke="${INK}" stroke-width="3"/>`,
+    mill:`${sky('#f0c890','#f8ecd0')}<path d="M0 176 Q120 150 240 170 Q300 160 360 172 L360 240 L0 240 Z" fill="#c8b060" stroke="${INK}" stroke-width="3"/><path d="M0 196 l20 -18 l20 18 l20 -18 l20 18 l20 -18 l20 18" stroke="#a89040" stroke-width="2" fill="none"/><path d="M240 180 L256 92 L292 92 L308 180 Z" fill="#e8dcc0" stroke="${INK}" stroke-width="3"/><path d="M250 92 L274 66 L298 92 Z" fill="#9a5a30" stroke="${INK}" stroke-width="3"/><g transform="translate(274 100)" stroke="${INK}" stroke-width="3"><path d="M0 0 L-60 -40 L-52 -50 Z" fill="#efe0b8"/><path d="M0 0 L40 -64 L52 -56 Z" fill="#efe0b8"/><path d="M0 0 L60 40 L52 50 Z" fill="#efe0b8"/><path d="M0 0 L-40 64 L-52 56 Z" fill="#efe0b8"/><circle r="6" fill="#6a4020"/></g><rect x="264" y="146" width="20" height="34" fill="#6a4020" stroke="${INK}" stroke-width="3"/>`,
+    cross:`${sky('#e8a070','#f8dcb0')}<circle cx="70" cy="150" r="34" fill="#ffcc66" stroke="${INK}" stroke-width="3"/><path d="M0 160 Q180 140 360 160 L360 240 L0 240 Z" fill="#6a8a4a" stroke="${INK}" stroke-width="3"/><path d="M150 240 L176 160 L188 160 L230 240 Z" fill="#c8a870" stroke="${INK}" stroke-width="3"/><path d="M0 200 L176 168 L188 168 L360 196 L360 210 L188 176 L176 176 L0 214 Z" fill="#c8a870" stroke="${INK}" stroke-width="3"/><path d="M290 220 L290 110" stroke="${INK}" stroke-width="8"/><path d="M290 220 L290 110" stroke="#8a6238" stroke-width="4"/><path d="M256 118 h62 l12 9 l-12 9 h-62 Z" fill="#c8a060" stroke="${INK}" stroke-width="3"/><path d="M324 146 h-62 l-12 9 l12 9 h62 Z" fill="#c8a060" stroke="${INK}" stroke-width="3"/><path d="M20 120 l14 -40 l14 40 z M44 126 l12 -30 l12 30z" fill="#3a5a30" stroke="${INK}" stroke-width="3"/>`,
+    tavern:`${wall('#7a5234','#6a4630')}<rect x="250" y="20" width="70" height="40" fill="#2a1a10" stroke="${INK}" stroke-width="3"/><g fill="#c8a060" stroke="${INK}" stroke-width="2"><rect x="30" y="26" width="18" height="30"/><rect x="54" y="30" width="18" height="26"/><rect x="78" y="24" width="18" height="32"/></g>${table}${candle(320,200)}`,
+    raven:`${wall('#4a3426','#3e2c20')}<rect width="360" height="240" fill="#1a0a1a" opacity=".25"/><path d="M262 24 q20 -10 40 4 q-10 4 -14 12 q-4 -10 -26 -16z" fill="${INK}"/><circle cx="292" cy="22" r="2" fill="#ffd27a"/><g transform="translate(40 26)"><path d="M0 0 h40 v30 h-40z" fill="#5a2a2a" stroke="${INK}" stroke-width="3"/><path d="M6 6 l28 18 M34 6 l-28 18" stroke="#c8c8d0" stroke-width="3"/></g>${table}${candle(40,200)}`,
+    abbey:`<defs>${HT}</defs><rect width="360" height="240" fill="#8a8478"/>`+[0,1,2,3].map(i=>`<path d="M${i*96} 240 V90 Q${i*96+40} 30 ${i*96+80} 90 V240" fill="#3a3630" stroke="${INK}" stroke-width="4"/>`).join('')+`<path d="M0 0 h360 v20 h-360z" fill="#6a645a" stroke="${INK}" stroke-width="3"/>`+[0,1,2,3,4,5,6,7].map(i=>`<path d="M${i*48} 20 v220" stroke="#7a7468" stroke-width="2"/>`).join('')+`${table}${candle(180,198)}`,
+    castle:`${sky('#7ab0e0','#d8ecf8')}<path d="M0 190 L360 190 L360 240 L0 240 Z" fill="#8a9a6a" stroke="${INK}" stroke-width="3"/><g fill="#b8b0a0" stroke="${INK}" stroke-width="3"><rect x="70" y="80" width="220" height="110"/><rect x="40" y="50" width="56" height="140"/><rect x="264" y="50" width="56" height="140"/><path d="M40 50 v-12 h12 v12 h10 v-12 h12 v12 h10 v-12 h12 v12z M264 50 v-12 h12 v12 h10 v-12 h12 v12 h10 v-12 h12 v12z"/></g><path d="M150 190 v-50 q30 -30 60 0 v50z" fill="#3a2414" stroke="${INK}" stroke-width="3"/><path d="M68 50 V14 M292 50 V14" stroke="${INK}" stroke-width="3"/><path d="M68 14 l26 8 l-26 8z M292 14 l26 8 l-26 8z" fill="#a82222" stroke="${INK}" stroke-width="2"/>`,
+    hall:`<defs>${HT}</defs><rect width="360" height="240" fill="#6a4a3a"/>`+[0,1,2,3,4,5].map(i=>`<rect x="${i*64}" y="0" width="60" height="240" fill="#7a5a48" stroke="${INK}" stroke-width="2"/>`).join('')+`<path d="M150 10 h60 v90 l-30 16 l-30 -16z" fill="#a82222" stroke="${INK}" stroke-width="3"/><path d="M180 30 l10 20 h-20z" fill="#e0b84a" stroke="${INK}" stroke-width="2"/>${table}${candle(60,200)}${candle(300,200)}`,
+    night:`${sky('#141428','#3a2440')}<circle cx="290" cy="44" r="22" fill="#f0ecd0" stroke="${INK}" stroke-width="3"/><circle cx="282" cy="38" r="4" fill="#d8d0b0"/><path d="M0 180 Q180 166 360 182 L360 240 L0 240 Z" fill="#1e2a1e" stroke="${INK}" stroke-width="3"/><g><rect x="70" y="100" width="150" height="90" fill="#3a2a2a" stroke="${INK}" stroke-width="3"/><path d="M56 106 L145 46 L234 106 Z" fill="#2a1a1a" stroke="${INK}" stroke-width="3"/><rect x="86" y="122" width="26" height="22" fill="#ff5a3a" stroke="${INK}" stroke-width="3"/><rect x="178" y="122" width="26" height="22" fill="#ff5a3a" stroke="${INK}" stroke-width="3"/><rect x="130" y="140" width="30" height="50" fill="#1a0e0e" stroke="${INK}" stroke-width="3"/><path d="M220 112 h30" stroke="${INK}" stroke-width="4"/><rect x="236" y="116" width="30" height="24" fill="#1a1010" stroke="#a82222" stroke-width="2.5"/><path d="M244 120 l-3 -6 l6 4z M258 120 l3 -6 l-6 4z" fill="#a82222"/></g>`,
+    devil:`${wall('#3a1e1e','#321818')}<rect width="360" height="240" fill="#ff2a00" opacity=".07"/><path d="M250 20 h80 v50 h-80z" fill="#1a0e0e" stroke="${INK}" stroke-width="3"/><path d="M270 60 q20 -40 40 0" stroke="#ff5a3a" stroke-width="3" fill="none"/>${table}${candle(30,200)}${candle(330,200)}`,
+    homecoming:`${sky('#ffc890','#fff0d8')}<path d="M0 176 Q180 150 360 176 L360 240 L0 240 Z" fill="#7ab060" stroke="${INK}" stroke-width="3"/><g><rect x="90" y="96" width="180" height="100" fill="#e8d0a0" stroke="${INK}" stroke-width="3"/><path d="M76 102 L180 36 L284 102 Z" fill="#b8763a" stroke="${INK}" stroke-width="3"/><rect x="164" y="140" width="32" height="56" fill="#6a4020" stroke="${INK}" stroke-width="3"/><rect x="108" y="120" width="30" height="24" fill="#ffd27a" stroke="${INK}" stroke-width="3"/><rect x="222" y="120" width="30" height="24" fill="#ffd27a" stroke="${INK}" stroke-width="3"/><rect x="140" y="62" width="80" height="24" fill="#efe0b8" stroke="${INK}" stroke-width="2.5"/><g transform="translate(180 74)"><rect x="-8" y="-8" width="16" height="16" rx="3" fill="#fff6e0" stroke="${INK}" stroke-width="2"/><circle r="2" fill="${INK}"/></g></g>`};
+  return B[k]||B.tavern;
+}
+function panelSVG(p){
+  const figs=(p.figs||[]).map(fig).join('');
+  const extra=p.extra||'';
+  return `<svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMid slice" class="cpanel">${sceneBg(p.bg)}${extra}${p.fx==='burst'?`<path d="M180 120 l14 -40 l6 34 l30 -26 l-12 34 l38 -6 l-32 20 l30 18 l-38 -2 l14 32 l-30 -22 l-6 34 l-14 -32 l-20 30 l4 -36 l-34 18 l22 -28 l-38 -4 l34 -16 l-28 -26 l36 10 l-6 -38 z" fill="#ffe680" stroke="${INK}" stroke-width="3" opacity=".85"/>`:''}${figs}<rect width="360" height="240" fill="url(#ht)" opacity=".07"/></svg>`;
+}
+/* --- postacie --- */
+const HERO={coat:'#4a6a3a',cloak:'#2e4a2a',hair:'#6a3e1c',hat:'hood',hatC:'#3e5a32',legs:'#4a3a2a'};
+const hero=(x,o={})=>Object.assign({x},HERO,o);
+const CAMP_DEF=[
+ {id:'kogut',tavern:'Karczma „Pod Kogutem”',place:'Wieś Brzezinka',name:'Bartek Pastuch',diff:'easy',skin:'oak',spec:[],target:1500,rew:60,
+  look:{coat:'#b8863a',hair:'#d8a050',hat:'straw',face:'happy',cheeks:true,legs:'#6a5030'},
+  blurb:'Wesoły pastuch, który gra dla zabawy. Ryzykuje bez opamiętania.',
+  lines:{start:['Hej! Zagramy? Owce poczekają!','Kości lubią wesołych!'],myFarkle:['Ojej! Znowu nic!','Owce by lepiej rzuciły…'],yourFarkle:['Hihi, pudełko!','Nie martw się, to tylko grosze!'],myBank:['Do torby, do torby!','Ha, nieźle mi idzie!'],yourBank:['O rety, ale rzut!','Dobrze ci idzie, wędrowcze!'],win:['Hura! Owce będą dumne!'],lose:['Dobrześ grał! Idź do młyna, Jaśko gra lepiej ode mnie.']},
+  pre:[{bg:'village',cap:'Wieś Brzezinka. Pierwszy przystanek w drodze do odzyskania dziadkowej karczmy.',figs:[hero(110),{x:250,...{coat:'#b8863a',hair:'#d8a050',hat:'straw',face:'happy',cheeks:true,legs:'#6a5030',armR:'up',prop:'staff'}}],say:[{x:62,y:14,t:'Hej, wędrowcze! Grasz w kości? Nikt tu ze mną nie chce grać!',side:'r'}]},
+       {bg:'tavern',figs:[hero(100,{armR:'point'}),{x:262,flip:true,coat:'#b8863a',hair:'#d8a050',hat:'straw',face:'happy',cheeks:true,legs:'#6a5030',prop:'mug'}],say:[{x:6,y:10,t:'Zagram. Ale uprzedzam, szukam mistrzów, nie zabawy.',side:'l'},{x:56,y:44,t:'Hehe, każdy mistrz kiedyś zaczynał! Do 1500, dobrze?',side:'r'}]}],
+  post:'Bartek się śmieje i klepie cię po plecach: „W młynie za wzgórzem mieszka Jaśko. On zna się na kościach jak nikt we wsi”.'},
+ {id:'mlyn',tavern:'Gospoda „Złoty Kłos”',place:'Młyn za wzgórzem',name:'Młynarz Jaśko',diff:'easy',skin:'bone',spec:['krzywa','krzywa'],target:2000,rew:80,
+  look:{coat:'#e8e0cc',hair:'#8a7a6a',beard:'short',beardC:'#9a8a78',face:'calm',hat:'cap',hatC:'#c8b890',legs:'#6a6050'},
+  blurb:'Spokojny i cierpliwy. Ma dwie krzywe kości, na których jedynka wypada częściej.',
+  lines:{start:['Mąka i kości, oba wymagają cierpliwości.','Siadaj, siadaj.'],myFarkle:['Hm. Wiatr ucichł.','Bywa i tak.'],yourFarkle:['Za szybko mielisz, młody.','Cierpliwości.'],myBank:['Worek do worka.','Powoli, a do celu.'],yourBank:['Ho, ho, zacnie.','Dobra robota.'],win:['Cierpliwość popłaca.'],lose:['Masz rękę do kości. Idź na rozstaje, do kramarza Wita.']},
+  pre:[{bg:'mill',cap:'Młyn za wzgórzem. Skrzypią skrzydła, pachnie świeżą mąką.',figs:[hero(70),{x:180,coat:'#e8e0cc',hair:'#8a7a6a',beard:'short',beardC:'#9a8a78',hat:'cap',hatC:'#c8b890',legs:'#6a6050',prop:'bag',flip:true}],say:[{x:40,y:12,t:'Bartek cię przysłał? Ha! To pewnie już z nim wygrałeś.',side:'r'}]},
+       {bg:'tavern',figs:[hero(96,{face:'sly'}),{x:262,flip:true,coat:'#e8e0cc',hair:'#8a7a6a',beard:'short',beardC:'#9a8a78',hat:'cap',hatC:'#c8b890',legs:'#6a6050',armR:'up',prop:'die'}],say:[{x:50,y:8,t:'Moje kości są stare i krzywe jak ja. Jedynka je lubi.',side:'r'},{x:4,y:46,t:'To uczciwie, że mówisz. Gramy!',side:'l'}]}],
+  post:'Jaśko kiwa głową: „Na rozstajach handluje kramarz Wit. Zna wszystkie drogi i wszystkich graczy w okolicy”.'},
+ {id:'rozstaje',tavern:'Karczma „Na Rozstajach”',place:'Rozstaje dróg',name:'Kramarz Wit',diff:'normal',skin:'gold',spec:['kupiec'],target:2000,rew:100,
+  look:{coat:'#7a3a6a',hair:'#3a2a1a',hat:'cap',hatC:'#2a4a7a',face:'sly',legs:'#3a3040',belt:'#d8b46a'},
+  blurb:'Sprytny kupiec, liczy każdy grosz. Ma kość kupca, na której częściej wypada piątka.',
+  lines:{start:['Dobicie targu? Zagrajmy!','Każda gra to interes.'],myFarkle:['Strata, czysta strata!','Tego nie ma w księgach…'],yourFarkle:['Ha, zła inwestycja!','Pudło kosztuje, przyjacielu.'],myBank:['Zysk do szkatułki!','Liczę, liczę…'],yourBank:['Hm, nieźle kalkulujesz.','Drogo mnie to kosztuje.'],win:['Interes się opłacił!'],lose:['Kupiec zawsze płaci długi. Szukasz Wojsława? Najpierw najemnik z „Kruka”.']},
+  pre:[{bg:'cross',cap:'Rozstaje dróg. Tu spotykają się kupcy z całego królestwa.',figs:[hero(80),{x:200,coat:'#7a3a6a',hair:'#3a2a1a',hat:'cap',hatC:'#2a4a7a',face:'sly',legs:'#3a3040',belt:'#d8b46a',armR:'point',flip:true}],say:[{x:30,y:10,t:'Wędrowiec! Mam wszystko: noże, sukno, pierniki… i kości!',side:'r'}]},
+       {bg:'tavern',figs:[hero(96,{face:'angry'}),{x:262,flip:true,coat:'#7a3a6a',hair:'#3a2a1a',hat:'cap',hatC:'#2a4a7a',face:'sly',legs:'#3a3040',belt:'#d8b46a',prop:'scroll'}],say:[{x:4,y:8,t:'Szukam Czarnego Wojsława. Wygrał karczmę mojego dziadka.',side:'l'},{x:48,y:46,t:'Wojsław? Taka wiedza drogo kosztuje… Wygraj, to powiem.',side:'r'}]}],
+  post:'Wit zniża głos: „Wojsław siedzi w karczmie Pod Diabłem. Nie wpuści byle kogo. Zdobądź szacunek najemnika Radzima z karczmy Pod Czarnym Krukiem”.'},
+ {id:'kruk',tavern:'Karczma „Pod Czarnym Krukiem”',place:'Trakt przez las',name:'Najemnik Radzim',diff:'normal',skin:'iron',spec:['diabel','diabel'],target:3000,rew:140,
+  look:{coat:'#5a5a62',hair:'#2a2420',hat:'helm',face:'angry',scar:true,beard:'short',beardC:'#2a2420',legs:'#2a2a30',sleeve:'#7a7a82',prop:'sword'},
+  blurb:'Twardy żołnierz, gra jak walczy. Dwie kości diabła, częste szóstki.',
+  lines:{start:['Siadaj. Nie lubię gadać.','Gramy do 3000. Bez litości.'],myFarkle:['Psiakrew!','Hmpf.'],yourFarkle:['Ha! Padłeś.','Słabo, wędrowcze.'],myBank:['Biorę.','Moje.'],yourBank:['Hm. Masz jaja.','Nieźle się bijesz.'],win:['Wracaj, jak urośniesz.'],lose:['Wygrałeś uczciwie. Szacunek. W klasztorze jest mnich, którego nikt nie pokonał.']},
+  pre:[{bg:'raven',cap:'Karczma Pod Czarnym Krukiem. Cisza zapada, gdy wchodzisz.',figs:[{x:250,flip:true,coat:'#5a5a62',hair:'#2a2420',hat:'helm',face:'angry',scar:true,beard:'short',beardC:'#2a2420',legs:'#2a2a30',sleeve:'#7a7a82',prop:'sword',armR:'hip'},hero(100,{face:'calm'})],say:[{x:42,y:10,t:'Kramarz cię przysłał? Mów szybko albo wynocha.',side:'r'}]},
+       {bg:'raven',fx:'burst',figs:[hero(96,{armR:'up',prop:'die',face:'angry'}),{x:262,flip:true,coat:'#5a5a62',hair:'#2a2420',hat:'helm',face:'shock',scar:true,beard:'short',beardC:'#2a2420',legs:'#2a2a30',sleeve:'#7a7a82'}],say:[{x:4,y:6,t:'Nie przyszedłem gadać. Przyszedłem grać!',side:'l'},{x:52,y:48,t:'Ha! Odważny. Moje kości kochają szóstki. Siadaj.',side:'r'}]}],
+  post:'Radzim podaje ci rękę: „W klasztorze nad rzeką mieszka brat Anzelm. Nikt jeszcze go nie ograł. Jeśli jego pokonasz, kasztelanowa cię przyjmie”.'},
+ {id:'klasztor',tavern:'Gospoda klasztorna',place:'Klasztor nad rzeką',name:'Brat Anzelm',diff:'normal',skin:'ivory',spec:['krol'],target:3000,rew:170,
+  look:{coat:'#6a4a32',hair:'#8a7a6a',hat:'tonsure',face:'calm',dress:true,trim:'#d8c8a0',sleeve:'#6a4a32'},
+  blurb:'Mądry i spokojny mnich. Ma królewską kość, która lubi jedynki i piątki.',
+  lines:{start:['Pokój z tobą. Zagrajmy w skupieniu.','Kości uczą pokory.'],myFarkle:['Taka jest wola niebios.','Pokora, bracie, pokora.'],yourFarkle:['Nie trap się, synu.','Każdy upadek czegoś uczy.'],myBank:['Dzięki ci, Panie.','Skromny plon.'],yourBank:['Pięknie, synu.','Niebiosa ci sprzyjają.'],win:['Pokora zwycięża pychę.'],lose:['Wygrałeś. Idź na zamek. Kasztelanowa Dobrawa gra tylko z najlepszymi.']},
+  pre:[{bg:'abbey',cap:'Klasztor nad rzeką. Mnisi warzą tu najlepsze piwo w królestwie.',figs:[hero(100),{x:250,flip:true,coat:'#6a4a32',hair:'#8a7a6a',hat:'tonsure',face:'happy',dress:true,trim:'#d8c8a0',prop:'mug'}],say:[{x:40,y:10,t:'Witaj, wędrowcze. Radzim pisał o tobie. Podobno grasz jak natchniony.',side:'r'}]},
+       {bg:'abbey',figs:[hero(96,{face:'sad'}),{x:262,flip:true,coat:'#6a4a32',hair:'#8a7a6a',hat:'tonsure',face:'calm',dress:true,trim:'#d8c8a0',armR:'up',prop:'die'}],say:[{x:4,y:6,t:'Gram dla dziadka. Chcę odzyskać naszą karczmę.',side:'l'},{x:46,y:46,t:'Szlachetny cel. Ale nie będę ci ustępował. Moja kość jest królewska.',side:'r'}]}],
+  post:'Brat Anzelm błogosławi twoje kości: „Kasztelanowa Dobrawa jest jedyną, która zna drogę do Wojsława. I jedyną, której on się boi”.'},
+ {id:'zamek',tavern:'Zamkowa sala biesiadna',place:'Zamek Wysoki',name:'Kasztelanowa Dobrawa',diff:'hard',skin:'crimson',spec:['szczesc'],target:4000,rew:220,
+  look:{coat:'#8a1e2a',hat:'veil',hatC:'#f0e8d8',face:'sly',dress:true,trim:'#e0b84a',sleeve:'#8a1e2a'},
+  blurb:'Bystra i bezlitosna. Gra po mistrzowsku i ma kość szczęściarza.',
+  lines:{start:['Zobaczmy, czy plotki nie kłamią.','Nie zawiedź mnie, wędrowcze.'],myFarkle:['Doprawdy? Hm.','Kości bywają nieuprzejme.'],yourFarkle:['Ojej, cóż za strata.','Pośpiech to zły doradca.'],myBank:['Rzecz jasna.','Tak gra szlachta.'],yourBank:['Zuchwale!','Proszę, proszę…'],win:['Zamek nigdy nie przegrywa.'],lose:['Zasłużyłeś. Oto list. Wojsław cię wpuści… i pożałuje.']},
+  pre:[{bg:'castle',cap:'Zamek Wysoki. Strażnicy długo czytają list od brata Anzelma.',figs:[hero(150,{face:'shock'})],say:[{x:30,y:44,t:'Ale mury… Dziadek mówił, że kasztelanowa gra jak sam diabeł.',side:'l'}]},
+       {bg:'hall',figs:[hero(96),{x:262,flip:true,coat:'#8a1e2a',hat:'veil',hatC:'#f0e8d8',face:'sly',dress:true,trim:'#e0b84a',sleeve:'#8a1e2a',armR:'point'}],say:[{x:46,y:6,t:'A więc to ty jesteś tym wędrowcem. Chcesz pokonać Wojsława?',side:'r'},{x:4,y:46,t:'Chcę. Ale najpierw muszę pokonać panią.',side:'l'}]}],
+  post:'Dobrawa wręcza ci list z pieczęcią: „Wojsław ukradł mi kiedyś pierścień. W kościach. Oszukując. Pokaż mu, że to się kończy”.'},
+ {id:'diabel',tavern:'Karczma „Pod Diabłem”',place:'Bagna za lasem',name:'Czarny Wojsław',diff:'hard',skin:'ebony',spec:['krol','krol','szczesc','szczesc'],target:4000,rew:500,final:true,
+  look:{coat:'#1e1416',hat:'devil',hair:'#1a1010',goatee:true,face:'sly',legs:'#1a1214',sleeve:'#2a1a1e',belt:'#a82222'},
+  blurb:'Przebiegły szuler, który wygrał karczmę twojego dziadka. Cztery zaczarowane kości.',
+  lines:{start:['Wnuk starego Mikołaja? Ha! Przegrasz jak on.','Witaj w moim domu, chłopcze.'],myFarkle:['Co?! To niemożliwe!','Przeklęte kości!'],yourFarkle:['Hahaha! Jak dziadek!','Kości mnie kochają, nie ciebie.'],myBank:['Hehe, jeszcze trochę…','Moje, wszystko moje!'],yourBank:['Jak to?! Oszukujesz!','Szczęście głupca.'],win:['Karczma zostaje u mnie! Hahaha!'],lose:['Nie… NIE! Bierz ten akt i znikaj!']},
+  pre:[{bg:'night',cap:'Bagna za lasem. Karczma Pod Diabłem świeci czerwonymi oknami.',figs:[hero(270,{flip:true,face:'angry',s:.8})],say:[{x:4,y:46,t:'To tutaj. Dziadku, odzyskam naszą karczmę.',side:'l'}]},
+       {bg:'devil',figs:[hero(96,{face:'angry'}),{x:262,flip:true,coat:'#1e1416',hat:'devil',hair:'#1a1010',goatee:true,face:'sly',legs:'#1a1214',sleeve:'#2a1a1e',belt:'#a82222',armR:'up',prop:'scroll'}],say:[{x:46,y:6,t:'Oto akt karczmy „Pod Wesołym Kubkiem”. Chcesz go? Wygraj!',side:'r'}]},
+       {bg:'devil',fx:'burst',figs:[hero(96,{armR:'up',prop:'die',face:'angry'})],say:[{x:30,y:8,t:'Gramy, Wojsławie. Do 4000. Tym razem bez oszustw!',side:'l'}]}],
+  post:'Wojsław rzuca akt na stół i ucieka w noc. Karczma „Pod Wesołym Kubkiem” znów należy do twojej rodziny!'}
+];
+const CAMP_PRO=[
+  {bg:'home',cap:'Dawno temu w małej wiosce…',figs:[{x:70,y:200,coat:'#c8c0b0',hair:'#e8e8e8',beard:'long',beardC:'#e8e8e8',face:'sad',s:.7,armR:'hold',prop:'die'},hero(190,{face:'sad'})],say:[{x:2,y:12,t:'Wnusiu… Czarny Wojsław wygrał od nas karczmę. Oszukiwał…',side:'l'}]},
+  {bg:'home',figs:[hero(150,{armR:'up',prop:'die',face:'calm'})],say:[{x:36,y:10,t:'Weź moją starą kość. Pokonaj mistrzów królestwa i odzyskaj „Wesoły Kubek”.',side:'r'},{x:4,y:52,t:'Obiecuję, dziadku. Odzyskam ją.',side:'l'}],cap2:'Tak zaczyna się twoja wędrówka.'}
+];
+const CAMP_END=[
+  {bg:'homecoming',cap:'Kilka dni później…',figs:[hero(110,{armR:'up',face:'happy'}),{x:250,coat:'#c8c0b0',hair:'#e8e8e8',beard:'long',beardC:'#e8e8e8',face:'happy',s:.9,prop:'staff',flip:true}],say:[{x:44,y:8,t:'Wróciłeś! I masz akt! Karczma znów jest nasza!',side:'r'}]},
+  {bg:'tavern',figs:[hero(80,{prop:'mug',face:'happy'}),{x:180,coat:'#b8863a',hair:'#d8a050',hat:'straw',face:'happy',cheeks:true,legs:'#6a5030',prop:'mug',s:.9},{x:290,flip:true,coat:'#5a5a62',hair:'#2a2420',hat:'helm',face:'happy',scar:true,beard:'short',beardC:'#2a2420',legs:'#2a2a30',sleeve:'#7a7a82',prop:'mug',s:.9}],say:[{x:20,y:6,t:'Wszyscy mistrzowie przyszli na otwarcie. Kolejka na koszt firmy!',side:'l'}],cap2:'Koniec. Ale kości wciąż czekają na nowe partie…'}
+];
+/* --- komiks: wyświetlanie --- */
+let comicQ=[],comicI=0,comicDone=null;
+function comicShow(panels,title,done){comicQ=panels;comicI=0;comicDone=done;$('#comicTitle').textContent=title||'';$('#comic').classList.add('show');comicRender()}
+function comicRender(){
+  const p=comicQ[comicI],box=$('#comicPanel');
+  box.innerHTML=panelSVG(p)+(p.cap?`<div class="ccap">${p.cap}</div>`:'')+(p.say||[]).map(b=>`<div class="cbub ${b.side==='l'?'l':'r'}${(p.say.length>1)?'':' one'}">${b.t}</div>`).join('')+(p.cap2?`<div class="ccap bot">${p.cap2}</div>`:'');
+  box.classList.remove('pop');void box.offsetWidth;box.classList.add('pop');
+  $('#comicDots').innerHTML=comicQ.map((_,i)=>`<i class="${i===comicI?'on':''}"></i>`).join('');
+  $('#comicNext').textContent=comicI<comicQ.length-1?'Dalej':(comicDone&&comicDone.label)||'Do gry!';
+}
+function comicNext(){if(comicI<comicQ.length-1){comicI++;comicRender();clack(1);return}$('#comic').classList.remove('show');const d=comicDone;comicDone=null;if(d)d()}
+$('#comicNext').addEventListener('click',comicNext);
+$('#comicSkip').addEventListener('click',()=>{comicI=comicQ.length-1;comicNext()});
+$('#comicPanel').addEventListener('click',comicNext);
+/* --- mapa --- */
+const MAP_PTS=[[70,392],[210,342],[86,282],[232,226],[100,168],[236,110],[150,50]];
+function campState(){return SAVE.camp||(SAVE.camp={done:{},seen:{}})}
+function campOpen(sel){
+  const C=campState();$('#start').classList.remove('show');$('#end').classList.remove('show');$('#menu').classList.remove('show');
+  if(!C.seen.pro){C.seen.pro=1;saveGame();comicShow(CAMP_PRO,'Prolog',Object.assign(()=>campOpen(),{label:'Ruszam w drogę'}));return}
+  const next=CAMP_DEF.findIndex(d=>!C.done[d.id]);CAMPSEL=sel!=null?sel:(next<0?CAMP_DEF.length-1:next);
+  campMapRender();$('#campOv').classList.add('show');
+}
+let CAMPSEL=0;
+function campUnlocked(i){const C=campState();return i===0||!!C.done[CAMP_DEF[i-1].id]}
+function campMapRender(){
+  const C=campState(),done=CAMP_DEF.filter(d=>C.done[d.id]).length;
+  $('#campProg').textContent=`Pokonani mistrzowie: ${done} z ${CAMP_DEF.length}`;
+  let path='M'+MAP_PTS.map(p=>p.join(' ')).join(' L');
+  const marks=CAMP_DEF.map((d,i)=>{const [x,y]=MAP_PTS[i],ok=C.done[d.id],open=campUnlocked(i),sel=i===CAMPSEL;
+    return `<g class="mk${sel?' sel':''}${open?'':' lock'}" data-i="${i}" transform="translate(${x} ${y})"><circle r="30" fill="transparent"/>${sel?'<circle r="27" fill="none" stroke="#e8b04b" stroke-width="3" class="pulse"/>':''}
+      <path d="M-18 6 V-10 L0 -24 L18 -10 V6 Z" fill="${open?'#c8a070':'#6a6058'}" stroke="${INK}" stroke-width="3"/><path d="M-22 -8 L0 -28 L22 -8" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="-5" y="-6" width="10" height="12" fill="${open?'#5a3818':'#3a3430'}" stroke="${INK}" stroke-width="2"/>
+      ${ok?'<circle cx="16" cy="-20" r="10" fill="#c03a2a" stroke="#1a0f08" stroke-width="2"/><path d="M11 -20 l4 4 l7 -8" stroke="#ffe8b0" stroke-width="2.5" fill="none"/>':''}
+      ${!open?'<g transform="translate(0 -4)"><rect x="-8" y="-4" width="16" height="12" rx="2" fill="#2a2420" stroke="#d8c8a0" stroke-width="1.5"/><path d="M-5 -4 v-4 a5 5 0 0 1 10 0 v4" stroke="#d8c8a0" stroke-width="2" fill="none"/></g>':''}
+      <text y="24" text-anchor="middle" class="mkn">${i+1}. ${d.place}</text></g>`}).join('');
+  $('#campMap').innerHTML=`<svg viewBox="0 0 320 430" class="pmap"><defs><radialGradient id="parch" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#f2e2b8"/><stop offset=".8" stop-color="#dcc18a"/><stop offset="1" stop-color="#b8945a"/></radialGradient></defs>
+    <rect x="4" y="4" width="312" height="422" rx="14" fill="url(#parch)" stroke="#5a3a1a" stroke-width="4"/>
+    <g opacity=".35" stroke="#6a4a22" fill="none" stroke-width="2"><path d="M14 230 q40 -20 70 0 t70 -10"/><path d="M250 300 q20 -30 50 -20"/><path d="M30 120 l12 -24 l12 24 M50 110 l10 -20 l10 20"/><path d="M262 180 l12 -24 l12 24 M280 186 l10 -20 l10 20"/><path d="M190 405 q30 -14 60 0 q30 14 50 -4"/></g>
+    <g opacity=".5"><path d="M286 40 l8 -20 l8 20 l-8 -6z" fill="#8a2a22"/><text x="294" y="54" text-anchor="middle" font-size="12" fill="#5a3a1a" font-family="Georgia">N</text></g>
+    <path d="${path}" stroke="#7a4a22" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round" fill="none"/>${marks}</svg>`;
+  $('#campMap').querySelectorAll('.mk').forEach(g=>g.addEventListener('click',()=>{CAMPSEL=+g.dataset.i;campMapRender()}));
+  const d=CAMP_DEF[CAMPSEL],open=campUnlocked(CAMPSEL),ok=C.done[d.id];
+  $('#campCard').innerHTML=`<div class="cc-h"><svg viewBox="-34 -150 68 152" class="cc-face">${fig(Object.assign({x:0,y:0,s:1.19},d.look))}</svg><div><small>${d.tavern}</small><b>${d.name}</b><span>${d.blurb}</span></div></div>
+    <div class="cc-meta"><span>Gra do <b>${d.target}</b></span><span>Poziom <b>${DIFF[d.diff].name.toLowerCase()}</b></span><span>Nagroda <b>${ok?Math.round(d.rew*.15)+' gr':d.rew+' gr'}</b></span></div>`;
+  const b=$('#campPlay');b.disabled=!open;b.textContent=!open?'Najpierw pokonaj poprzedniego mistrza':ok?'Zagraj jeszcze raz':'Zagraj';
+  $('#campStory').hidden=!open;
+  $('#campEnd').hidden=!CAMP_DEF.every(x=>C.done[x.id]);
+}
+function campPlay(i,story){
+  const d=CAMP_DEF[i],C=campState();$('#campOv').classList.remove('show');
+  const go=()=>{CAMP=Object.assign({i},d);MODE='ai';TUT=false;S=null;PENDING.stake=0;$('#start').classList.remove('show');newGame();msg(`${d.name} czeka. Rzuć kośćmi!`)};
+  if(story||!C.seen[d.id]){C.seen[d.id]=1;saveGame();comicShow(d.pre,`${i+1}. ${d.tavern}`,go)}else go();
+}
+function campResult(won){
+  const d=CAMP,C=campState();let txt='';
+  if(won){const first=!C.done[d.id],r=first?d.rew:Math.round(d.rew*.15);C.done[d.id]=C.done[d.id]||Date.now();SAVE.gr+=r;stat('campWins');setTimeout(()=>coinSfx(6),700);
+    txt=`${d.post} Nagroda: ${fmtGr(r)}.`;if(first&&d.final)C.fin=1;}
+  else txt=`${d.name} tym razem był lepszy. Spróbuj jeszcze raz, kości bywają kapryśne.`;
+  saveGame();checkAch();return txt;
+}
+$('#campPlay').addEventListener('click',()=>{if(campUnlocked(CAMPSEL))campPlay(CAMPSEL,false)});
+$('#campStory').addEventListener('click',()=>{const d=CAMP_DEF[CAMPSEL];comicShow(d.pre,`${CAMPSEL+1}. ${d.tavern}`,Object.assign(()=>campOpen(CAMPSEL),{label:'Wróć do mapy'}));$('#campOv').classList.remove('show')});
+$('#campEnd').addEventListener('click',()=>{$('#campOv').classList.remove('show');comicShow(CAMP_END,'Zakończenie',Object.assign(()=>campOpen(),{label:'Wróć do mapy'}))});
+$('#campBtn').addEventListener('click',()=>campOpen());
+$('#campBack').addEventListener('click',()=>{$('#campOv').classList.remove('show');showStart()});
+window.__camp={PRO:CAMP_PRO,DEF:CAMP_DEF,END:CAMP_END,show:comicShow,go:i=>{comicI=i;comicRender()},open:campOpen};
 
 }
 </script>
