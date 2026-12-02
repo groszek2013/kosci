@@ -210,6 +210,7 @@ table.stats td{font-size:15px}
   <label class="sw"><span><b>Wibracje</b><small>Rzut, pudło, wygrana, osiągnięcia</small></span><input type="checkbox" id="vibeChk" role="switch"><i></i><em id="vibeState"></em></label>
   <button type="button" class="btn" id="vibeTest" style="background:#2b1e14;color:var(--ink);min-height:44px;width:100%">Testuj wibrację</button>
   <p class="acctmsg" id="vibeInfo"></p>
+  <p class="acctmsg" id="vibeDiag" style="font-size:12px"></p>
  </div>
  <h2 style="font-size:24px;margin-top:18px">Konto</h2>
  <div id="acct2"></div>
@@ -490,7 +491,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.12';
+const VERSION='1.13';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -1138,7 +1139,11 @@ function vibeInfo(){const el=$('#vibeInfo');
   if(!canVibe){el.textContent=/iphone|ipad|ipod/i.test(navigator.userAgent)?'iPhone i Safari nie obsługują wibracji w grach przeglądarkowych.':'Ta przeglądarka nie obsługuje wibracji. Spróbuj w Chrome.';$('#vibeTest').disabled=true;return}
   el.textContent=inApp?'Przeglądarka Messengera często blokuje wibracje. Najlepiej działa w Chrome.':'Jeśli nic nie czujesz, sprawdź, czy wibracje są włączone w ustawieniach telefonu (i czy nie masz trybu oszczędzania baterii).';}
 $('#vibeChk').addEventListener('change',e=>{SAVE.vibe=e.target.checked;saveGame();$('#vibeState').textContent=SAVE.vibe?'Włączone':'Wyłączone';if(SAVE.vibe)vibe(120)});
-$('#vibeTest').addEventListener('click',()=>{const ok=vibe([150,80,150],true);if(ok===false&&canVibe)$('#vibeInfo').textContent='Przeglądarka odrzuciła wibrację. Otwórz grę w Chrome i spróbuj ponownie.'});
+$('#vibeTest').addEventListener('click',()=>{const ok=vibe([300,120,300],true);
+  const br=(navigator.userAgent.match(/(OPR|SamsungBrowser|Firefox|EdgA|Chrome)\/[\d.]+/)||['nieznana'])[0].replace('OPR','Opera');
+  $('#vibeDiag').textContent=`Diagnostyka: funkcja wibracji ${canVibe?'jest':'brak'}, polecenie ${ok===true?'przyjęte':ok===false?'odrzucone':'nie wysłane'}, tryb ${standalone?'aplikacja':'przeglądarka'}, przeglądarka: ${br}.`;
+  if(ok===false&&canVibe)$('#vibeInfo').textContent='Przeglądarka odrzuciła wibrację. Spróbuj w Chrome.';
+  else if(ok===true)$('#vibeInfo').textContent='Przeglądarka przyjęła wibrację. Jeśli jej nie czujesz, blokuje ją telefon: sprawdź w ustawieniach telefonu wibracje (np. „Dźwięki i wibracje” → intensywność wibracji) i tryb oszczędzania baterii.';});
 const openSettings=()=>{settingsRender();$('#settings').classList.add('show')};
 $('#setBtnStart').addEventListener('click',openSettings);
 $('#setBtnMenu').addEventListener('click',openSettings);
