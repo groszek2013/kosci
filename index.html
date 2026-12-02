@@ -71,6 +71,10 @@ td{padding:7px 4px;border-bottom:1px solid #efe4cc1a}td:last-child{text-align:ri
 .field input{font:16px "Alegreya Sans";min-height:46px;border-radius:10px;border:1px solid #efe4cc40;background:#00000040;color:var(--ink);padding:0 12px}
 .field input:focus-visible{outline:3px solid var(--me);outline-offset:1px}
 #settings{z-index:7}
+.xbar{position:sticky;top:-20px;height:0;z-index:5;display:flex;justify-content:flex-end;margin:-6px -8px 0 0}
+.xclose{width:46px;height:46px;border-radius:50%;border:1px solid #efe4cc40;background:#2b1e14f2;color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px #000a;transform:translateY(-4px)}
+.xclose:focus-visible{outline:3px solid var(--me);outline-offset:2px}
+.sheet h2{padding-right:50px}
 a.btn[hidden]{display:none!important}
 .code{font:400 48px/1 "Pirata One",serif;letter-spacing:.12em;color:var(--gold);margin:10px 0 4px}
 #claimBtn{pointer-events:auto;width:100%;margin-top:8px;min-height:46px}
@@ -537,7 +541,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.20';
+const VERSION='1.21';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -1631,6 +1635,14 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtrl&&!reloaded&&(!S||S.phase==='start'||S.phase==='over'||$('#start').classList.contains('show'))){reloaded=true;location.reload()}});
   addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{const chk=()=>r.update().catch(()=>{});setInterval(chk,15*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}).catch(()=>{}));
 }
+
+/* stały przycisk X w oknach z przewijaniem */
+const XCLOSE={achOv:'#closeAch',statOv:'#closeStat',shop:'#closeShop',menu:'#closeMenu',settings:'#closeSettings',prep:'#prepBack'};
+for(const [ov,btn] of Object.entries(XCLOSE)){const sh=document.querySelector('#'+ov+' .sheet');if(!sh)continue;
+  const bar=document.createElement('div');bar.className='xbar';bar.innerHTML='<button type="button" class="xclose" aria-label="Zamknij"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>';
+  bar.querySelector('button').onclick=()=>document.querySelector(btn).click();sh.prepend(bar)}
+{const sh=document.querySelector('#roomOv .sheet'),bar=document.createElement('div');bar.className='xbar';bar.innerHTML='<button type="button" class="xclose" aria-label="Zamknij"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>';
+  bar.querySelector('button').onclick=()=>{if(ON&&!ON.started)onlineLeave();$('#roomOv').classList.remove('show');showStart()};sh.prepend(bar)}
 
 /* start */
 MODE='ai';newGame();fit();checkAch();try{applyBoard(SAVE.board);applyTable(SAVE.table)}catch(e){}applySetFor(0);showStart();acctRender();
