@@ -268,7 +268,7 @@ body.vil .hud,body.vil .msgrow,body.vil .acts,body.vil #coach,body.vil #claimBtn
   <button data-in="karczma" class="btn p" id="playAi">Graj z karczmarzem<small>Ty przeciwko komputerowi</small></button>
   <button data-in="karczma" class="btn p" id="playLocal">Dwóch graczy na jednym telefonie<small>Podajecie sobie telefon</small></button>
   <button data-in="poczta" class="btn p" id="playRoom" data-sub="Online, kod lub link do pokoju" disabled>Gra ze znajomym<small>Wymaga zalogowania i nicku</small></button>
-  <button data-in="poczta" class="btn p" id="rankBtn" type="button">Ranking znajomych<small>Kto wygrywa najwięcej partii online</small></button>
+  <button data-in="poczta" class="btn p" id="rankBtn" type="button">Ranking graczy<small>Najwięcej wygranych online, wszyscy gracze</small></button>
   <button data-in="poczta" class="btn p" id="friendsBtn" type="button" style="position:relative">Znajomi<small>Lista, zaproszenia do gry</small><span id="frBadge" class="badge" hidden>0</span></button>
   <button data-in="tablica" class="btn p" id="questBtn" type="button" style="position:relative">Nagroda dnia i zadania<span id="qBadge" class="badge" hidden>0</span></button>
   <button data-in="kronika" class="btn p" id="achBtn" type="button">Osiągnięcia</button>
@@ -746,7 +746,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.34';
+const VERSION='1.35';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -2307,18 +2307,20 @@ $('#duelRank').addEventListener('click',async()=>{
   if(!USER||!fbDb){rankShow('Pojedynek dnia','Zaloguj się, żeby zobaczyć wyniki znajomych.',me);return}
   rankShow('Pojedynek dnia','Wczytuję wyniki…',me);
   try{const s=await fbDb.ref('daily/'+dayKey()).once('value'),v=s.val()||{},ids=new Set([USER.uid,...Object.keys(FR.list||{})]);
-    const rows=Object.entries(v).filter(([u])=>ids.has(u)).map(([u,r])=>({nick:r.nick,v:r.score,vs:'pkt',me:u===USER.uid})).sort((a,b)=>b.v-a.v);
-    const all=Object.keys(v).length;rankShow('Pojedynek dnia',`Ty i znajomi, ${dayKey()}. Dziś ${all===1?'zagrała 1 osoba':(all%10>=2&&all%10<=4&&(all%100<10||all%100>=20))?`zagrały ${all} osoby`:`zagrało ${all} osób`}.${duelDone()?'':' Ty jeszcze nie grałeś!'}`,rows)}
+    const rows=Object.entries(v).map(([u,r])=>({nick:r.nick,v:r.score,vs:'pkt',me:u===USER.uid,sub:ids.has(u)&&u!==USER.uid?'znajomy':''})).sort((a,b)=>b.v-a.v).slice(0,50);
+    const all=Object.keys(v).length;rankShow('Pojedynek dnia',`Wszyscy gracze, ${dayKey()}. Dziś ${all===1?'zagrała 1 osoba':(all%10>=2&&all%10<=4&&(all%100<10||all%100>=20))?`zagrały ${all} osoby`:`zagrało ${all} osób`}.${duelDone()?'':' Ty jeszcze nie grałeś!'}`,rows)}
   catch(e){rankShow('Pojedynek dnia','Nie udało się wczytać wyników: '+errTxt(e),me)}
 });
 $('#rankBtn').addEventListener('click',async()=>{
-  if(!USER||!NICK){rankShow('Ranking znajomych','Zaloguj się i wybierz nick, żeby mieć ranking znajomych.',[]);return}
-  rankShow('Ranking znajomych','Wczytuję…',[]);
-  const ids=[USER.uid,...Object.keys(FR.list||{})];
-  const rows=await Promise.all(ids.map(async u=>{let d=null;if(u===USER.uid)d=pubData();else try{d=(await fbDb.ref('pub/'+u).once('value')).val()}catch(e){}
-    const h=(SAVE.h2h||{})[u],nick=(d&&d.nick)||(FR.list[u]&&FR.list[u].nick)||'?',w=d?d.onWins||0:0,g=d?d.onGames||0:0;
-    return {nick,v:w,vs:'wygr.',me:u===USER.uid,g,sub:`${g} partii online${g?`, ${Math.round(w/g*100)}% wygranych`:''}${h&&u!==USER.uid?` · Wy: ${h.w}:${h.l}`:''}`}}));
-  rows.sort((a,b)=>b.v-a.v||b.g-a.g);rankShow('Ranking znajomych',ids.length>1?'Wygrane partie online. Dotknij znajomego w gołębniku, żeby zobaczyć jego profil.':'Dodaj znajomych w gołębniku, żeby się z nimi ścigać.',rows);
+  if(!USER||!NICK){rankShow('Ranking graczy','Zaloguj się i wybierz nick, żeby trafić do rankingu.',[]);return}
+  rankShow('Ranking graczy','Wczytuję…',[]);pubT=0;pubPush();
+  try{const snap=await fbDb.ref('pub').orderByChild('onWins').limitToLast(100).once('value'),v=snap.val()||{},fr=FR.list||{};
+    const mine=pubData();v[USER.uid]=Object.assign({},v[USER.uid]||{},mine);
+    let rows=Object.entries(v).map(([u,d])=>{const w=d.onWins||0,g=d.onGames||0,h=(SAVE.h2h||{})[u];
+      return {u,nick:d.nick||'?',v:w,vs:'wygr.',g,me:u===USER.uid,sub:`${g} partii online${g?`, ${Math.round(w/g*100)}% wygranych`:''}${fr[u]?' · znajomy':''}${h&&u!==USER.uid?` · Wy: ${h.w}:${h.l}`:''}`}}).filter(r=>r.g>0||r.me);
+    rows.sort((a,b)=>b.v-a.v||a.g-b.g);const pos=rows.findIndex(r=>r.me)+1;
+    rankShow('Ranking graczy',`Wygrane partie online, wszyscy gracze. Twoje miejsce: ${pos} z ${rows.length}.`,rows.slice(0,50).concat(pos>50?[rows[pos-1]]:[]));
+  }catch(e){rankShow('Ranking graczy',/permission/i.test(String(e&&(e.code||e.message)))?'Ranking wszystkich graczy wymaga dopisania jednej linijki w regułach Firebase (".read" przy "pub").':'Nie udało się wczytać rankingu: '+errTxt(e),[])}
 });
 
 /* ================= KAMPANIA: KARCZMY KRÓLESTWA ================= */
