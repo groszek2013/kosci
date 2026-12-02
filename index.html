@@ -64,6 +64,15 @@ td{padding:7px 4px;border-bottom:1px solid #efe4cc1a}td:last-child{text-align:ri
 .field input{font:16px "Alegreya Sans";min-height:46px;border-radius:10px;border:1px solid #efe4cc40;background:#00000040;color:var(--ink);padding:0 12px}
 .field input:focus-visible{outline:3px solid var(--me);outline-offset:1px}
 #settings{z-index:7}
+#startExtra{margin-top:10px}
+.ach{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:10px 0;border-bottom:1px solid #efe4cc14;align-items:center;opacity:.8}
+.ach.ok{opacity:1}.ach b{display:block}.ach small{display:block;color:var(--mute);font-size:13px}
+.ach span{text-align:right;font-size:13px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}.ach.ok span{color:var(--me);font-weight:700}
+.ach em{display:block;font-style:normal;color:var(--gold);font-weight:700}
+.pbar{height:5px;border-radius:3px;background:#efe4cc1a;margin-top:6px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--gold)}.ach.ok .pbar i{background:var(--me)}
+table.stats td{font-size:15px}
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-140%);z-index:9;background:#2a1d10f2;border:1px solid var(--gold);color:var(--gold);padding:10px 16px;border-radius:12px;font:700 15px "Alegreya Sans";box-shadow:0 8px 20px #000a;transition:transform .35s;max-width:92vw;text-align:center;pointer-events:none}
+#toast.show{transform:translate(-50%,0)}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.tabs button{flex:none;min-height:42px;padding:0 12px;border-radius:999px;border:1px solid #efe4cc33;background:#00000040;color:var(--ink);font:700 14px "Alegreya Sans";cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--gold);color:#2a1a08;border-color:var(--gold)}
 .item{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid #efe4cc14;align-items:start}
@@ -142,6 +151,7 @@ td{padding:7px 4px;border-bottom:1px solid #efe4cc1a}td:last-child{text-align:ri
   <button class="btn" id="playQuick" data-sub="Losowy przeciwnik" disabled>Szybka gra online<small>Losowy przeciwnik · wkrótce</small></button>
   <button class="btn" id="playRoom" data-sub="Kod lub link do pokoju" disabled>Pokój ze znajomym<small>Kod lub link do pokoju · wkrótce</small></button>
  </div>
+ <div class="two" style="margin-top:10px"><button class="btn" id="achBtn" type="button" style="background:#2b1e14;color:var(--ink)">Osiągnięcia</button><button class="btn" id="statBtn" type="button" style="background:#2b1e14;color:var(--ink)">Statystyki</button></div>
  <div class="two" id="startExtra"><button class="btn" id="shopBtn" type="button" style="background:#3a2a12;color:var(--gold)">Sklep</button><button class="btn" id="setBtnStart" type="button" style="background:#2b1e14;color:var(--ink)">Ustawienia</button></div>
  <form id="localForm" hidden>
   <label class="field">Gracz 1 (zaczyna)<input id="n1" maxlength="16" placeholder="Gracz 1" autocomplete="off"></label>
@@ -185,6 +195,18 @@ td{padding:7px 4px;border-bottom:1px solid #efe4cc1a}td:last-child{text-align:ri
  <div id="shopList"></div>
  <button class="btn p" id="closeShop" style="width:100%;margin-top:12px">Wróć</button>
 </div></div>
+
+<div class="ov" id="achOv"><div class="sheet">
+ <h2>Osiągnięcia</h2><p class="acctmsg" id="achSum"></p>
+ <div id="achList"></div>
+ <button class="btn p" id="closeAch" style="width:100%;margin-top:12px">Wróć</button>
+</div></div>
+<div class="ov" id="statOv"><div class="sheet">
+ <h2>Statystyki</h2>
+ <div id="statList"></div>
+ <button class="btn p" id="closeStat" style="width:100%;margin-top:12px">Wróć</button>
+</div></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <div class="ov" id="end"><div class="sheet" style="text-align:center">
  <h2 id="endT"></h2><p id="endP"></p>
@@ -415,7 +437,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.5';
+const VERSION='1.6';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -809,7 +831,7 @@ async function roll(){
   const act=active();S.phase='rolling';render();
   await throwDice(act);
   if(!options(act.map(d=>d.v)).length){
-    S.phase='farkle';render();
+    S.phase='farkle';render();if(S.cur===0){stat('farkles');S.farkle0=true;saveGame()}vibe([60,40,60]);
     msg(MODE==='local'?`${NM(S.cur)}: pudło! Nic nie punktuje, przepada ${S.turn} pkt.`:`${S.cur?'Karczmarz pudłuje':'Pudło'}! Nic nie punktuje, przepada ${S.turn} pkt.`,true);
     await wait(1900);nextTurn();return false;
   }
@@ -817,6 +839,7 @@ async function roll(){
 }
 function commit(){
   const sv=selVals();S.turn+=scoreOf(sv);
+  if(S.cur===0&&sv.length)trackCombos(sv,S.dice.filter(d=>d.kept).length+sv.length===6);
   let ord=S.dice.filter(d=>d.kept).length;
   S.dice.forEach(d=>{if(d.sel&&!d.kept){d.kept=true;d.sel=false;d.owner=S.cur;d.ord=ord++}});
   if(S.dice.every(d=>d.kept)){S.dice.forEach(d=>{d.kept=false;d.parked=true});return true}
@@ -825,6 +848,7 @@ function commit(){
 function clearTable(){S.dice.forEach(d=>{if(d.kept)d.parked=true;d.kept=false;d.sel=false})}
 async function bank(){
   commit();const p=S.cur;S.scores[p]+=S.turn;
+  if(p===0){stat('banks');statMax('bestTurn',S.turn);saveGame()}if(MODE==='ai')S.maxDef=Math.max(S.maxDef||0,S.scores[1]-S.scores[0]);
   msg(MODE==='local'?`${NM(p)} zapisuje ${S.turn} pkt.`:`${p?'Karczmarz zapisuje':'Zapisujesz'} ${S.turn} pkt.`);
   S.turn=0;S.phase='banked';render();
   if(S.scores[p]>=S.target){
@@ -834,9 +858,11 @@ async function bank(){
       const won=p===0,dk=S.diff;
       if(won){const pay=Math.round(S.stake*DIFF[dk].mult);SAVE.gr+=pay;stat('aiWins');stat('wins_'+dk);stat('grEarned',Math.max(0,pay-S.stake));statMax('bestWinGr',pay-S.stake);money=S.stake?` Zgarniasz ${fmtGr(pay)}.`:''}
       else{stat('aiLosses');stat('losses_'+dk);stat('grLost',S.stake);money=S.stake?` Tracisz ${fmtGr(S.stake)}.`:''}
-      stat('games');saveGame();if(typeof onGameEnd==='function')onGameEnd(won);
+      stat('games');
+      if(won){stat('streak');statMax('streakBest',SAVE.stats.streak);if((S.maxDef||0)>=1000)stat('comeback');if(!S.farkle0)stat('cleanWin')}else SAVE.stats.streak=0;
+      saveGame();checkAch();
       vibe(won?[40,60,40,60,120]:[200]);
-    }else{stat('localGames');saveGame();vibe([40,60,120])}
+    }else{stat('localGames');saveGame();checkAch();vibe([40,60,120])}
     await wait(900);
     $('#endT').textContent=MODE==='local'?`${NM(p)} wygrywa!`:(p?'Karczmarz wygrywa':'Wygrałeś!');
     $('#endP').textContent=(MODE==='local'?`${S.scores[p]} do ${S.scores[1-p]}. ${NM(1-p)} stawia kolejkę.`:(p?`${S.scores[1]} do ${S.scores[0]}. Kości bywają złośliwe.`:`${S.scores[0]} do ${S.scores[1]}. Karczmarz stawia kolejkę.`))+money;
@@ -996,6 +1022,77 @@ $('#setBtnMenu').addEventListener('click',openSettings);
 $('#closeSettings').addEventListener('click',()=>$('#settings').classList.remove('show'));
 $('#settings').addEventListener('click',e=>{if(e.target.id==='settings')$('#settings').classList.remove('show')});
 
+/* ================= OSIĄGNIĘCIA I STATYSTYKI ================= */
+function trackCombos(sv,hot){
+  const c=[0,0,0,0,0,0,0];sv.forEach(v=>c[v]++);
+  if(c.slice(1).every(x=>x===1))stat('str16');else if([1,2,3,4,5].every(f=>c[f]>=1))stat('str15');else if([2,3,4,5,6].every(f=>c[f]>=1))stat('str26');
+  for(let f=1;f<=6;f++){if(c[f]>=3)stat('k'+c[f]);if(f===1&&c[1]>=3)stat('ones3')}
+  if(hot)stat('hot');saveGame();checkAch();
+}
+const ACH_DEF=[
+  ['aiWins','Zwycięzca','Wygraj {n} partii z karczmarzem',[1,5,10,25,50,100,250,500],[20,40,60,120,200,400,800,1500]],
+  ['wins_easy','Rozgrzewka','Wygraj {n} partii na łatwym',[1,10,50],[10,30,100]],
+  ['wins_normal','Bywalec karczmy','Wygraj {n} partii na normalnym',[1,10,50,100],[30,80,250,500]],
+  ['wins_hard','Postrach karczmarza','Wygraj {n} partii na trudnym',[1,5,25,100],[60,150,500,1500]],
+  ['games','Stały gość','Rozegraj {n} partii z karczmarzem',[10,50,100,500],[30,100,200,800]],
+  ['streakBest','Passa','Wygraj {n} partii z rzędu',[3,5,10],[60,150,500]],
+  ['comeback','Nie poddam się','Wygraj partię, w której przegrywałeś o 1000+ punktów ({n}×)',[1,5],[100,300]],
+  ['cleanWin','Czysta robota','Wygraj partię bez ani jednego pudła ({n}×)',[1,10],[80,300]],
+  ['maxGr','Skarbnik','Zgromadź w sakiewce {n} groszy',[500,1000,2500,5000,10000,25000,50000],[25,50,100,200,400,800,1500]],
+  ['grEarned','Kupiec','Zarób łącznie na zakładach {n} groszy',[1000,5000,20000,100000],[50,200,600,2000]],
+  ['maxBet','Ryzykant','Postaw w jednej partii {n} groszy',[100,500,1000,5000],[20,60,120,400]],
+  ['bestTurn','Wielka tura','Zapisz {n} punktów w jednej turze',[500,1000,2000,3000,5000],[20,50,120,250,600]],
+  ['str16','Wielki strit','Wyrzuć strit 1–6 ({n}×)',[1,5,25],[50,150,500]],
+  ['str15','Mały strit','Odłóż strit 1–5 ({n}×)',[1,10,50],[20,80,250]],
+  ['str26','Wysoki strit','Odłóż strit 2–6 ({n}×)',[1,10,50],[20,80,250]],
+  ['ones3','Trzy jedynki','Odłóż trzy jedynki ({n}×)',[1,10,50],[20,80,250]],
+  ['k4','Kareta','Odłóż cztery takie same ({n}×)',[1,10,50],[30,100,300]],
+  ['k5','Pięć na raz','Odłóż pięć takich samych ({n}×)',[1,5,25],[80,250,800]],
+  ['k6','Sześć bliźniaków','Odłóż sześć takich samych ({n}×)',[1,3],[300,1000]],
+  ['hot','Gorące kości','Odłóż wszystkie sześć kości w turze ({n}×)',[1,10,50,200],[20,80,250,800]],
+  ['farkles','Pechowiec','Zalicz {n} pudeł',[10,100,500],[10,50,200]],
+  ['localGames','Dobra kompania','Rozegraj {n} partii we dwóch na telefonie',[1,10,50],[10,50,200]],
+  ['skinsOwned','Kolekcjoner kości','Miej {n} wzorów kości',[3,5,8],[30,100,400]],
+  ['specOwned','Alchemik','Miej {n} kości specjalnych',[1,4,7],[20,150,600]],
+  ['boardsOwned','Stolarz','Miej {n} plansz',[2,4,6],[30,150,500]],
+  ['tablesOwned','Gospodarz','Miej {n} stołów',[2,3,5],[30,100,400]],
+  ['loans','Na kredyt','Pożycz grosze od karczmarza',[1],[0]]
+];
+const ACH=[];ACH_DEF.forEach(([st,name,desc,goals,rew])=>goals.forEach((g,i)=>ACH.push({id:st+'_'+g,st,name:goals.length>1?`${name} ${['I','II','III','IV','V','VI','VII','VIII'][i]}`:name,desc:desc.replace('{n}',g.toLocaleString('pl-PL')),goal:g,rew:rew[i]})));
+function achVal(st){const o=SAVE.owned;const n=k=>Object.keys(o[k]||{}).length;
+  return st==='skinsOwned'?n('skin'):st==='specOwned'?n('spec'):st==='boardsOwned'?n('board'):st==='tablesOwned'?n('table'):(SAVE.stats[st]||0)}
+let toastQ=[],toastOn=false;
+function toast(t){toastQ.push(t);if(!toastOn)nextToast()}
+function nextToast(){const t=toastQ.shift();if(!t){toastOn=false;return}toastOn=true;const el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>{el.classList.remove('show');setTimeout(nextToast,350)},2600)}
+function checkAch(){
+  statMax('maxGr',SAVE.gr);let got=0;
+  for(const a of ACH){if(SAVE.ach[a.id])continue;if(achVal(a.st)>=a.goal){SAVE.ach[a.id]=Date.now();SAVE.gr+=a.rew;got++;toast(`Osiągnięcie: ${a.name}${a.rew?` · +${a.rew} gr`:''}`)}}
+  if(got){statMax('maxGr',SAVE.gr);saveGame();vibe([30,40,30]);clack(2)}else saveGame();
+}
+function achRender(){
+  const done=ACH.filter(a=>SAVE.ach[a.id]).length;
+  $('#achSum').textContent=`Zdobyte: ${done} z ${ACH.length} (${Math.floor(done/ACH.length*100)}%)`;
+  $('#achList').innerHTML=ACH.map(a=>{const v=achVal(a.st),ok=!!SAVE.ach[a.id],pct=Math.min(100,v/a.goal*100);
+    return `<div class="ach${ok?' ok':''}"><div><b>${a.name}</b><small>${a.desc}</small><div class="pbar"><i style="width:${pct}%"></i></div></div><span>${ok?'Zdobyte':Math.min(v,a.goal).toLocaleString('pl-PL')+' / '+a.goal.toLocaleString('pl-PL')}${a.rew?`<em>${a.rew} gr</em>`:''}</span></div>`}).join('');
+}
+function statsRender(){
+  const s=SAVE.stats,n=k=>(s[k]||0),games=n('aiWins')+n('aiLosses'),pc=x=>games?Math.round(x/games*100)+'%':'–';
+  const rows=[
+    ['Partie z karczmarzem',games],['Wygrane',`${n('aiWins')} (${pc(n('aiWins'))})`],['Przegrane',n('aiLosses')],
+    ['Wygrane: łatwy / normalny / trudny',`${n('wins_easy')} / ${n('wins_normal')} / ${n('wins_hard')}`],
+    ['Najdłuższa passa',n('streakBest')],['Partie we dwóch',n('localGames')],
+    ['Najlepsza tura',n('bestTurn')+' pkt'],['Zapisane tury',n('banks')],['Pudła',n('farkles')],['Gorące kości',n('hot')],
+    ['Strity 1–6 / 1–5 / 2–6',`${n('str16')} / ${n('str15')} / ${n('str26')}`],['Trzy jedynki',n('ones3')],['Cztery / pięć / sześć takich samych',`${n('k4')} / ${n('k5')} / ${n('k6')}`],
+    ['Postawione grosze',fmtGr(n('grBet'))],['Zarobione na zakładach',fmtGr(n('grEarned'))],['Przegrane w zakładach',fmtGr(n('grLost'))],
+    ['Największa wygrana',fmtGr(n('bestWinGr'))],['Największy zakład',fmtGr(n('maxBet'))],['Wydane w sklepie',fmtGr(n('grSpent'))],['Najwięcej w sakiewce',fmtGr(Math.max(n('maxGr'),SAVE.gr))]
+  ];
+  $('#statList').innerHTML='<table class="stats">'+rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')+'</table>';
+}
+$('#achBtn').addEventListener('click',()=>{achRender();$('#achOv').classList.add('show')});
+$('#statBtn').addEventListener('click',()=>{statsRender();$('#statOv').classList.add('show')});
+$('#closeAch').addEventListener('click',()=>$('#achOv').classList.remove('show'));
+$('#closeStat').addEventListener('click',()=>$('#statOv').classList.remove('show'));
+
 /* ================= SKLEP ================= */
 let shopTab='skin';
 const SHOP_TABS={skin:{label:'Wzory kości',list:()=>SKINS},spec:{label:'Kości specjalne',list:()=>SPECIAL},board:{label:'Plansze',list:()=>BOARDS},table:{label:'Stoły',list:()=>TABLES}};
@@ -1051,7 +1148,7 @@ function walletRender(){
   $('#wallet').textContent=fmtGr(SAVE.gr);
   const today=new Date().toISOString().slice(0,10),lb=$('#loanBtn');lb.hidden=!(SAVE.gr<10&&SAVE.loanDay!==today);
 }
-$('#loanBtn').addEventListener('click',()=>{SAVE.gr+=50;SAVE.loanDay=new Date().toISOString().slice(0,10);stat('loans');saveGame();walletRender()});
+$('#loanBtn').addEventListener('click',()=>{SAVE.gr+=50;SAVE.loanDay=new Date().toISOString().slice(0,10);stat('loans');saveGame();checkAch();walletRender()});
 function showStart(){walletRender();$('#end').classList.remove('show');$('#menu').classList.remove('show');$('#localForm').hidden=true;$('#modes').hidden=false;$('#start').classList.add('show')}
 function startMode(m){MODE=m;$('#start').classList.remove('show');$('#prep').classList.remove('show');S=null;newGame()}
 /* przygotowanie partii z karczmarzem: poziom i zakład */
@@ -1088,7 +1185,7 @@ $('#toStart').addEventListener('click',()=>{if(S&&S.busy&&S.phase!=='over')retur
 $('#endMenu').addEventListener('click',showStart);
 
 /* start */
-MODE='ai';newGame();fit();try{applyBoard(SAVE.board);applyTable(SAVE.table)}catch(e){}applySetFor(0);showStart();acctRender();
+MODE='ai';newGame();fit();checkAch();try{applyBoard(SAVE.board);applyTable(SAVE.table)}catch(e){}applySetFor(0);showStart();acctRender();
 let rz=null;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(fit,150)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{try{fit()}catch(e){}});
 let last=performance.now(),first=true;
