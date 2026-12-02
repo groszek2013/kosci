@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kości w karczmie 3D</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0603">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kości">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -64,6 +71,9 @@ td{padding:7px 4px;border-bottom:1px solid #efe4cc1a}td:last-child{text-align:ri
 .field input{font:16px "Alegreya Sans";min-height:46px;border-radius:10px;border:1px solid #efe4cc40;background:#00000040;color:var(--ink);padding:0 12px}
 .field input:focus-visible{outline:3px solid var(--me);outline-offset:1px}
 #settings{z-index:7}
+#coach{pointer-events:none;margin:0 0 10px;background:#1b120af0;border:1px solid var(--gold);border-radius:14px;padding:10px 14px;box-shadow:0 6px 18px #000a}
+#coach p{margin:0;font-size:14px;line-height:1.35;color:#f3e7cc;min-height:5.4em;display:flex;align-items:center}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px;margin:6px 0}.chk input{width:22px;height:22px;accent-color:var(--me)}
 #startExtra{margin-top:10px}
 .ach{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:10px 0;border-bottom:1px solid #efe4cc14;align-items:center;opacity:.8}
 .ach.ok{opacity:1}.ach b{display:block}.ach small{display:block;color:var(--mute);font-size:13px}
@@ -111,6 +121,7 @@ table.stats td{font-size:15px}
  </div>
  <div class="msg" id="msg" aria-live="polite"></div>
  <div class="spacer" id="spacer"></div>
+ <div id="coach" hidden><p id="coachT"></p></div>
  <div class="acts">
   <button class="btn p" id="rollBtn">Rzuć kośćmi</button>
   <button class="btn s" id="bankBtn" disabled>Zapisz punkty</button>
@@ -147,10 +158,13 @@ table.stats td{font-size:15px}
  <p class="tag">Wybierz, z kim grasz</p>
  <div class="modes" id="modes">
   <button class="btn p" id="playAi">Graj z karczmarzem<small>Ty przeciwko komputerowi</small></button>
+  <button class="btn s" id="tutBtn">Jak grać? Samouczek<small>Partia z podpowiedziami</small></button>
   <button class="btn p" id="playLocal">Dwóch graczy na jednym telefonie<small>Podajecie sobie telefon</small></button>
   <button class="btn" id="playQuick" data-sub="Losowy przeciwnik" disabled>Szybka gra online<small>Losowy przeciwnik · wkrótce</small></button>
   <button class="btn" id="playRoom" data-sub="Kod lub link do pokoju" disabled>Pokój ze znajomym<small>Kod lub link do pokoju · wkrótce</small></button>
  </div>
+ <button class="btn s" id="installBtn" type="button" hidden style="width:100%;margin-top:10px">Zainstaluj grę na telefonie</button>
+ <p class="acctmsg" id="iosTip" hidden>Na iPhonie: w Safari naciśnij „Udostępnij”, a potem „Do ekranu początkowego”, żeby mieć grę jak aplikację.</p>
  <div class="two" style="margin-top:10px"><button class="btn" id="achBtn" type="button" style="background:#2b1e14;color:var(--ink)">Osiągnięcia</button><button class="btn" id="statBtn" type="button" style="background:#2b1e14;color:var(--ink)">Statystyki</button></div>
  <div class="two" id="startExtra"><button class="btn" id="shopBtn" type="button" style="background:#3a2a12;color:var(--gold)">Sklep</button><button class="btn" id="setBtnStart" type="button" style="background:#2b1e14;color:var(--ink)">Ustawienia</button></div>
  <form id="localForm" hidden>
@@ -166,6 +180,7 @@ table.stats td{font-size:15px}
  <h2>Ustawienia</h2>
  <label class="sl"><span>Dźwięki kości</span><b id="v_sfx_t"></b><input type="range" id="v_sfx" min="0" max="100" step="5"></label>
  <label class="sl"><span>Muzyka w karczmie</span><b id="v_mus_t"></b><input type="range" id="v_mus" min="0" max="100" step="5"></label>
+ <label class="chk"><input type="checkbox" id="vibeChk"> Wibracje (rzut, pudło, wygrana)</label>
  <h2 style="font-size:24px;margin-top:18px">Konto</h2>
  <div id="acct2"></div>
  <p class="acctmsg" style="margin-top:14px">Wersja gry: <b id="ver"></b></p>
@@ -437,7 +452,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.6';
+const VERSION='1.7';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -761,8 +776,8 @@ function syncMeshes(dt){
     let p=d.body.position,q=d.body.quaternion;
     if(rolling){const j=rolling.act.indexOf(d);if(j>=0){const f=rolling.frames[Math.min(rolling.frames.length-1,Math.floor(rolling.t*60))][j];p={x:f[0],y:f[1],z:f[2]};q={x:f[3],y:f[4],z:f[5],w:f[6]}}}
     m.position.set(p.x,p.y+d.lift,p.z);m.quaternion.set(q.x,q.y,q.z,q.w).multiply(d.off);
-    d.ring.visible=d.sel;d.ring.position.set(p.x,.012,p.z);const col=S&&S.cur?0xe0624e:0x5ec2b0;d.ring.material.color.setHex(col);
-    const em=d.sel?col:0;if(d.em!==em){d.em=em;m.material.forEach(mt=>{mt.emissive.setHex(em);mt.emissiveIntensity=.35;mt.color.setHex(0xffffff)})}
+    const hint=TUT&&d.hint&&!d.sel;d.ring.visible=d.sel||hint;d.ring.position.set(p.x,.012,p.z);const col=hint?0xe8c060:S&&S.cur?0xe0624e:0x5ec2b0;d.ring.material.color.setHex(col);
+    const em=d.sel?col:hint?0x4a3608:0;if(d.em!==em){d.em=em;m.material.forEach(mt=>{mt.emissive.setHex(em);mt.emissiveIntensity=.35;mt.color.setHex(0xffffff)})}
   });
 }
 function syncWorld(){D.forEach(d=>{if((d.kept||d.parked)&&d.inWorld){world.remove(d.body);d.inWorld=false}})}
@@ -773,7 +788,7 @@ function placeCam(){camera.position.set(tgt.x+Math.sin(camAz)*Math.cos(EL)*camR,
 const fitPts=[];for(const x of [-BW/2,BW/2])for(const z of [-BL/2,BL/2])for(const y of [BASE,RH])fitPts.push(new T.Vector3(x,y,z));
 function fit(){
   const W=innerWidth,H=innerHeight;renderer.setSize(W,H,false);camera.aspect=W/H;camera.clearViewOffset();
-  const top=$('#msg').getBoundingClientRect().bottom-4,bot=$('.acts').getBoundingClientRect().top-10,rh=Math.max(120,bot-top),rw=W*.98;
+  const cE=$('#coach'),top=$('#msg').getBoundingClientRect().bottom-4,bot=(cE.hidden?$('.acts'):cE).getBoundingClientRect().top-10,rh=Math.max(120,bot-top),rw=W*.98;
   const place=r=>{camR=r;placeCam();camera.updateProjectionMatrix();camera.updateMatrixWorld()};
   const bbox=()=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;fitPts.forEach(p=>{const v=p.clone().project(camera),x=(v.x+1)/2*W,y=(1-v.y)/2*H;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});return {x0,x1,y0,y1}};
   let lo=5,hi=120;for(let i=0;i<34;i++){const m=(lo+hi)/2;place(m);const b=bbox();if(b.x1-b.x0<=rw&&b.y1-b.y0<=rh)hi=m;else lo=m}
@@ -826,20 +841,23 @@ function render(){
       else msg('Stuknij kości, które chcesz odłożyć.');
     }
   } else {rb.disabled=true;bb.disabled=true}
+  if(TUT)coach();
 }
 async function roll(){
   const act=active();S.phase='rolling';render();
   await throwDice(act);
   if(!options(act.map(d=>d.v)).length){
-    S.phase='farkle';render();if(S.cur===0){stat('farkles');S.farkle0=true;saveGame()}vibe([60,40,60]);
+    S.phase='farkle';if(TUT)TUT.farkle=S.cur===0;render();if(S.cur===0&&!TUT){stat('farkles');S.farkle0=true;saveGame()}vibe([60,40,60]);
     msg(MODE==='local'?`${NM(S.cur)}: pudło! Nic nie punktuje, przepada ${S.turn} pkt.`:`${S.cur?'Karczmarz pudłuje':'Pudło'}! Nic nie punktuje, przepada ${S.turn} pkt.`,true);
     await wait(1900);nextTurn();return false;
   }
+  if(TUT&&S.cur===0){const vals=active().map(d=>d.v);let best=null,bv=-1;for(const o of options(vals)){const v=o.score+((vals.length-o.idx.length)||6)*55;if(v>bv){bv=v;best=o}}const act=active();D.forEach(d=>d.hint=false);best.idx.forEach(i=>act[i].hint=true);TUT.hintPts=best.score}
   S.phase='pick';render();return true;
 }
 function commit(){
   const sv=selVals();S.turn+=scoreOf(sv);
-  if(S.cur===0&&sv.length)trackCombos(sv,S.dice.filter(d=>d.kept).length+sv.length===6);
+  D.forEach(d=>d.hint=false);
+  if(S.cur===0&&sv.length&&!TUT)trackCombos(sv,S.dice.filter(d=>d.kept).length+sv.length===6);
   let ord=S.dice.filter(d=>d.kept).length;
   S.dice.forEach(d=>{if(d.sel&&!d.kept){d.kept=true;d.sel=false;d.owner=S.cur;d.ord=ord++}});
   if(S.dice.every(d=>d.kept)){S.dice.forEach(d=>{d.kept=false;d.parked=true});return true}
@@ -848,13 +866,14 @@ function commit(){
 function clearTable(){S.dice.forEach(d=>{if(d.kept)d.parked=true;d.kept=false;d.sel=false})}
 async function bank(){
   commit();const p=S.cur;S.scores[p]+=S.turn;
-  if(p===0){stat('banks');statMax('bestTurn',S.turn);saveGame()}if(MODE==='ai')S.maxDef=Math.max(S.maxDef||0,S.scores[1]-S.scores[0]);
+  if(p===0&&!TUT){stat('banks');statMax('bestTurn',S.turn);saveGame()}if(MODE==='ai')S.maxDef=Math.max(S.maxDef||0,S.scores[1]-S.scores[0]);
   msg(MODE==='local'?`${NM(p)} zapisuje ${S.turn} pkt.`:`${p?'Karczmarz zapisuje':'Zapisujesz'} ${S.turn} pkt.`);
   S.turn=0;S.phase='banked';render();
   if(S.scores[p]>=S.target){
     S.phase='over';S.busy=false;render();
     let money='';
-    if(MODE==='ai'){
+    if(TUT){$('#coach').hidden=true;setTimeout(fit,0);if(!SAVE.stats.tutorial){stat('tutorial');saveGame();checkAch()}money=' Samouczek ukończony. Teraz zagraj o grosze!';TUT=false}
+    else if(MODE==='ai'){
       const won=p===0,dk=S.diff;
       if(won){const pay=Math.round(S.stake*DIFF[dk].mult);SAVE.gr+=pay;stat('aiWins');stat('wins_'+dk);stat('grEarned',Math.max(0,pay-S.stake));statMax('bestWinGr',pay-S.stake);money=S.stake?` Zgarniasz ${fmtGr(pay)}.`:''}
       else{stat('aiLosses');stat('losses_'+dk);stat('grLost',S.stake);money=S.stake?` Tracisz ${fmtGr(S.stake)}.`:''}
@@ -873,6 +892,24 @@ async function bank(){
 function nextTurn(){
   S.turn=0;clearTable();S.cur=1-S.cur;S.phase='start';S.busy=false;render();
   if(MODE==='ai'&&S.cur===1)aiTurn();else msg(MODE==='local'?`${NM(S.cur)}: twoja kolej. Rzuć kośćmi.`:'Twoja kolej. Rzuć kośćmi.');
+}
+/* samouczek */
+let TUT=false;
+function coach(){
+  const c=$('#coachT');if(!c)return;let t='';
+  const sv=selVals(),ss=scoreOf(sv);
+  if(S.phase==='over')return;
+  if(S.cur===1)t='Teraz rzuca karczmarz. Patrz, które kości odkłada i kiedy zapisuje punkty.';
+  else if(S.phase==='farkle'||TUT.farkle&&S.phase!=='pick'&&S.phase!=='rolling')t='Pudło! Żadna kość nie punktowała, więc punkty z tej tury przepadły. Na tym polega ryzyko.';
+  else if(S.phase==='start')t=S.scores[0]===0&&S.scores[1]===0?'Cel: zdobyć 1500 punktów przed karczmarzem. Punktują: jedynka (100), piątka (50), trzy takie same (oczka × 100, a trzy jedynki 1000) i strity. Naciśnij „Rzuć kośćmi”.':'Twoja tura. Naciśnij „Rzuć kośćmi”.';
+  else if(S.phase==='rolling')t='Kości się toczą…';
+  else if(S.phase==='pick'){
+    if(!sv.length)t=`Kości obwiedzione na złoto punktują (razem ${TUT.hintPts} pkt). Stuknij je, żeby je odłożyć. Możesz też odłożyć tylko część z nich.`;
+    else if(ss<=0)t='Któraś z wybranych kości nie punktuje. Stuknij ją jeszcze raz, żeby ją odznaczyć.';
+    else{const left=(active().length-sv.length)||6;t=`Masz w tej turze ${S.turn+ss} pkt. „Rzuć dalej” to rzut pozostałymi ${left} kośćmi: jeśli nic nie zapunktuje, stracisz punkty z tury. „Zapisz” zabezpiecza punkty i oddaje ruch karczmarzowi.${left<=2?' Przy 1–2 kościach zwykle lepiej zapisać.':''}${left===6?' Odłożyłeś wszystkie kości, więc rzucasz znowu kompletem!':''}`}
+  }else if(S.phase==='banked')t='Punkty zapisane! Teraz kolej karczmarza.';
+  if(S.phase!=='farkle'&&S.phase!=='banked'&&S.cur===0&&S.phase==='pick')TUT.farkle=false;
+  c.textContent=t;
 }
 /* decyzje karczmarza zależnie od poziomu (zbalansowane symulacją) */
 function aiDecide(vals){
@@ -907,7 +944,7 @@ async function aiTurn(){
 }
 function newGame(){
   if(S&&S.busy&&S.phase!=='over')return;
-  S={scores:[0,0],cur:0,turn:0,dice:D,phase:'start',target:SAVE.target,busy:false,stake:MODE==='ai'?(PENDING.stake||0):0,diff:MODE==='ai'?SAVE.diff:'normal'};PENDING.stake=0;
+  S={scores:[0,0],cur:0,turn:0,dice:D,phase:'start',target:TUT?1500:SAVE.target,busy:false,stake:MODE==='ai'&&!TUT?(PENDING.stake||0):0,diff:TUT?'easy':MODE==='ai'?SAVE.diff:'normal'};PENDING.stake=0;if($('#coach').hidden===!!TUT){$('#coach').hidden=!TUT;setTimeout(fit,0)}
   $('#c0 h3').textContent=NM(0);$('#c1 h3').textContent=NM(1);
   $('#d1').textContent=MODE==='ai'?DIFF[S.diff].name.toLowerCase():'';
   clearTable();$('#end').classList.remove('show');$('#menu').classList.remove('show');render();
@@ -1006,7 +1043,7 @@ function acct2Render(){
 }
 /* ustawienia */
 function settingsRender(){
-  $('#ver').textContent=VERSION;
+  $('#ver').textContent=VERSION;$('#vibeChk').checked=!!SAVE.vibe;
   for(const k of ['sfx','mus']){const v=Math.round(VOL[k]*100);$('#v_'+k).value=v;$('#v_'+k+'_t').textContent=v?v+'%':'wyłączone'}
   acct2Render();
 }
@@ -1016,6 +1053,7 @@ for(const k of ['sfx','mus'])$('#v_'+k).addEventListener('input',e=>{
   if(k==='sfx')clack(1);
   const v=Math.round(VOL[k]*100);$('#v_'+k+'_t').textContent=v?v+'%':'wyłączone';
 });
+$('#vibeChk').addEventListener('change',e=>{SAVE.vibe=e.target.checked;saveGame();vibe(40)});
 const openSettings=()=>{settingsRender();$('#settings').classList.add('show')};
 $('#setBtnStart').addEventListener('click',openSettings);
 $('#setBtnMenu').addEventListener('click',openSettings);
@@ -1056,7 +1094,8 @@ const ACH_DEF=[
   ['specOwned','Alchemik','Miej {n} kości specjalnych',[1,4,7],[20,150,600]],
   ['boardsOwned','Stolarz','Miej {n} plansz',[2,4,6],[30,150,500]],
   ['tablesOwned','Gospodarz','Miej {n} stołów',[2,3,5],[30,100,400]],
-  ['loans','Na kredyt','Pożycz grosze od karczmarza',[1],[0]]
+  ['loans','Na kredyt','Pożycz grosze od karczmarza',[1],[0]],
+  ['tutorial','Uczeń','Ukończ samouczek',[1],[50]]
 ];
 const ACH=[];ACH_DEF.forEach(([st,name,desc,goals,rew])=>goals.forEach((g,i)=>ACH.push({id:st+'_'+g,st,name:goals.length>1?`${name} ${['I','II','III','IV','V','VI','VII','VIII'][i]}`:name,desc:desc.replace('{n}',g.toLocaleString('pl-PL')),goal:g,rew:rew[i]})));
 function achVal(st){const o=SAVE.owned;const n=k=>Object.keys(o[k]||{}).length;
@@ -1149,8 +1188,8 @@ function walletRender(){
   const today=new Date().toISOString().slice(0,10),lb=$('#loanBtn');lb.hidden=!(SAVE.gr<10&&SAVE.loanDay!==today);
 }
 $('#loanBtn').addEventListener('click',()=>{SAVE.gr+=50;SAVE.loanDay=new Date().toISOString().slice(0,10);stat('loans');saveGame();checkAch();walletRender()});
-function showStart(){walletRender();$('#end').classList.remove('show');$('#menu').classList.remove('show');$('#localForm').hidden=true;$('#modes').hidden=false;$('#start').classList.add('show')}
-function startMode(m){MODE=m;$('#start').classList.remove('show');$('#prep').classList.remove('show');S=null;newGame()}
+function showStart(){walletRender();TUT=false;if(!$('#coach').hidden){$('#coach').hidden=true;setTimeout(fit,0)}D.forEach(d=>d.hint=false);$('#end').classList.remove('show');$('#menu').classList.remove('show');$('#localForm').hidden=true;$('#modes').hidden=false;$('#start').classList.add('show')}
+function startMode(m){if(m!=='tut')TUT=false;else{TUT={};m='ai'}MODE=m;$('#start').classList.remove('show');$('#prep').classList.remove('show');S=null;newGame()}
 /* przygotowanie partii z karczmarzem: poziom i zakład */
 const PENDING={stake:0};
 function prepRender(){
@@ -1166,6 +1205,7 @@ function openPrep(){
   $('#stakeIn').value=Math.min(SAVE.stake,SAVE.gr);$('#stakeIn').max=SAVE.gr;prepRender();$('#prep').classList.add('show');
 }
 $('#playAi').addEventListener('click',openPrep);
+$('#tutBtn').addEventListener('click',()=>startMode('tut'));
 document.querySelectorAll('#diffs button').forEach(b=>b.addEventListener('click',()=>{SAVE.diff=b.dataset.d;saveGame();prepRender()}));
 $('#stakeIn').addEventListener('input',prepRender);
 document.querySelectorAll('#chips button').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v==='all'?SAVE.gr:+b.dataset.v;$('#stakeIn').value=Math.min(v,SAVE.gr);prepRender()}));
@@ -1183,6 +1223,15 @@ $('#localForm').addEventListener('submit',e=>{e.preventDefault();
   SAVE.target=+$('#targetL').value;saveGame();LNAMES=[NICK||clean($('#n1').value)||'Gracz 1',clean($('#n2').value)||'Gracz 2'];if(LNAMES[0]===LNAMES[1])LNAMES[1]+=' (2)';startMode('local')});
 $('#toStart').addEventListener('click',()=>{if(S&&S.busy&&S.phase!=='over')return;showStart()});
 $('#endMenu').addEventListener('click',showStart);
+
+/* instalacja na telefonie (PWA) i praca offline */
+let installEv=null;
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(!standalone)$('#installBtn').hidden=false});
+$('#installBtn').addEventListener('click',async()=>{if(!installEv)return;installEv.prompt();try{await installEv.userChoice}catch(e){}installEv=null;$('#installBtn').hidden=true});
+addEventListener('appinstalled',()=>{$('#installBtn').hidden=true;stat('installed');saveGame()});
+if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)&&!inApp)$('#iosTip').hidden=false;
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 /* start */
 MODE='ai';newGame();fit();checkAch();try{applyBoard(SAVE.board);applyTable(SAVE.table)}catch(e){}applySetFor(0);showStart();acctRender();
