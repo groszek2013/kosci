@@ -71,6 +71,7 @@ td{padding:7px 4px;border-bottom:1px solid #efe4cc1a}td:last-child{text-align:ri
 .field input{font:16px "Alegreya Sans";min-height:46px;border-radius:10px;border:1px solid #efe4cc40;background:#00000040;color:var(--ink);padding:0 12px}
 .field input:focus-visible{outline:3px solid var(--me);outline-offset:1px}
 #settings{z-index:7}
+.mcard{display:grid;gap:6px;padding:12px;margin-top:10px;border:1px solid #efe4cc26;border-radius:12px;background:#00000030}.mcard span{color:var(--mute);font-size:14px}
 .msgrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;position:relative}
 #shoutBtn{pointer-events:auto;width:46px;height:46px;border-radius:50%;border:1px solid #efe4cc40;background:#140c07e6;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 10px #0008;margin-top:4px}
 #shoutBtn:focus-visible{outline:3px solid var(--me)}
@@ -212,6 +213,7 @@ table.stats td{font-size:15px}
  </div>
  <h2 style="font-size:24px;margin-top:18px">Konto</h2>
  <div id="acct2"></div>
+ <p class="acctmsg" id="cloudInfo"></p>
  <p class="acctmsg" style="margin-top:14px">Wersja gry: <b id="ver"></b></p>
  <button class="btn p" id="closeSettings" style="width:100%;margin-top:16px">Gotowe</button>
 </div></div>
@@ -251,6 +253,13 @@ table.stats td{font-size:15px}
  <button class="btn p" id="closeStat" style="width:100%;margin-top:12px">Wróć</button>
 </div></div>
 <div id="toast" role="status" aria-live="polite"></div>
+
+<div class="ov" id="merge" style="z-index:8"><div class="sheet">
+ <h2>Który postęp zachować?</h2>
+ <p class="acctmsg">Na koncie i na tym urządzeniu są różne zapisy gry. Wybierz, który ma zostać. Drugi zostanie zastąpiony.</p>
+ <div class="mcard"><b>Na koncie</b><span id="mergeCloud"></span><button type="button" class="btn s" id="useCloud">Wczytaj z konta</button></div>
+ <div class="mcard"><b>Na tym urządzeniu</b><span id="mergeLocal"></span><button type="button" class="btn p" id="useLocal">Zachowaj z urządzenia</button></div>
+</div></div>
 
 <div class="ov" id="end"><div class="sheet" style="text-align:center">
  <h2 id="endT"></h2><p id="endP"></p>
@@ -481,11 +490,12 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.11';
+const VERSION='1.12';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
-const saveGame=()=>{try{localStorage.setItem('kosci-save',JSON.stringify(SAVE))}catch(e){}};
+let cloudReady=false,cloudTimer=null,cloudErr='';
+const saveGame=()=>{SAVE.t=Date.now();try{localStorage.setItem('kosci-save',JSON.stringify(SAVE))}catch(e){}if(cloudReady&&typeof cloudPush==='function'){clearTimeout(cloudTimer);cloudTimer=setTimeout(cloudPush,1200)}};
 const stat=(k,n=1)=>{SAVE.stats[k]=(SAVE.stats[k]||0)+n};
 const statMax=(k,v)=>{if(v>(SAVE.stats[k]||0))SAVE.stats[k]=v};
 const canVibe=typeof navigator.vibrate==='function';
@@ -1097,13 +1107,13 @@ try{
     fbAuth.getRedirectResult().catch(acctErr);
     fbAuth.onAuthStateChanged(async u=>{
       USER=u;NICK=null;acctLoading=!!u;acctRender();
-      if(u){try{const s=await fbDb.ref('users/'+u.uid).once('value');const v=s.val();NICK=v&&v.nick||null}catch(e){acctNote='Nie udało się wczytać konta.'}acctLoading=false;acctRender()}
+      if(u){try{const s=await fbDb.ref('users/'+u.uid).once('value');const v=s.val();NICK=v&&v.nick||null}catch(e){acctNote='Nie udało się wczytać konta.'}acctLoading=false;acctRender();cloudSync(u)}else{cloudReady=false}
     });
   }
 }catch(e){fbAuth=null}
 
 function acct2Render(){
-  const box=$('#acct2');if(!box)return;box.textContent='';
+  const box=$('#acct2');if(!box)return;box.textContent='';const ci=$('#cloudInfo');if(ci)ci.textContent=!USER?'Zaloguj się, żeby postęp zapisywał się na koncie i działał na każdym urządzeniu.':cloudErr||(cloudReady?'Postęp zapisuje się na koncie.':'Łączę z kontem…');
   const p=document.createElement('p');p.className='acctmsg';box.appendChild(p);
   const btn=(txt,fn,cls)=>{const b=document.createElement('button');b.type='button';b.className='btn '+cls;b.style.width='100%';b.style.marginTop='10px';b.textContent=txt;b.onclick=fn;box.appendChild(b)};
   if(!fbAuth){p.textContent='Serwer kont jest niedostępny. Gra z karczmarzem i we dwóch działa bez logowania.';return}
@@ -1305,6 +1315,33 @@ function equip(kind,id,note){
 function applyIdleDice(){if(!S||S.phase==='start'||S.phase==='over')applySetFor(0)}
 $('#shopBtn').addEventListener('click',()=>{shopRender();$('#shop').classList.add('show')});
 $('#closeShop').addEventListener('click',()=>{$('#shop').classList.remove('show');walletRender()});
+
+/* ================= ZAPIS NA KONCIE ================= */
+const fresh=s=>!s.stats||(!(s.stats.games||0)&&!(s.stats.localGames||0)&&Object.keys(s.ach||{}).length===0&&(s.gr===200||s.gr==null));
+const summ=s=>`${fmtGr(s.gr||0)}, osiągnięcia: ${Object.keys(s.ach||{}).length}, partie: ${(s.stats&&((s.stats.games||0)+(s.stats.localGames||0)))||0}`;
+function applySave(obj){
+  for(const k of new Set([...Object.keys(SAVE),...Object.keys(obj)]))if(k in obj)SAVE[k]=obj[k];
+  SAVE.owner=USER&&USER.uid;try{localStorage.setItem('kosci-save',JSON.stringify(SAVE))}catch(e){}
+  try{applyBoard(SAVE.board);applyTable(SAVE.table)}catch(e){}applySetFor(0);VOL.sfx=VOL.sfx;walletRender();
+}
+function cloudPush(){
+  if(!USER||!fbDb)return;const payload={save:JSON.stringify(SAVE),t:SAVE.t||Date.now()};
+  fbDb.ref('profiles/'+USER.uid).set(payload).then(()=>{cloudErr='';$('#cloudInfo')&&($('#cloudInfo').textContent='Postęp zapisany na koncie.')}).catch(e=>{cloudErr=/permission/i.test(String(e&&(e.code||e.message)))?'Zapis na koncie nie działa: wklej nowe reguły bazy w Firebase.':'Nie udało się zapisać na koncie (brak internetu?). Spróbuję ponownie.';$('#cloudInfo')&&($('#cloudInfo').textContent=cloudErr)});
+}
+async function cloudSync(u){
+  cloudReady=false;let cloud=null;
+  try{const s=await fbDb.ref('profiles/'+u.uid).once('value');const v=s.val();if(v&&v.save)cloud=JSON.parse(v.save)}catch(e){cloudErr='Nie udało się wczytać postępu z konta.';return}
+  if(!USER||USER.uid!==u.uid)return;
+  const local=JSON.parse(JSON.stringify(SAVE));
+  const take=obj=>{applySave(obj);cloudReady=true;checkAch()};
+  if(!cloud){SAVE.owner=u.uid;cloudReady=true;saveGame();cloudPush();return}
+  if(local.owner===u.uid){if((cloud.t||0)>(local.t||0))take(cloud);else{cloudReady=true;cloudPush()}return}
+  if(fresh(local)){take(cloud);toast('Wczytano postęp z konta');return}
+  if(fresh(cloud)){SAVE.owner=u.uid;cloudReady=true;saveGame();cloudPush();return}
+  $('#mergeCloud').textContent=summ(cloud);$('#mergeLocal').textContent=summ(local);$('#merge').classList.add('show');
+  $('#useCloud').onclick=()=>{$('#merge').classList.remove('show');take(cloud);toast('Wczytano postęp z konta')};
+  $('#useLocal').onclick=()=>{$('#merge').classList.remove('show');SAVE.owner=u.uid;cloudReady=true;saveGame();cloudPush();toast('Zapisano postęp z tego urządzenia na koncie')};
+}
 
 /* ekran startowy */
 function walletRender(){
