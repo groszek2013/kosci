@@ -26,6 +26,7 @@ body{background:#0b0603;color:var(--ink);font:16px/1.45 "Alegreya Sans",system-u
 .sc .n{font:400 32px/1.05 "Pirata One",serif;font-variant-numeric:tabular-nums}
 .sc .me .n,.sc .me h3{color:var(--me)}.sc .op .n,.sc .op h3{color:var(--op)}.sc .goal .n{color:var(--gold)}
 .sc .sub{font-size:13px;color:var(--mute)}.sc .sub b{color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
+#d1{display:block;font-size:12px;line-height:1.1}#d1:empty{display:none}
 .sc>div{border-radius:10px;padding:2px 0;transition:background .3s}.sc>div.on{background:#efe4cc14}
 .menu{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #efe4cc33;background:#140c07e6;color:var(--ink);font:700 15px "Alegreya Sans";cursor:pointer}
 .msg{min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;margin:4px 4px 0;font-size:17px;font-weight:500;text-shadow:0 1px 3px #000,0 0 12px #000;pointer-events:none}
@@ -63,6 +64,15 @@ td{padding:7px 4px;border-bottom:1px solid #efe4cc1a}td:last-child{text-align:ri
 .field input{font:16px "Alegreya Sans";min-height:46px;border-radius:10px;border:1px solid #efe4cc40;background:#00000040;color:var(--ink);padding:0 12px}
 .field input:focus-visible{outline:3px solid var(--me);outline-offset:1px}
 #settings{z-index:7}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.tabs button{flex:none;min-height:42px;padding:0 12px;border-radius:999px;border:1px solid #efe4cc33;background:#00000040;color:var(--ink);font:700 14px "Alegreya Sans";cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--gold);color:#2a1a08;border-color:var(--gold)}
+.item{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid #efe4cc14;align-items:start}
+.item img{width:76px;height:76px;object-fit:cover;border-radius:12px;box-shadow:0 4px 10px #0008}
+.item .info{display:grid;gap:4px}.item small{color:var(--mute);font-size:14px;line-height:1.35}.item .btn{min-height:44px;font-size:15px;margin-top:4px}
+.item .btn:not(.s):not(.p):not(:disabled){background:#2b1e14;color:var(--ink)}
+.bars{display:flex;gap:4px;align-items:flex-end;height:46px;margin:4px 0}.bars span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px}
+.bars i{display:block;width:100%;background:var(--me);border-radius:3px 3px 0 0;min-height:2px}.bars em{font:700 11px "Alegreya Sans";color:var(--mute);font-style:normal}
+#shop .sheet{max-height:92vh}
 .purse{margin:0 0 12px;color:var(--mute)}.purse b{color:var(--gold);font-size:18px}
 .lbl{margin:14px 0 6px;font-weight:700;text-align:left}.muted{color:var(--mute);font-weight:400}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -132,7 +142,7 @@ td{padding:7px 4px;border-bottom:1px solid #efe4cc1a}td:last-child{text-align:ri
   <button class="btn" id="playQuick" data-sub="Losowy przeciwnik" disabled>Szybka gra online<small>Losowy przeciwnik · wkrótce</small></button>
   <button class="btn" id="playRoom" data-sub="Kod lub link do pokoju" disabled>Pokój ze znajomym<small>Kod lub link do pokoju · wkrótce</small></button>
  </div>
- <button class="btn" id="setBtnStart" type="button" style="width:100%;margin-top:10px;background:#2b1e14;color:var(--ink)">Ustawienia</button>
+ <div class="two" id="startExtra"><button class="btn" id="shopBtn" type="button" style="background:#3a2a12;color:var(--gold)">Sklep</button><button class="btn" id="setBtnStart" type="button" style="background:#2b1e14;color:var(--ink)">Ustawienia</button></div>
  <form id="localForm" hidden>
   <label class="field">Gracz 1 (zaczyna)<input id="n1" maxlength="16" placeholder="Gracz 1" autocomplete="off"></label>
   <label class="field">Gracz 2<input id="n2" maxlength="16" placeholder="Gracz 2" autocomplete="off"></label>
@@ -164,6 +174,16 @@ td{padding:7px 4px;border-bottom:1px solid #efe4cc1a}td:last-child{text-align:ri
  <label class="field" style="margin-top:10px">Gra do<select id="targetP"><option>1500</option><option>2000</option><option>4000</option><option>8000</option></select></label>
  <p class="acctmsg">Przerwanie partii oznacza przegrany zakład.</p>
  <div class="two"><button type="button" class="btn" id="prepBack" style="background:#2b1e14;color:var(--ink)">Wstecz</button><button type="button" class="btn s" id="prepGo">Zagraj</button></div>
+</div></div>
+
+<div class="ov" id="shop"><div class="sheet shop">
+ <h2>Sklep</h2>
+ <p class="purse" style="text-align:center">Sakiewka: <b id="shopWallet"></b></p>
+ <div class="tabs" id="shopTabs"></div>
+ <p class="acctmsg" id="shopHint"></p>
+ <p class="acctmsg" id="shopNote" style="color:var(--gold)"></p>
+ <div id="shopList"></div>
+ <button class="btn p" id="closeShop" style="width:100%;margin-top:12px">Wróć</button>
 </div></div>
 
 <div class="ov" id="end"><div class="sheet" style="text-align:center">
@@ -395,7 +415,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.4';
+const VERSION='1.5';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -484,6 +504,46 @@ const feltT=tex(cvs(256,64,(g,w,hh)=>{const R=rng(77);g.fillStyle='#5a161b';g.fi
 const feltM=std({map:feltT,roughness:1,color:0xffffff,emissive:0x0c0102});
 const ironM=std({map:ironT,color:0xb8b8c0,metalness:.75,roughness:.5});
 const tableM=std({map:tableT,roughness:.88});
+/* wzory planszy i stołu (sklep) */
+const BOARDS={
+  oak:{name:'Dębowa',price:0,desc:'Klasyczna skrzynka z dębu z żelaznymi okuciami.',floor:{h:27,s:40,l:27},rail:{h:24,s:42,l:20},metal:[0xb8b8c0,.75],groove:'#5a161b'},
+  birch:{name:'Brzozowa',price:400,desc:'Jasne drewno i granatowe sukno w rowkach.',floor:{h:38,s:32,l:50},rail:{h:34,s:30,l:38},metal:[0x8a8a90,.7],groove:'#1f3550'},
+  walnut:{name:'Orzechowa',price:600,desc:'Ciemny orzech z mosiężnymi okuciami.',floor:{h:20,s:38,l:17},rail:{h:18,s:36,l:12},metal:[0xd9b45a,.9],groove:'#5a161b'},
+  felt:{name:'Karciana',price:800,desc:'Dno wyłożone czerwonym suknem, jak w domu gry.',feltFloor:'#6a1a1e',rail:{h:22,s:40,l:16},metal:[0xb8b8c0,.75],groove:'#3a0c0e'},
+  ebony:{name:'Hebanowa',price:1000,desc:'Prawie czarne drewno ze srebrnymi okuciami.',floor:{h:20,s:18,l:10},rail:{h:15,s:16,l:7},metal:[0xeeeef4,.95],groove:'#2a2a3a'},
+  royal:{name:'Królewska',price:1500,desc:'Zielone sukno, ciemny orzech i złote okucia.',feltFloor:'#1f5a34',rail:{h:16,s:40,l:13},metal:[0xe6c060,.95],groove:'#6a1a1e'}
+};
+const TABLES={
+  tavern:{name:'Karczemny',price:0,desc:'Ciemne, wysłużone deski karczmy.',wood:{h:24,s:38,l:19}},
+  pine:{name:'Sosnowy',price:300,desc:'Jasne, świeżo heblowane deski.',wood:{h:32,s:42,l:36}},
+  cloth:{name:'Lniany obrus',price:500,desc:'Stół nakryty obrusem w czerwone pasy.',cloth:true},
+  stone:{name:'Kamienny',price:700,desc:'Blat z kamiennych płyt.',stone:true},
+  noble:{name:'Szlachecki',price:1200,desc:'Stół obity bordowym aksamitem we wzory.',noble:true}
+};
+function feltC(col,w,hh,seed){return cvs(w,hh,(g)=>{const R=rng(seed||77);g.fillStyle=col;g.fillRect(0,0,w,hh);
+  for(let i=0;i<w*hh/12;i++){const v=R();g.fillStyle=v<.5?`rgba(0,0,0,${.08+R()*.12})`:`rgba(255,220,200,${.03+R()*.05})`;g.fillRect(R()*w,R()*hh,1+R()*2.5,1)}})}
+function grooveC(col){const c=feltC(col,256,64,77),g=c.getContext('2d'),sh=g.createLinearGradient(0,0,0,64);sh.addColorStop(0,'rgba(0,0,0,.45)');sh.addColorStop(.3,'rgba(0,0,0,0)');sh.addColorStop(.7,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.45)');g.fillStyle=sh;g.fillRect(0,0,256,64);return c}
+function floorC(b){if(b.feltFloor){const c=feltC(b.feltFloor,512,716,5),g=c.getContext('2d'),vg=g.createRadialGradient(256,358,100,256,358,460);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.45)');g.fillStyle=vg;g.fillRect(0,0,512,716);return c}
+  return woodTex(1024,1434,{planks:5,...b.floor,lv:9,seed:11,knots:true,nails:true,gap:2.6,lw:1.6,blot:9,scratch:22,seam:5})}
+function tableC(tb){
+  if(tb.wood)return rot(woodTex(1024,512,{planks:4,...tb.wood,lv:12,hv:10,sv:16,seed:31,knots:true,nails:false,gap:2.4,lw:1.4,blot:10,scratch:40,seam:6,stains:2,wax:2}));
+  if(tb.cloth)return cvs(512,512,(g)=>{const R=rng(3);g.fillStyle='#d9ccb0';g.fillRect(0,0,512,512);
+    for(let y=0;y<512;y+=3){g.fillStyle=`rgba(90,70,40,${.04+R()*.05})`;g.fillRect(0,y,512,1)}for(let x=0;x<512;x+=3){g.fillStyle=`rgba(90,70,40,${.03+R()*.04})`;g.fillRect(x,0,1,512)}
+    g.fillStyle='rgba(140,30,30,.75)';for(const x of [60,84,428,452])g.fillRect(x,0,12,512);g.fillStyle='rgba(140,30,30,.35)';for(const y of [200,300])g.fillRect(0,y,512,8);
+    for(let i=0;i<6;i++){const x=R()*512,y=R()*512,r=20+R()*40,rg=g.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,'rgba(110,60,20,.12)');rg.addColorStop(1,'rgba(110,60,20,0)');g.fillStyle=rg;g.fillRect(x-r,y-r,2*r,2*r)}});
+  if(tb.stone)return cvs(512,512,(g)=>{const R=rng(8);g.fillStyle='#3a3836';g.fillRect(0,0,512,512);
+    const rows=[0,170,340,512];for(let r=0;r<3;r++){let x=r%2?-90:0;while(x<512){const w=150+R()*110;const l=26+R()*14;g.fillStyle=`hsl(30 6% ${l}%)`;g.fillRect(x+3,rows[r]+3,w-6,rows[r+1]-rows[r]-6);
+      for(let i=0;i<300;i++){g.fillStyle=R()<.5?'rgba(0,0,0,.12)':'rgba(255,255,255,.06)';g.fillRect(x+R()*w,rows[r]+R()*(rows[r+1]-rows[r]),1+R()*3,1+R()*2)}x+=w}}});
+  if(tb.noble)return cvs(512,512,(g)=>{const R=rng(4);g.fillStyle='#4a1016';g.fillRect(0,0,512,512);
+    for(let i=0;i<9000;i++){g.fillStyle=R()<.5?'rgba(0,0,0,.1)':'rgba(255,180,180,.04)';g.fillRect(R()*512,R()*512,1+R()*2,1)}
+    g.strokeStyle='rgba(220,170,80,.22)';g.lineWidth=3;for(const [cx,cy] of [[128,128],[384,384],[384,128],[128,384]]){g.beginPath();for(let a=0;a<8;a++){const an=a/8*6.283;g.moveTo(cx,cy);g.quadraticCurveTo(cx+Math.cos(an+.4)*50,cy+Math.sin(an+.4)*50,cx+Math.cos(an)*70,cy+Math.sin(an)*70)}g.stroke();g.beginPath();g.arc(cx,cy,14,0,7);g.stroke()}});
+}
+function swapMap(m,c,rep){if(m.map)m.map.dispose();m.map=tex(c,rep);m.needsUpdate=true}
+let curBoard='oak',curTable='tavern';
+function applyBoard(id){const b=BOARDS[id]||BOARDS.oak;if(curBoard===id)return;curBoard=id;
+  swapMap(floorM,floorC(b));swapMap(endM,woodTex(1024,160,{...RAIL,...b.rail,seed:3}));swapMap(sideM,rot(woodTex(1400,128,{...RAIL,...b.rail,seed:7})));
+  swapMap(feltM,grooveC(b.groove));ironM.color.setHex(b.metal[0]);ironM.metalness=b.metal[1];floorM.roughness=b.feltFloor?1:.82}
+function applyTable(id){const tb=TABLES[id]||TABLES.tavern;if(curTable===id)return;curTable=id;const s=tb.wood?[80/6,80/12]:[80/7,80/7];swapMap(tableM,tableC(tb),s);tableM.roughness=tb.stone?.7:.9}
 
 function add(geo,mat,x,y,z,cast=true,recv=true){const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=recv;scene.add(m);return m}
 const boxG=(w,h,d)=>new T.BoxGeometry(w,h,d);
@@ -823,7 +883,7 @@ function newGame(){
   if(S&&S.busy&&S.phase!=='over')return;
   S={scores:[0,0],cur:0,turn:0,dice:D,phase:'start',target:SAVE.target,busy:false,stake:MODE==='ai'?(PENDING.stake||0):0,diff:MODE==='ai'?SAVE.diff:'normal'};PENDING.stake=0;
   $('#c0 h3').textContent=NM(0);$('#c1 h3').textContent=NM(1);
-  $('#d1').textContent=MODE==='ai'?` · ${DIFF[S.diff].name.toLowerCase()}`:'';
+  $('#d1').textContent=MODE==='ai'?DIFF[S.diff].name.toLowerCase():'';
   clearTable();$('#end').classList.remove('show');$('#menu').classList.remove('show');render();
   msg(MODE==='local'?`${NM(0)} zaczyna. Rzuć kośćmi.`:'Twoja kolej. Rzuć kośćmi.');
 }
@@ -936,6 +996,56 @@ $('#setBtnMenu').addEventListener('click',openSettings);
 $('#closeSettings').addEventListener('click',()=>$('#settings').classList.remove('show'));
 $('#settings').addEventListener('click',e=>{if(e.target.id==='settings')$('#settings').classList.remove('show')});
 
+/* ================= SKLEP ================= */
+let shopTab='skin';
+const SHOP_TABS={skin:{label:'Wzory kości',list:()=>SKINS},spec:{label:'Kości specjalne',list:()=>SPECIAL},board:{label:'Plansze',list:()=>BOARDS},table:{label:'Stoły',list:()=>TABLES}};
+const prevCache={};
+function preview(kind,id){
+  const k=kind+id;if(prevCache[k])return prevCache[k];let c;
+  if(kind==='skin'||kind==='spec')c=faceTex(5,id).image;
+  else if(kind==='board'){const b=BOARDS[id];c=cvs(120,90,(g)=>{g.drawImage(woodTex(240,40,{...RAIL,...b.rail,seed:3}),0,0,120,20);g.drawImage(floorC(b),0,0,b.feltFloor?512:1024,b.feltFloor?380:760,0,20,120,70);
+    g.fillStyle=b.groove;g.fillRect(36,5,48,10);g.fillStyle='#'+b.metal[0].toString(16).padStart(6,'0');g.fillRect(4,3,12,14);g.fillRect(104,3,12,14)})}
+  else c=cvs(120,90,(g)=>{const t=tableC(TABLES[id]);g.drawImage(t,0,0,t.width/2,t.height*.375,0,0,120,90)});
+  return prevCache[k]=c.toDataURL('image/jpeg',.8);
+}
+function owned(kind,id){return !!(SAVE.owned[kind]&&SAVE.owned[kind][id])}
+function equipped(kind,id){return kind==='skin'?SAVE.skin===id:kind==='board'?SAVE.board===id:kind==='table'?SAVE.table===id:(SAVE.set||[]).includes(id)}
+function probBars(w){return '<div class="bars">'+w.map((p,i)=>`<span title="${i+1}: ${(p*100).toFixed(0)}%"><i style="height:${Math.round(p/0.4*100)}%"></i><em>${i+1}</em></span>`).join('')+'</div>'}
+function shopRender(note){
+  $('#shopWallet').textContent=fmtGr(SAVE.gr);
+  $('#shopTabs').innerHTML=Object.entries(SHOP_TABS).map(([k,t])=>`<button type="button" data-t="${k}" aria-pressed="${k===shopTab}">${t.label}</button>`).join('');
+  $('#shopTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{shopTab=b.dataset.t;shopRender()});
+  const list=SHOP_TABS[shopTab].list();
+  $('#shopHint').textContent=shopTab==='spec'?`Kości specjalne działają w grze z karczmarzem. W zestawie możesz mieć najwyżej 3 (teraz: ${(SAVE.set||[]).length}/3).`:shopTab==='skin'?'Wzór dotyczy wszystkich Twoich zwykłych kości.':'';
+  $('#shopNote').textContent=note||'';
+  $('#shopList').innerHTML=Object.entries(list).map(([id,it])=>{
+    const own=owned(shopTab,id)||it.price===0,eq=equipped(shopTab,id);
+    let btn;
+    if(!own)btn=`<button type="button" class="btn s" data-buy="${id}" ${SAVE.gr<it.price?'disabled':''}>Kup za ${fmtGr(it.price)}</button>`;
+    else if(shopTab==='spec')btn=`<button type="button" class="btn ${eq?'p':''}" data-eq="${id}">${eq?'W zestawie (zdejmij)':'Dodaj do zestawu'}</button>`;
+    else btn=eq?`<button type="button" class="btn" disabled>Założone</button>`:`<button type="button" class="btn p" data-eq="${id}">Załóż</button>`;
+    return `<div class="item"><img src="${preview(shopTab,id)}" alt=""><div class="info"><b>${it.name}</b>${it.desc?`<small>${it.desc}</small>`:''}${shopTab==='spec'?probBars(it.w):''}${btn}</div></div>`;
+  }).join('');
+  $('#shopList').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(shopTab,b.dataset.buy));
+  $('#shopList').querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>equip(shopTab,b.dataset.eq));
+}
+function buy(kind,id){
+  const it=SHOP_TABS[kind].list()[id];if(owned(kind,id)||SAVE.gr<it.price)return;
+  SAVE.gr-=it.price;SAVE.owned[kind]=SAVE.owned[kind]||{};SAVE.owned[kind][id]=1;stat('grSpent',it.price);stat('bought');saveGame();clack(2);vibe(25);
+  if(typeof checkAch==='function')checkAch();
+  equip(kind,id,`Kupione: ${it.name}.`);
+}
+function equip(kind,id,note){
+  if(kind==='skin')SAVE.skin=id;
+  else if(kind==='board'){SAVE.board=id;applyBoard(id)}
+  else if(kind==='table'){SAVE.table=id;applyTable(id)}
+  else{const s=SAVE.set||[];const i=s.indexOf(id);if(i>=0)s.splice(i,1);else{if(s.length>=3){saveGame();return shopRender('Masz już 3 kości specjalne w zestawie. Najpierw zdejmij jedną.')}s.push(id)}SAVE.set=s}
+  saveGame();if(kind==='skin'||kind==='spec')applyIdleDice();shopRender(note);
+}
+function applyIdleDice(){if(!S||S.phase==='start'||S.phase==='over')applySetFor(0)}
+$('#shopBtn').addEventListener('click',()=>{shopRender();$('#shop').classList.add('show')});
+$('#closeShop').addEventListener('click',()=>{$('#shop').classList.remove('show');walletRender()});
+
 /* ekran startowy */
 function walletRender(){
   $('#wallet').textContent=fmtGr(SAVE.gr);
@@ -978,7 +1088,7 @@ $('#toStart').addEventListener('click',()=>{if(S&&S.busy&&S.phase!=='over')retur
 $('#endMenu').addEventListener('click',showStart);
 
 /* start */
-MODE='ai';newGame();fit();showStart();acctRender();
+MODE='ai';newGame();fit();try{applyBoard(SAVE.board);applyTable(SAVE.table)}catch(e){}applySetFor(0);showStart();acctRender();
 let rz=null;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(fit,150)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{try{fit()}catch(e){}});
 let last=performance.now(),first=true;
