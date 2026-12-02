@@ -71,6 +71,7 @@ td{padding:7px 4px;border-bottom:1px solid #efe4cc1a}td:last-child{text-align:ri
 .field input{font:16px "Alegreya Sans";min-height:46px;border-radius:10px;border:1px solid #efe4cc40;background:#00000040;color:var(--ink);padding:0 12px}
 .field input:focus-visible{outline:3px solid var(--me);outline-offset:1px}
 #settings{z-index:7}
+a.btn[hidden]{display:none!important}
 .code{font:400 48px/1 "Pirata One",serif;letter-spacing:.12em;color:var(--gold);margin:10px 0 4px}
 #claimBtn{pointer-events:auto;width:100%;margin-top:8px;min-height:46px}
 .acctmsg.bad,#cloudInfo.bad{color:var(--op)}
@@ -294,6 +295,17 @@ table.stats td{font-size:15px}
   <button type="button" class="btn s" id="rmShare" style="width:100%;margin-top:10px">Wyślij zaproszenie</button>
   <button type="button" class="btn rmBack" style="width:100%;margin-top:10px;background:#2b1e14;color:var(--ink)">Anuluj</button>
  </div>
+</div></div>
+
+<div class="ov" id="inappOv" style="z-index:8"><div class="sheet" style="text-align:center">
+ <h2>Otwórz grę w aplikacji</h2>
+ <p class="acctmsg">Otwierasz grę w przeglądarce Messengera. Tutaj nie da się zalogować przez Google, a Twoje grosze i postęp są w aplikacji.</p>
+ <p class="code" id="inappCode" style="font-size:30px"></p>
+ <a class="btn s" id="inappGo" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px">Otwórz w aplikacji</a>
+ <a class="btn p" id="inappChrome" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px">Otwórz w Chrome</a>
+ <p class="acctmsg" id="inappHow"></p>
+ <p class="acctmsg">Możesz też otworzyć swoją aplikację, wybrać „Gra ze znajomym” → „Dołącz kodem” i wpisać kod.</p>
+ <button type="button" class="btn" id="inappStay" style="width:100%;margin-top:10px;background:#2b1e14;color:var(--ink)">Zostań tutaj (bez logowania)</button>
 </div></div>
 
 <div class="ov" id="end"><div class="sheet" style="text-align:center">
@@ -525,7 +537,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.19';
+const VERSION='1.20';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -1586,13 +1598,25 @@ $('#rmCreateGo').addEventListener('click',doCreate);
 $('#rmJoinGo').addEventListener('click',doJoin);
 $('#rmCode').addEventListener('keydown',e=>{if(e.key==='Enter')doJoin()});
 document.querySelectorAll('.rmBack').forEach(b=>b.addEventListener('click',()=>{if(ON&&!ON.started)onlineLeave();if(b.dataset.to)roomView(b.dataset.to);else{$('#roomOv').classList.remove('show');showStart()}}));
-$('#rmShare').addEventListener('click',async()=>{if(!ON)return;const url=roomLink(ON.code),text=`Zagraj ze mną w kości w karczmie! Kod pokoju: ${ON.code}`;
+$('#rmShare').addEventListener('click',async()=>{if(!ON)return;const url=roomLink(ON.code),text=`Zagraj ze mną w Kości w karczmie! Kod pokoju: ${ON.code}\nOtwórz grę w aplikacji (albo w Chrome), wybierz „Gra ze znajomym” → „Dołącz kodem” i wpisz kod. Albo kliknij link:`;
   if(navigator.share){try{await navigator.share({title:'Kości w karczmie',text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(text+' '+url);toast('Skopiowano link do schowka')}catch(e){toast('Skopiuj link z ekranu')}});
 $('#claimBtn').addEventListener('click',()=>{if(!ON)return;$('#claimBtn').hidden=true;emit({a:'walkover',winner:ON.me})});
 /* wejście z linku ?pokoj=KOD */
 const linkRoom=(new URLSearchParams(location.search).get('pokoj')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 let linkTried=false;
+/* link otwarty w przeglądarce Messengera/Instagrama: przekieruj do aplikacji lub Chrome */
+function escapeInApp(){
+  if(!inApp)return;const isAndroid=/android/i.test(navigator.userAgent),url=location.href.replace(/^https?:\/\//,'');
+  const ov=$('#inappOv');ov.classList.add('show');
+  $('#inappCode').textContent=linkRoom?`Kod pokoju: ${linkRoom}`:'';
+  const a=$('#inappGo');
+  if(isAndroid){a.href=`intent://${url}#Intent;scheme=https;S.browser_fallback_url=${encodeURIComponent(location.href)};end`;a.hidden=false;$('#inappChrome').href=`intent://${url}#Intent;scheme=https;package=com.android.chrome;end`;$('#inappChrome').hidden=false}
+  else{a.hidden=true;$('#inappChrome').hidden=true}
+  $('#inappHow').textContent=isAndroid?'Jeśli przycisk nie zadziała: naciśnij ⋮ (trzy kropki) w prawym górnym rogu i wybierz „Otwórz w Chrome” albo „Otwórz w przeglądarce”.':'Naciśnij ⋯ albo ikonę udostępniania w rogu i wybierz „Otwórz w Safari”.';
+}
+$('#inappStay').addEventListener('click',()=>$('#inappOv').classList.remove('show'));
+setTimeout(escapeInApp,300);
 function tryLinkRoom(){if(!linkRoom||linkTried||!USER||!NICK)return;linkTried=true;history.replaceState(null,'',location.pathname);openRoom(linkRoom)}
 
 /* instalacja na telefonie (PWA) i praca offline */
