@@ -492,7 +492,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.16';
+const VERSION='1.17';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -800,8 +800,9 @@ function throwDice(act){return new Promise(res=>{
     const b=d.body;let {k,dot}=topIdx(b);
     if(dot<.96){const q=new T.Quaternion().setFromAxisAngle(UP,Math.random()*6.28).multiply(new T.Quaternion().setFromUnitVectors(NORM[k],UP));b.quaternion.set(q.x,q.y,q.z,q.w);b.position.y=DS/2;last[j]=[b.position.x,DS/2,b.position.z,q.x,q.y,q.z,q.w]}
     b.velocity.setZero();b.angularVelocity.setZero();b.sleep();
-    d.v=pickW(d.w);d.off=new T.Quaternion().setFromUnitVectors(NORM[FACE_V.indexOf(d.v)],NORM[k]);
+    d.v=pickW(d.w);d.k=k;d.off=new T.Quaternion().setFromUnitVectors(NORM[FACE_V.indexOf(d.v)],NORM[k]);
   });
+  if(TUT&&S.cur===0&&!TUT.firstRoll){TUT.firstRoll=true;let n=0;while(!options(act.map(d=>d.v)).length&&n++<50)act.forEach(d=>d.v=pickW(d.w));act.forEach(d=>d.off=new T.Quaternion().setFromUnitVectors(NORM[FACE_V.indexOf(d.v)],NORM[d.k]))}
   rolling={act,frames,clacks:simClacks,res,t:0,ci:0};
 })}
 function stepPhysics(dt){
@@ -999,11 +1000,13 @@ function coach(){
 function aiDecide(vals){
   const opts=options(vals),left=o=>vals.length-o.idx.length||6;
   let pick=null;
-  if(S.diff==='easy'){for(const o of opts)if(!pick||o.score>pick.score||(o.score===pick.score&&o.idx.length>pick.idx.length))pick=o}
+  if(TUT){for(const o of opts)if(!pick||o.idx.length<pick.idx.length||(o.idx.length===pick.idx.length&&o.score<pick.score))pick=o}
+  else if(S.diff==='easy'){for(const o of opts)if(!pick||o.score>pick.score||(o.score===pick.score&&o.idx.length>pick.idx.length))pick=o}
   else{let pv=-1;for(const o of opts){const v=o.score+left(o)*55;if(v>pv){pv=v;pick=o}}}
   const total=S.turn+pick.score,rem=left(pick),gap=S.scores[0]-S.scores[1],wins=S.scores[1]+total>=S.target;
   let stop;
-  if(S.diff==='easy'){let th=100+Math.random()*200;if(rem<=2&&Math.random()<.5)th=1500;stop=wins||total>=th}
+  if(TUT){stop=wins||total>=200+Math.random()*100}
+  else if(S.diff==='easy'){let th=100+Math.random()*200;if(rem<=2&&Math.random()<.5)th=Math.min(1500,S.target*.4);stop=wins||total>=th}
   else if(S.diff==='hard'){const th={1:300,2:300,3:400,4:700,5:1800}[rem]||1e9,adj=gap>1500?1.6:gap>700?1.25:gap<-1500?.8:1;stop=wins||total>=th*adj}
   else{const need=gap>1500?1200:gap>600?900:600;stop=wins||(rem<=2&&total>=300)||(rem===3&&total>=450)||total>=need}
   if(rem===6&&!wins)stop=false;
