@@ -170,6 +170,9 @@ body.vil .hud,body.vil .msgrow,body.vil .acts,body.vil #coach,body.vil #claimBtn
 #vLabels .vl::after{content:'';width:2px;height:10px;background:#c9a04acc}
 #vLabels .vl.hot b{animation:vhot 1.6s ease-in-out infinite}@keyframes vhot{50%{box-shadow:0 0 0 2px #ffd27a,0 0 18px 4px #ffb04a99}}
 .vhint{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;color:#fff1cf;font:700 14px "Alegreya Sans";text-shadow:0 1px 4px #000;margin:0;opacity:.85}
+.duel{background:linear-gradient(160deg,#4a3018,#2a1a0c);border:1.5px solid #c9a04a99;border-radius:14px;padding:12px;margin-bottom:14px}.duel b{font:400 24px/1 "Pirata One",serif;color:var(--gold)}.duel p{margin:6px 0 10px;font-size:14px}.duel .two{margin-top:0}
+.rk{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #efe4cc14}.rk .pl{font:400 24px/1 "Pirata One",serif;color:var(--mute);text-align:center}.rk:nth-child(1) .pl{color:#f3d27a}.rk:nth-child(2) .pl{color:#d8dce4}.rk:nth-child(3) .pl{color:#d89a5a}
+.rk b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk small{display:block;color:var(--mute);font-size:12px}.rk .v{text-align:right;font:400 24px/1 "Pirata One",serif;color:var(--gold)}.rk .v small{font:600 11px "Alegreya Sans";color:var(--mute)}.rk.me b{color:var(--me)}
 #rmStatus{color:var(--gold);font-weight:700}
 #shopTabs{display:grid;grid-template-columns:1fr 1fr;overflow:visible}#shopTabs button{width:100%}
 .chips button[data-v=all]{flex:1.7;font-size:14px}
@@ -265,6 +268,7 @@ body.vil .hud,body.vil .msgrow,body.vil .acts,body.vil #coach,body.vil #claimBtn
   <button data-in="karczma" class="btn p" id="playAi">Graj z karczmarzem<small>Ty przeciwko komputerowi</small></button>
   <button data-in="karczma" class="btn p" id="playLocal">Dwóch graczy na jednym telefonie<small>Podajecie sobie telefon</small></button>
   <button data-in="poczta" class="btn p" id="playRoom" data-sub="Online, kod lub link do pokoju" disabled>Gra ze znajomym<small>Wymaga zalogowania i nicku</small></button>
+  <button data-in="poczta" class="btn p" id="rankBtn" type="button">Ranking znajomych<small>Kto wygrywa najwięcej partii online</small></button>
   <button data-in="poczta" class="btn p" id="friendsBtn" type="button" style="position:relative">Znajomi<small>Lista, zaproszenia do gry</small><span id="frBadge" class="badge" hidden>0</span></button>
   <button data-in="tablica" class="btn p" id="questBtn" type="button" style="position:relative">Nagroda dnia i zadania<span id="qBadge" class="badge" hidden>0</span></button>
   <button data-in="kronika" class="btn p" id="achBtn" type="button">Osiągnięcia</button>
@@ -358,6 +362,7 @@ body.vil .hud,body.vil .msgrow,body.vil .acts,body.vil #coach,body.vil #claimBtn
  <div class="cbot"><div id="comicDots"></div><button class="btn s" id="comicNext" type="button">Dalej</button></div>
 </div></div>
 <div class="ov" id="questOv" style="z-index:6"><div class="sheet">
+ <div class="duel"><b>Pojedynek dnia</b><p id="duelTxt">Wszyscy dostają dziś te same rzuty. Masz 5 tur, zdobądź jak najwięcej punktów.</p><div class="two"><button class="btn s" id="duelGo" type="button">Zagraj</button><button class="btn p" id="duelRank" type="button">Wyniki</button></div></div>
  <h2>Nagroda dnia</h2>
  <div class="dstreak" id="dStreak"></div>
  <p class="acctmsg" id="dInfo"></p>
@@ -365,6 +370,11 @@ body.vil .hud,body.vil .msgrow,body.vil .acts,body.vil #coach,body.vil #claimBtn
  <div class="qh"><p class="lbl">Zadania dzienne</p><small id="qDayT"></small></div><div id="qDay"></div>
  <div class="qh"><p class="lbl">Zadania tygodnia</p><small id="qWeekT"></small></div><div id="qWeek"></div>
  <button class="btn p" id="closeQuest" style="width:100%;margin-top:14px">Wróć</button>
+</div></div>
+<div class="ov" id="rankOv" style="z-index:7"><div class="sheet">
+ <h2 id="rankT"></h2><p class="acctmsg" id="rankSub"></p>
+ <div id="rankList"></div>
+ <button class="btn p" id="closeRank" style="width:100%;margin-top:12px">Wróć</button>
 </div></div>
 <div class="ov" id="profOv" style="z-index:7"><div class="sheet">
  <h2 id="profNick"></h2><p class="acctmsg" id="profSub"></p>
@@ -736,7 +746,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.33';
+const VERSION='1.34';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -1140,7 +1150,7 @@ function render(){
   if(TUT)coach();
 }
 async function roll(forced){
-  const act=active();S.phase='rolling';render();
+  const act=active();if(MODE==='daily'&&!forced)forced=dailyVals(act.length);S.phase='rolling';render();
   shake(.34);await wait(300);
   await throwDice(act,forced);
   if(!options(act.map(d=>d.v)).length){
@@ -1195,6 +1205,7 @@ async function bank(){
   await wait(1300);nextTurn();
 }
 function nextTurn(){
+  if(MODE==='daily'){dailyNextTurn();return}
   if(TUT&&S.cur===0&&S.phase==='farkle')TUT.turns=(TUT.turns||0)+1;
   S.turn=0;clearTable();S.cur=1-S.cur;S.phase='start';S.busy=false;render();
   if(TUT&&TUT.finishReq){finishTut();return}
@@ -1302,7 +1313,7 @@ async function aiTurn(){
 function newGame(){
   if(typeof villageHide==='function')villageHide();
   if(S&&S.busy&&S.phase!=='over')return;
-  S={scores:[0,0],cur:0,turn:0,dice:D,phase:'start',target:TUT?Infinity:MODE==='online'&&ON?ON.target:CAMP?CAMP.target:SAVE.target,busy:false,stake:MODE==='ai'&&!TUT&&!CAMP?(PENDING.stake||0):0,diff:TUT?'easy':CAMP?CAMP.diff:MODE==='ai'?SAVE.diff:'normal'};PENDING.stake=0;if($('#coach').hidden===!!TUT){$('#coach').hidden=!TUT;setTimeout(fit,0)}
+  S={scores:[0,0],cur:0,turn:0,dice:D,phase:'start',target:TUT||MODE==='daily'?Infinity:MODE==='online'&&ON?ON.target:CAMP?CAMP.target:SAVE.target,busy:false,stake:MODE==='ai'&&!TUT&&!CAMP?(PENDING.stake||0):0,diff:TUT?'easy':CAMP?CAMP.diff:MODE==='ai'?SAVE.diff:'normal'};PENDING.stake=0;if($('#coach').hidden===!!TUT){$('#coach').hidden=!TUT;setTimeout(fit,0)}
   $('#c0 h3').textContent=NM(0);$('#c1 h3').textContent=NM(1);
   $('#d1').textContent=CAMP?'kampania':MODE==='ai'?DIFF[S.diff].name.toLowerCase():'';applySetFor(0);
   clearTable();$('#end').classList.remove('show');$('#menu').classList.remove('show');endReset();render();
@@ -1318,7 +1329,7 @@ $('#rollBtn').addEventListener('click',async()=>{
   const ok=await roll();if(ok){S.busy=false;render()}
 });
 $('#bankBtn').addEventListener('click',()=>{if(!human(S.cur)||S.busy||S.phase!=='pick'||scoreOf(selVals())<=0)return;if(MODE==='online'){S.busy=true;render();emit({a:'bank',sel:selIdx()});return}S.busy=true;bank()});
-const replay=()=>{if(CAMP&&MODE==='ai'){campPlay(CAMP.i,false);return}if(MODE==='online'){if(ON&&ON.over){if(ON.stake>SAVE.gr)return;ON.ref.child('rematch/'+ON.me).set(true).catch(e=>rmStatus('Nie udało się: '+errTxt(e)));ON.rm=Object.assign({},ON.rm,{[ON.me]:true});rematchUI();return}onlineLeave();showStart();openRoom();return}if(S&&S.busy&&S.phase!=='over')return;if(MODE==='ai')openPrep();else newGame()};
+const replay=()=>{if(MODE==='daily'){startDaily();return}if(CAMP&&MODE==='ai'){campPlay(CAMP.i,false);return}if(MODE==='online'){if(ON&&ON.over){if(ON.stake>SAVE.gr)return;ON.ref.child('rematch/'+ON.me).set(true).catch(e=>rmStatus('Nie udało się: '+errTxt(e)));ON.rm=Object.assign({},ON.rm,{[ON.me]:true});rematchUI();return}onlineLeave();showStart();openRoom();return}if(S&&S.busy&&S.phase!=='over')return;if(MODE==='ai')openPrep();else newGame()};
 $('#newBtn').addEventListener('click',replay);
 $('#again').addEventListener('click',replay);
 document.addEventListener('click',e=>{if(e.target.closest('.btn,.tabs button,.seg button,.chips button,.xclose,#shoutBtn,#menuBtn'))sfxUI()},true);
@@ -2031,7 +2042,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
 }
 
 /* stały przycisk X w oknach z przewijaniem */
-const XCLOSE={campOv:'#campBack',questOv:'#closeQuest',profOv:'#closeProf',friendsOv:'#closeFriends',achOv:'#closeAch',statOv:'#closeStat',shop:'#closeShop',menu:'#closeMenu',settings:'#closeSettings',prep:'#prepBack'};
+const XCLOSE={rankOv:'#closeRank',campOv:'#campBack',questOv:'#closeQuest',profOv:'#closeProf',friendsOv:'#closeFriends',achOv:'#closeAch',statOv:'#closeStat',shop:'#closeShop',menu:'#closeMenu',settings:'#closeSettings',prep:'#prepBack'};
 for(const [ov,btn] of Object.entries(XCLOSE)){const sh=document.querySelector('#'+ov+' .sheet');if(!sh)continue;
   const bar=document.createElement('div');bar.className='xbar';bar.innerHTML='<button type="button" class="xclose" aria-label="Zamknij"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>';
   bar.querySelector('button').onclick=()=>document.querySelector(btn).click();sh.prepend(bar)}
@@ -2254,6 +2265,61 @@ function vFrame(dt,t){
   const pe=renderer.toneMappingExposure;renderer.toneMappingExposure=pe*V.pal.exp;renderer.render(V.scene,c);renderer.toneMappingExposure=pe;
 }
 vInit();if(VIL.pending&&VIL.on){vResize();vBadges()}
+
+/* ================= POJEDYNEK DNIA i RANKINGI ================= */
+const DUEL_TURNS=5;
+function dailySeed(){let h=2166136261;for(const c of 'duel'+dayKey())h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h}
+function dailyVals(n){const k=(S.rollIdx=(S.rollIdx||0)+1),R=rng(dailySeed()+k*7919);const v=[];for(let i=0;i<6;i++)v.push(1+Math.floor(R()*6));return v.slice(0,n)}
+function duelDone(){return SAVE.duel&&SAVE.duel.day===dayKey()}
+function startDaily(){
+  $('#questOv').classList.remove('show');$('#end').classList.remove('show');$('#start').classList.remove('show');
+  CAMP=null;TUT=false;MODE='daily';S=null;newGame();S.rollIdx=0;S.dturn=0;S.official=!duelDone();S.scores[1]=1;
+  $('#c0 h3').textContent=NICK||'Ty';$('#c1 h3').textContent='Tura z '+DUEL_TURNS;$('#d1').textContent=S.official?'pojedynek':'trening';render();
+  msg(S.official?`Pojedynek dnia! Tura 1 z ${DUEL_TURNS}. Rzuć kośćmi.`:`Trening na dzisiejszych rzutach. Tura 1 z ${DUEL_TURNS}.`);
+}
+function dailyNextTurn(){
+  S.dturn++;S.turn=0;clearTable();S.phase='start';S.busy=false;
+  if(S.dturn>=DUEL_TURNS){dailyFinish();return}
+  S.scores[1]=S.dturn+1;render();msg(`Tura ${S.dturn+1} z ${DUEL_TURNS}. Rzuć kośćmi.`);
+}
+async function dailyFinish(){
+  S.phase='over';render();const sc=S.scores[0];let txt;
+  if(S.official){SAVE.duel={day:dayKey(),score:sc};stat('duels');saveGame();checkAch();
+    if(USER&&NICK&&fbDb)fbDb.ref(`daily/${dayKey()}/${USER.uid}`).set({nick:NICK,score:sc,t:TS()}).catch(e=>console.warn('duel',e));
+    txt=`Twój wynik: ${sc} pkt. Jutro nowe rzuty!`+(USER?'':' Zaloguj się, żeby porównać wynik ze znajomymi.')}
+  else txt=`Trening: ${sc} pkt. Oficjalny wynik na dziś: ${SAVE.duel.score} pkt.`;
+  setTimeout(sc>=1500?sfxWin:sfxBank,200);await wait(700);
+  $('#endT').textContent='Koniec pojedynku';$('#endP').textContent=txt;$('#again').textContent='Trening na tych rzutach';
+  $('#end').classList.add('show');
+}
+function duelCard(){const d=duelDone();$('#duelGo').textContent=d?'Trening':'Zagraj';$('#duelTxt').textContent=d?`Dzisiejszy wynik: ${SAVE.duel.score} pkt. Możesz potrenować na tych samych rzutach albo sprawdzić wyniki znajomych.`:`Wszyscy dostają dziś te same rzuty. Masz ${DUEL_TURNS} tur, zdobądź jak najwięcej punktów. Liczy się pierwsza próba.`}
+$('#duelGo').addEventListener('click',startDaily);
+$('#questBtn').addEventListener('click',duelCard);
+/* tabela wyników */
+function rankShow(title,sub,rows){
+  $('#rankT').textContent=title;$('#rankSub').textContent=sub||'';
+  $('#rankList').innerHTML=rows.length?rows.map((r,i)=>`<div class="rk${r.me?' me':''}"><span class="pl">${i+1}</span><div><b>${esc(r.nick)}</b><small>${r.sub||''}</small></div><span class="v">${r.v}<small>${r.vs||''}</small></span></div>`).join(''):'<p class="acctmsg">Na razie pusto.</p>';
+  $('#rankOv').classList.add('show');
+}
+$('#closeRank').addEventListener('click',()=>$('#rankOv').classList.remove('show'));
+$('#duelRank').addEventListener('click',async()=>{
+  const me=duelDone()?[{nick:NICK||'Ty',v:SAVE.duel.score,vs:'pkt',me:true}]:[];
+  if(!USER||!fbDb){rankShow('Pojedynek dnia','Zaloguj się, żeby zobaczyć wyniki znajomych.',me);return}
+  rankShow('Pojedynek dnia','Wczytuję wyniki…',me);
+  try{const s=await fbDb.ref('daily/'+dayKey()).once('value'),v=s.val()||{},ids=new Set([USER.uid,...Object.keys(FR.list||{})]);
+    const rows=Object.entries(v).filter(([u])=>ids.has(u)).map(([u,r])=>({nick:r.nick,v:r.score,vs:'pkt',me:u===USER.uid})).sort((a,b)=>b.v-a.v);
+    const all=Object.keys(v).length;rankShow('Pojedynek dnia',`Ty i znajomi, ${dayKey()}. Dziś ${all===1?'zagrała 1 osoba':(all%10>=2&&all%10<=4&&(all%100<10||all%100>=20))?`zagrały ${all} osoby`:`zagrało ${all} osób`}.${duelDone()?'':' Ty jeszcze nie grałeś!'}`,rows)}
+  catch(e){rankShow('Pojedynek dnia','Nie udało się wczytać wyników: '+errTxt(e),me)}
+});
+$('#rankBtn').addEventListener('click',async()=>{
+  if(!USER||!NICK){rankShow('Ranking znajomych','Zaloguj się i wybierz nick, żeby mieć ranking znajomych.',[]);return}
+  rankShow('Ranking znajomych','Wczytuję…',[]);
+  const ids=[USER.uid,...Object.keys(FR.list||{})];
+  const rows=await Promise.all(ids.map(async u=>{let d=null;if(u===USER.uid)d=pubData();else try{d=(await fbDb.ref('pub/'+u).once('value')).val()}catch(e){}
+    const h=(SAVE.h2h||{})[u],nick=(d&&d.nick)||(FR.list[u]&&FR.list[u].nick)||'?',w=d?d.onWins||0:0,g=d?d.onGames||0:0;
+    return {nick,v:w,vs:'wygr.',me:u===USER.uid,g,sub:`${g} partii online${g?`, ${Math.round(w/g*100)}% wygranych`:''}${h&&u!==USER.uid?` · Wy: ${h.w}:${h.l}`:''}`}}));
+  rows.sort((a,b)=>b.v-a.v||b.g-a.g);rankShow('Ranking znajomych',ids.length>1?'Wygrane partie online. Dotknij znajomego w gołębniku, żeby zobaczyć jego profil.':'Dodaj znajomych w gołębniku, żeby się z nimi ścigać.',rows);
+});
 
 /* ================= KAMPANIA: KARCZMY KRÓLESTWA ================= */
 /* --- komiks: rysowane w SVG postacie i tła (własne grafiki) --- */
