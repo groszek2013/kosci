@@ -127,6 +127,9 @@ table.stats td{font-size:15px}
 #toast.show{transform:translate(-50%,0)}
 .medals{display:flex;flex-wrap:wrap;gap:6px}.medals .medal{width:46px;height:46px}.plink{text-decoration:underline dotted #efe4cc66;text-underline-offset:3px;cursor:pointer}
 .h2h{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 12px}.h2h div{background:#00000035;border-radius:12px;padding:10px;text-align:center}.h2h b{display:block;font:400 34px/1 "Pirata One",serif;color:var(--gold)}.h2h small{color:var(--mute);font-size:13px}
+.dstreak{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0}.dd{background:#00000040;border:1px solid #efe4cc22;border-radius:10px;padding:6px 0;text-align:center;line-height:1.05}.dd small{display:block;font-size:11px;font-weight:700;color:var(--mute)}.dd b{display:block;font:400 20px "Pirata One",serif;color:var(--ink)}.dd em{font-style:normal;font-size:10px;color:var(--mute)}.dd.done{opacity:.45}.dd.done b{color:var(--me)}.dd.today{border-color:var(--gold);background:#5a3f1a66;box-shadow:0 0 10px #e8b04b55}.dd.today b{color:var(--gold)}
+.qh{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px}.qh .lbl{margin:0}.qh small{color:var(--mute);font-size:12px}
+.qt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #efe4cc14}.qt b{font-size:15px;line-height:1.2;display:block}.qt small{color:var(--mute);font-size:12px}.qt .pbar{margin:5px 0 2px}.qt .btn{min-height:40px;min-width:74px;font-size:14px;padding:4px 10px}.qt .btn.xs{background:#2b1e14;color:var(--mute)}.qt .ok{color:var(--me);font-weight:700;font-size:13px}.qt.got{opacity:.6}
 #rmStatus{color:var(--gold);font-weight:700}
 #shopTabs{display:grid;grid-template-columns:1fr 1fr;overflow:visible}#shopTabs button{width:100%}
 .chips button[data-v=all]{flex:1.7;font-size:14px}
@@ -215,6 +218,7 @@ table.stats td{font-size:15px}
   <button class="btn p" id="playRoom" data-sub="Online, kod lub link do pokoju" disabled>Gra ze znajomym<small>Wymaga zalogowania i nicku</small></button>
   <button class="btn" id="friendsBtn" type="button" style="background:#2b1e14;color:var(--ink);position:relative">Znajomi<small>Lista, zaproszenia do gry</small><span id="frBadge" class="badge" hidden>0</span></button>
  </div>
+ <button class="btn" id="questBtn" type="button" style="width:100%;margin-top:10px;position:relative;background:#3a2a12;color:var(--gold)">Nagroda dnia i zadania<span id="qBadge" class="badge" hidden>0</span></button>
  <button class="btn s" id="installBtn" type="button" hidden style="width:100%;margin-top:10px">Zainstaluj grę na telefonie</button>
  <p class="acctmsg" id="iosTip" hidden>Na iPhonie: w Safari naciśnij „Udostępnij”, a potem „Do ekranu początkowego”, żeby mieć grę jak aplikację.</p>
  <div class="two" style="margin-top:10px"><button class="btn" id="achBtn" type="button" style="background:#2b1e14;color:var(--ink)">Osiągnięcia</button><button class="btn" id="statBtn" type="button" style="background:#2b1e14;color:var(--ink)">Statystyki</button></div>
@@ -233,6 +237,7 @@ table.stats td{font-size:15px}
  <h2>Ustawienia</h2>
  <label class="sl"><span>Dźwięki kości</span><b id="v_sfx_t"></b><input type="range" id="v_sfx" min="0" max="100" step="5"></label>
  <label class="sl"><span>Muzyka w karczmie</span><b id="v_mus_t"></b><input type="range" id="v_mus" min="0" max="100" step="5"></label>
+ <label class="sl"><span>Jasność stołu</span><b id="v_bri_t"></b><input type="range" id="v_bri" min="60" max="140" step="5"></label>
  <div class="vib">
   <label class="sw"><span><b>Wibracje</b><small>Rzut, pudło, wygrana, osiągnięcia</small></span><input type="checkbox" id="vibeChk" role="switch"><i></i><em id="vibeState"></em></label>
   <button type="button" class="btn" id="vibeTest" style="background:#2b1e14;color:var(--ink);min-height:44px;width:100%">Testuj wibrację</button>
@@ -279,6 +284,15 @@ table.stats td{font-size:15px}
  <h2>Statystyki</h2>
  <div id="statList"></div>
  <button class="btn p" id="closeStat" style="width:100%;margin-top:12px">Wróć</button>
+</div></div>
+<div class="ov" id="questOv" style="z-index:6"><div class="sheet">
+ <h2>Nagroda dnia</h2>
+ <div class="dstreak" id="dStreak"></div>
+ <p class="acctmsg" id="dInfo"></p>
+ <button class="btn s" id="dClaim" type="button" style="width:100%">Odbierz</button>
+ <div class="qh"><p class="lbl">Zadania dzienne</p><small id="qDayT"></small></div><div id="qDay"></div>
+ <div class="qh"><p class="lbl">Zadania tygodnia</p><small id="qWeekT"></small></div><div id="qWeek"></div>
+ <button class="btn p" id="closeQuest" style="width:100%;margin-top:14px">Wróć</button>
 </div></div>
 <div class="ov" id="profOv" style="z-index:7"><div class="sheet">
  <h2 id="profNick"></h2><p class="acctmsg" id="profSub"></p>
@@ -580,14 +594,14 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.25';
+const VERSION='1.26';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
 let cloudReady=false,cloudTimer=null,cloudErr='';
 const saveLocal=()=>{try{localStorage.setItem('kosci-save',JSON.stringify(SAVE))}catch(e){}};
 const saveGame=()=>{SAVE.t=Date.now();SAVE.dirty=true;saveLocal();if(cloudReady&&typeof cloudPush==='function'){clearTimeout(cloudTimer);cloudTimer=setTimeout(cloudPush,1200)}};
-const stat=(k,n=1)=>{SAVE.stats[k]=(SAVE.stats[k]||0)+n};
+const stat=(k,n=1)=>{SAVE.stats[k]=(SAVE.stats[k]||0)+n;if(typeof questTick==='function')questTick(k,n)};
 const statMax=(k,v)=>{if(v>(SAVE.stats[k]||0))SAVE.stats[k]=v};
 const canVibe=typeof navigator.vibrate==='function';
 function vibe(ms,force){if((SAVE.vibe||force)&&canVibe)try{return navigator.vibrate(ms)}catch(e){}return false}
@@ -600,7 +614,7 @@ const canvas=$('#gl');
 const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
 renderer.outputEncoding=T.sRGBEncoding;
-renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.4;
+renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.24;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene();scene.background=new T.Color(0x0b0603);scene.fog=new T.Fog(0x0b0603,30,64);
 const camera=new T.PerspectiveCamera(36,1,.1,140);
@@ -804,9 +818,9 @@ const coinG=new T.CylinderGeometry(.42,.42,.07,40);
 [[-1.6,-8.6,0,0],[-.95,-8.3,0,1],[-1.35,-8.5,.075,0],[6.15,1.6,0,1],[-6.15,3.6,0,0],[6.1,-2.8,0,0],[1.4,-9.1,0,1],[2.15,-8.45,0,0],[-6.1,-1.2,0,1]].forEach(([x,z,y,flip])=>{
   const m=add(coinG,coinMats,x,BASE+.035+y,z);m.rotation.set(flip?Math.PI:0,Math.random()*6.28,0);if(flip)m.rotation.z=(Math.random()-.5)*.05});
 /* światło */
-scene.add(new T.HemisphereLight(0xa8927a,0x24160c,.85));
-const fill=new T.DirectionalLight(0xffe6c4,.85);fill.position.set(-4,16,12);scene.add(fill);
-const point=new T.PointLight(0xffa04a,2.6,40,1.4);point.position.copy(FP);scene.add(point);
+scene.add(new T.HemisphereLight(0xa8927a,0x24160c,.66));
+const fill=new T.DirectionalLight(0xffe6c4,.62);fill.position.set(-4,16,12);scene.add(fill);
+const point=new T.PointLight(0xffa04a,2.4,40,1.4);point.position.copy(FP);scene.add(point);
 const spot=new T.SpotLight(0xffb36a,2.4,48,.9,.9,1.3);spot.position.copy(FP);spot.target.position.set(-.8,0,2.5);scene.add(spot,spot.target);
 spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);spot.shadow.camera.near=1;spot.shadow.camera.far=40;spot.shadow.bias=-.0006;
 
@@ -1005,7 +1019,7 @@ function commit(){
 function clearTable(){S.dice.forEach(d=>{if(d.kept)d.parked=true;d.kept=false;d.sel=false})}
 async function bank(){
   commit();const p=S.cur;S.scores[p]+=S.turn;
-  if(p===ME()&&!TUT){stat('banks');statMax('bestTurn',S.turn);saveGame()}
+  if(p===ME()&&!TUT){stat('banks');if(S.turn>=1000)stat('turn1000');statMax('bestTurn',S.turn);saveGame()}
   if(TUT&&p===0)TUT.turns=(TUT.turns||0)+1;
   if(p===1&&S.turn>=500)kSay('myBank',.5);if(p===0&&S.turn>=1000)kSay('yourBank',.7);if(MODE==='ai')S.maxDef=Math.max(S.maxDef||0,S.scores[1]-S.scores[0]);
   msg(MODE!=='ai'?`${NM(p)} zapisuje ${S.turn} pkt.`:`${p?'Karczmarz zapisuje':'Zapisujesz'} ${S.turn} pkt.`);
@@ -1245,8 +1259,12 @@ function acct2Render(){
 function settingsRender(){
   $('#ver').textContent=VERSION;$('#vibeChk').checked=!!SAVE.vibe;$('#vibeState').textContent=SAVE.vibe?'Włączone':'Wyłączone';vibeInfo();
   for(const k of ['sfx','mus']){const v=Math.round(VOL[k]*100);$('#v_'+k).value=v;$('#v_'+k+'_t').textContent=v?v+'%':'wyłączone'}
+  {const v=Math.round((SAVE.bri||1)*100);$('#v_bri').value=v;$('#v_bri_t').textContent=v+'%'}
   acct2Render();
 }
+function applyBri(){renderer.toneMappingExposure=1.24*(SAVE.bri||1)}applyBri();
+$('#v_bri').addEventListener('input',e=>{SAVE.bri=(+e.target.value)/100;applyBri();$('#v_bri_t').textContent=e.target.value+'%';saveLocal()});
+$('#v_bri').addEventListener('change',()=>saveGame());
 for(const k of ['sfx','mus'])$('#v_'+k).addEventListener('input',e=>{
   VOL[k]=e.target.value/100;saveVol();audio();applyVol();
   if(k==='mus'){mus.wanted=true;if(VOL.mus>0)musicStart();else musicStop()}
@@ -1304,6 +1322,8 @@ const ACH_DEF=[
   ['tablesOwned','Gospodarz','Miej {n} stołów',[2,3,5],[30,100,400]],
   ['loans','Na kredyt','Pożycz grosze od karczmarza',[1],[0]],
   ['tutorial','Uczeń','Ukończ samouczek',[1],[50]],
+  ['dailyBest','Wierny gość','Odbierz nagrodę dnia {n} dni z rzędu',[3,7],[30,100]],
+  ['questsDone','Zleceniobiorca','Wykonaj {n} zadań',[5,25,100],[30,120,400]],
   ['shouts','Gaduła','Zawołaj {n} razy przy stole',[10,100],[10,40]],
   ['friends','Kompania','Miej {n} znajomych w grze',[1,5,10],[20,60,150]]
 ];
@@ -1345,6 +1365,8 @@ const ICON={
   loans:`<circle cx="32" cy="24" r="9" fill="${IV}"/><text x="32" y="28" text-anchor="middle" font-size="10" font-weight="700" fill="#2a170a" font-family="Georgia">gr</text><path d="M14 40c6 0 10-4 16-4h8c2 0 3 2 1 3l-7 2h10l8-5c2-1 4 1 3 3l-9 8H14z" fill="${IV}"/>`,
   friends:`<circle cx="24" cy="24" r="7" fill="${IV}"/><circle cx="40" cy="24" r="7" fill="${IV}"/><path d="M12 46c0-8 5-13 12-13s12 5 12 13zM28 46c0-8 5-13 12-13s12 5 12 13z" fill="${IV}"/>`,
   shouts:`<path d="M14 18h36c2 0 3 1 3 3v16c0 2-1 3-3 3H30l-9 8v-8h-7c-2 0-3-1-3-3V21c0-2 1-3 3-3z" fill="${IV}"/><circle cx="24" cy="29" r="2.5" fill="#2a170a"/><circle cx="32" cy="29" r="2.5" fill="#2a170a"/><circle cx="40" cy="29" r="2.5" fill="#2a170a"/>`,
+  dailyBest:`<rect x="16" y="18" width="32" height="30" rx="3" fill="${IV}"/><rect x="16" y="18" width="32" height="8" fill="#b8a888"/><path d="M23 14v8M41 14v8" stroke="${IV}" stroke-width="3"/><path d="M25 37l5 5 9-10" stroke="#2a170a" stroke-width="3" fill="none"/>`,
+  questsDone:`<path d="M18 16h26v30c0 3-2 4-4 4H22c-2 0-4-1-4-4z" fill="${IV}"/><path d="M24 26h14M24 32h14M24 38h9" stroke="#2a170a" stroke-width="2"/><circle cx="44" cy="44" r="7" fill="#c03a2a"/>`,
   tutorial:`<path d="M20 18h22c3 0 4 2 4 4v24H24c-3 0-4-2-4-4z" fill="${IV}"/><path d="M26 26h14M26 31h14M26 36h10" stroke="#2a170a" stroke-width="2"/><circle cx="20" cy="44" r="4" fill="#d8ccb0"/>`
 };
 const ROMAN=['I','II','III','IV','V','VI','VII','VIII'];
@@ -1447,7 +1469,7 @@ const summ=s=>`${fmtGr(s.gr||0)}, osiągnięcia: ${Object.keys(s.ach||{}).length
 function applySave(obj){
   for(const k of new Set([...Object.keys(SAVE),...Object.keys(obj)]))if(k in obj)SAVE[k]=obj[k];
   SAVE.owner=USER&&USER.uid;SAVE.dirty=false;saveLocal();
-  try{applyBoard(SAVE.board);applyTable(SAVE.table)}catch(e){}applySetFor(0);VOL.sfx=VOL.sfx;walletRender();
+  try{applyBoard(SAVE.board);applyTable(SAVE.table)}catch(e){}applySetFor(0);try{applyBri()}catch(e){}VOL.sfx=VOL.sfx;walletRender();
 }
 const errTxt=e=>{const c=String(e&&(e.code||e.message)||e);return /permission/i.test(c)?'brak uprawnień: wklej nowe reguły bazy w Firebase (Realtime Database → Rules → Publish)':/network|offline|unavailable/i.test(c)?'brak połączenia z internetem':c};
 function cloudMsg(t,bad){const el=$('#cloudInfo');if(el){el.textContent=t;el.classList.toggle('bad',!!bad)}}
@@ -1651,6 +1673,54 @@ function onlineLeave(silent){
   ON=null;$('#claimBtn').hidden=true;
 }
 $('#playRoom').addEventListener('click',()=>openRoom());
+/* ---- nagroda dnia i zadania ---- */
+const DAILY_REW=[20,30,40,50,60,80,150];
+const Q_DAY=[
+ {st:'aiWins',g:1,r:30,t:'Wygraj partię z karczmarzem'},{st:'aiWins',g:2,r:55,t:'Wygraj 2 partie z karczmarzem'},
+ {st:'games',g:3,r:35,t:'Rozegraj 3 partie z karczmarzem'},{st:'banks',g:10,r:25,t:'Zapisz punkty 10 razy'},
+ {st:'hot',g:1,r:40,t:'Zdobądź gorące kości (wszystkie 6 punktują)'},{st:'str15',g:1,r:40,t:'Wyrzuć mały strit 1–5'},
+ {st:'ones3',g:1,r:35,t:'Wyrzuć trzy jedynki'},{st:'turn1000',g:1,r:45,t:'Zapisz turę za co najmniej 1000 pkt'},
+ {st:'wins_hard',g:1,r:80,t:'Pokonaj karczmarza na poziomie trudnym'},{st:'onlineGames',g:1,r:40,t:'Zagraj partię ze znajomym online'},
+ {st:'shouts',g:3,r:15,t:'Rzuć 3 okrzyki przy stole'},{st:'k4',g:1,r:50,t:'Wyrzuć cztery takie same kości'},
+ {st:'localGames',g:1,r:25,t:'Zagraj partię we dwóch na jednym telefonie'},{st:'grBet',g:100,r:30,t:'Postaw łącznie 100 groszy'}];
+const Q_WEEK=[
+ {st:'aiWins',g:7,r:200,t:'Wygraj 7 partii z karczmarzem'},{st:'games',g:15,r:160,t:'Rozegraj 15 partii z karczmarzem'},
+ {st:'hot',g:5,r:160,t:'Zdobądź gorące kości 5 razy'},{st:'onlineGames',g:3,r:150,t:'Zagraj 3 partie online'},
+ {st:'wins_hard',g:3,r:260,t:'Pokonaj karczmarza na trudnym 3 razy'},{st:'banks',g:60,r:150,t:'Zapisz punkty 60 razy'},
+ {st:'turn1000',g:5,r:180,t:'Zapisz 5 tur za co najmniej 1000 pkt'}];
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function weekKey(d=new Date()){const t=new Date(d.getFullYear(),d.getMonth(),d.getDate());const wd=(t.getDay()+6)%7;t.setDate(t.getDate()-wd+3);const f=new Date(t.getFullYear(),0,4);return t.getFullYear()+'-W'+(1+Math.round(((t-f)/864e5-3+((f.getDay()+6)%7))/7))}
+function seedPick(pool,key,n){let h=2166136261;for(const c of key)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;const a=pool.map((q,i)=>i),out=[],used=new Set();
+  while(out.length<n&&a.length){h=Math.imul(h^(h>>>15),2246822507)>>>0;const i=a.splice(h%a.length,1)[0];if(used.has(pool[i].st))continue;used.add(pool[i].st);out.push({...pool[i],p:0,c:0})}return out}
+function questFresh(){
+  const Q=SAVE.quest||(SAVE.quest={}),dk=dayKey(),wk=weekKey();
+  if(Q.day!==dk){Q.day=dk;Q.tasks=seedPick(Q_DAY,dk+(USER?USER.uid:''),3)}
+  if(Q.week!==wk){Q.week=wk;Q.wtasks=seedPick(Q_WEEK,wk,3)}
+  return Q}
+function questTick(k,n){if(TUT)return;const Q=questFresh();let ch=false;for(const q of [...Q.tasks,...Q.wtasks])if(q.st===k&&q.p<q.g){q.p=Math.min(q.g,q.p+n);ch=true;if(q.p>=q.g)setTimeout(()=>toast(`Zadanie wykonane: ${q.t}. Odbierz nagrodę!`),1200)}if(ch)questBadge()}
+function dailyState(){const D=SAVE.daily||(SAVE.daily={last:'',streak:0}),dk=dayKey(),y=dayKey(new Date(Date.now()-864e5));
+  const can=D.last!==dk,next=can?(D.last===y?D.streak%7+1:1):D.streak;return {D,can,next}}
+function questCount(){const Q=questFresh();return [...Q.tasks,...Q.wtasks].filter(q=>q.p>=q.g&&!q.c).length+(dailyState().can?1:0)}
+function questBadge(){const n=questCount(),b=$('#qBadge');b.hidden=!n;b.textContent=n}
+function claimDaily(){const {D,can,next}=dailyState();if(!can)return;const r=DAILY_REW[next-1];D.last=dayKey();D.streak=next;SAVE.gr+=r;stat('dailyDays');statMax('dailyBest',next);saveGame();checkAch();walletRender();if(typeof coinSfx==='function')coinSfx();toast(`Nagroda dnia: +${fmtGr(r)}`);questRender()}
+function claimQuest(w,i){const Q=questFresh(),q=(w?Q.wtasks:Q.tasks)[i];if(!q||q.p<q.g||q.c)return;q.c=1;SAVE.gr+=q.r;stat('questsDone');saveGame();checkAch();walletRender();if(typeof coinSfx==='function')coinSfx();toast(`+${fmtGr(q.r)} za zadanie`);questRender()}
+function untilTxt(ms){const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return h?`${h} godz. ${m} min`:`${m} min`}
+function questRender(){
+  const Q=questFresh(),{D,can,next}=dailyState(),now=new Date(),mid=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+  $('#dStreak').innerHTML=DAILY_REW.map((r,i)=>{const d=i+1,done=can?d<next:d<=next,today=d===next;return `<div class="dd${done?' done':''}${today?' today':''}"><small>${d===7?"7 ★":d}</small><b>${r}</b><em>gr</em></div>`}).join('');
+  const b=$('#dClaim');b.disabled=!can;b.textContent=can?`Odbierz ${fmtGr(DAILY_REW[next-1])}`:`Następna nagroda za ${untilTxt(mid-now)}`;
+  $('#dInfo').textContent=can?(next>1?`Seria: ${next-1} ${next-1===1?'dzień':'dni'} z rzędu. Nie przerywaj!`:'Wracaj codziennie, nagroda rośnie z każdym dniem. Siódmy dzień daje najwięcej.'):`Seria: ${D.streak} ${D.streak===1?'dzień':'dni'} z rzędu.`;
+  const row=(q,w,i)=>`<div class="qt${q.c?' got':''}"><div><b>${q.t}</b><div class="pbar"><i style="width:${q.p/q.g*100}%"></i></div><small>${q.p} / ${q.g}</small></div>${q.c?'<span class="ok">Odebrano</span>':`<button type="button" class="btn ${q.p>=q.g?'s':'xs'}" data-w="${w}" data-i="${i}" ${q.p>=q.g?'':'disabled'}>${q.r} gr</button>`}</div>`;
+  $('#qDay').innerHTML=Q.tasks.map((q,i)=>row(q,0,i)).join('');$('#qWeek').innerHTML=Q.wtasks.map((q,i)=>row(q,1,i)).join('');
+  $('#qDayT').textContent=`Nowe za ${untilTxt(mid-now)}`;
+  const wd=(now.getDay()+6)%7,wend=new Date(now.getFullYear(),now.getMonth(),now.getDate()+7-wd);$('#qWeekT').textContent=`Nowe za ${Math.ceil((wend-now)/864e5)} ${Math.ceil((wend-now)/864e5)===1?'dzień':'dni'}`;
+  document.querySelectorAll('#questOv [data-w]').forEach(x=>x.onclick=()=>claimQuest(+x.dataset.w,+x.dataset.i));questBadge();
+}
+$('#questBtn').addEventListener('click',()=>{questRender();$('#questOv').classList.add('show')});
+$('#dClaim').addEventListener('click',claimDaily);
+$('#closeQuest').addEventListener('click',()=>{$('#questOv').classList.remove('show');walletRender()});
+setTimeout(()=>{questBadge();if(dailyState().can&&$('#start').classList.contains('show')&&!$('#inappOv').classList.contains('show')){questRender();$('#questOv').classList.add('show')}},1600);
+setInterval(()=>{if($('#questOv').classList.contains('show'))questRender();else questBadge()},30000);
 /* ---- rewanż ---- */
 function rmStatus(t){const el=$('#rmStatus');el.hidden=!t;el.textContent=t||''}
 function endReset(){const b=$('#again');b.disabled=false;b.textContent='Jeszcze raz';rmStatus('')}
@@ -1805,7 +1875,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
 }
 
 /* stały przycisk X w oknach z przewijaniem */
-const XCLOSE={profOv:'#closeProf',friendsOv:'#closeFriends',achOv:'#closeAch',statOv:'#closeStat',shop:'#closeShop',menu:'#closeMenu',settings:'#closeSettings',prep:'#prepBack'};
+const XCLOSE={questOv:'#closeQuest',profOv:'#closeProf',friendsOv:'#closeFriends',achOv:'#closeAch',statOv:'#closeStat',shop:'#closeShop',menu:'#closeMenu',settings:'#closeSettings',prep:'#prepBack'};
 for(const [ov,btn] of Object.entries(XCLOSE)){const sh=document.querySelector('#'+ov+' .sheet');if(!sh)continue;
   const bar=document.createElement('div');bar.className='xbar';bar.innerHTML='<button type="button" class="xclose" aria-label="Zamknij"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>';
   bar.querySelector('button').onclick=()=>document.querySelector(btn).click();sh.prepend(bar)}
@@ -1822,7 +1892,7 @@ function frame(now){
   stepPhysics(dt);syncMeshes(dt);
   const az=MODE==='local'&&S&&S.cur===1?Math.PI:MODE==='online'&&ON&&ON.me===1?Math.PI:0;if(Math.abs(camAz-az)>.001){camAz+=(az-camAz)*(1-Math.exp(-dt*4));placeCam()}
   const f=1+.07*Math.sin(t*11.3)+.05*Math.sin(t*23.7+1.3)+.03*Math.sin(t*41.1);
-  point.intensity=2.6*f;spot.intensity=2.4*f;flame.scale.set(.34*(2-f),.7*f,1);glow.material.opacity=.5*f;
+  point.intensity=2.4*f;spot.intensity=2.4*f;flame.scale.set(.34*(2-f),.7*f,1);glow.material.opacity=.5*f;
   renderer.render(scene,camera);
   if(first){first=false;$('#load').style.display='none'}
   requestAnimationFrame(frame);
