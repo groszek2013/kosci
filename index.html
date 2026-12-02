@@ -250,8 +250,8 @@ const glowT=new T.CanvasTexture(cvs(128,128,(g,w,h)=>{const rg=g.createRadialGra
 function faceTex(v){return tex(cvs(128,128,(g)=>{
   const gr=g.createRadialGradient(44,38,8,64,64,96);gr.addColorStop(0,'#fffaf0');gr.addColorStop(.6,'#f1e5cb');gr.addColorStop(1,'#c9b388');g.fillStyle=gr;g.fillRect(0,0,128,128);
   g.strokeStyle='rgba(120,95,60,.35)';g.lineWidth=5;g.strokeRect(2.5,2.5,123,123);
-  const P={1:[[64,64]],2:[[34,34],[94,94]],3:[[30,30],[64,64],[98,98]],4:[[34,34],[94,34],[34,94],[94,94]],5:[[32,32],[96,32],[64,64],[32,96],[96,96]],6:[[36,28],[92,28],[36,64],[92,64],[36,100],[92,100]]};
-  for(const [x,y] of P[v]){const r=v===1?16:11.5,pg=g.createRadialGradient(x-3,y-3,1,x,y,r);pg.addColorStop(0,'#5d3f29');pg.addColorStop(1,'#120a05');g.fillStyle=pg;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+  const P={1:[[64,64]],2:[[38,38],[90,90]],3:[[37,37],[64,64],[91,91]],4:[[39,39],[89,39],[39,89],[89,89]],5:[[38,38],[90,38],[64,64],[38,90],[90,90]],6:[[40,36],[88,36],[40,64],[88,64],[40,92],[88,92]]};
+  for(const [x,y] of P[v]){const r=v===1?15:10,pg=g.createRadialGradient(x-3,y-3,1,x,y,r);pg.addColorStop(0,'#5d3f29');pg.addColorStop(1,'#120a05');g.fillStyle=pg;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
 }))}
 
 /* materiały */
@@ -378,7 +378,8 @@ function roundedBox(s,r,seg){
     const d=v.sub(c);if(d.lengthSq()<1e-12)d.set(0,0,0);else d.normalize();
     p.setXYZ(i,c.x+d.x*r,c.y+d.y*r,c.z+d.z*r);n.setXYZ(i,d.x,d.y,d.z);
   }
-  p.needsUpdate=n.needsUpdate=true;return g;
+  const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,.5+remap((uv.getX(i)-.5)*s)/s,.5+remap((uv.getY(i)-.5)*s)/s);
+  p.needsUpdate=n.needsUpdate=uv.needsUpdate=true;return g;
 }
 const diceG=roundedBox(DS,.15,16),ringG=new T.RingGeometry(.62,.86,40);
 let lastClack=0;
