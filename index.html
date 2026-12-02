@@ -717,7 +717,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.30';
+const VERSION='1.31';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -1074,7 +1074,7 @@ canvas.addEventListener('pointerdown',e=>{
   const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
   ray.setFromCamera(ndc,camera);
   let best=null,bd=.95;D.forEach(d=>{if(d.kept||d.parked)return;const dist=ray.ray.distanceToPoint(d.mesh.position);if(dist<bd){bd=dist;best=d}});
-  if(best){best.sel=!best.sel;sfxTick(best.sel);render();if(MODE==='online')emit({a:'sel',i:D.indexOf(best),on:best.sel})}
+  if(best){best.sel=!best.sel;render();if(MODE==='online')emit({a:'sel',i:D.indexOf(best),on:best.sel})}
 });
 /* do testów: pozycje kości na ekranie */
 window.__kosci={dice:()=>D.map((d,i)=>{const v=d.mesh.position.clone().project(camera);return {i,v:d.v,kept:d.kept,parked:d.parked,sel:d.sel,x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight}}),state:()=>S};
