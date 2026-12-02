@@ -63,6 +63,15 @@ td{padding:7px 4px;border-bottom:1px solid #efe4cc1a}td:last-child{text-align:ri
 .field input{font:16px "Alegreya Sans";min-height:46px;border-radius:10px;border:1px solid #efe4cc40;background:#00000040;color:var(--ink);padding:0 12px}
 .field input:focus-visible{outline:3px solid var(--me);outline-offset:1px}
 #settings{z-index:7}
+.purse{margin:0 0 12px;color:var(--mute)}.purse b{color:var(--gold);font-size:18px}
+.lbl{margin:14px 0 6px;font-weight:700;text-align:left}.muted{color:var(--mute);font-weight:400}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg button,.chips button{min-height:48px;border-radius:10px;border:1px solid #efe4cc33;background:#00000040;color:var(--ink);font:700 15px "Alegreya Sans";cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.seg button small{font-weight:500;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--me);color:#0b201c;border-color:var(--me)}.seg button[aria-pressed=true] small{color:#0b201c}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips button{flex:1;min-width:52px;min-height:44px}
+.num,.field select{font:18px "Alegreya Sans";min-height:48px;border-radius:10px;border:1px solid #efe4cc40;background:#00000040;color:var(--ink);padding:0 12px;width:100%}
+#prep .sheet{text-align:left}#prep h2{text-align:center}
 .sl{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;margin:12px 0;font-size:16px}
 .sl b{color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}
 .sl input{grid-column:1/-1;width:100%;min-height:44px;accent-color:var(--me)}
@@ -77,7 +86,7 @@ td{padding:7px 4px;border-bottom:1px solid #efe4cc1a}td:last-child{text-align:ri
   <div class="sc">
    <div class="me" id="c0"><h3>Ty</h3><div class="n" id="s0">0</div><div class="sub">tura <b id="t0">0</b></div></div>
    <div class="goal"><h3>Cel</h3><div class="n" id="goal">4000</div><div class="sub">wybrane <b id="selPts">0</b></div></div>
-   <div class="op" id="c1"><h3>Karczmarz</h3><div class="n" id="s1">0</div><div class="sub">tura <b id="t1">0</b></div></div>
+   <div class="op" id="c1"><h3>Karczmarz</h3><div class="n" id="s1">0</div><div class="sub">tura <b id="t1">0</b><span id="d1"></span></div></div>
   </div>
   <button class="menu" id="menuBtn">Menu</button>
  </div>
@@ -91,11 +100,7 @@ td{padding:7px 4px;border-bottom:1px solid #efe4cc1a}td:last-child{text-align:ri
 
 <div class="ov" id="menu"><div class="sheet">
  <h2>Menu</h2>
- <div class="row">
-  <label>Gra do <select id="target"><option>1500</option><option>2000</option><option selected>4000</option><option>8000</option></select></label>
-  <button class="btn p" id="newBtn" style="min-height:44px;padding:0 16px">Nowa gra</button>
- </div>
- <p id="stats"></p>
+ <button class="btn p" id="newBtn" style="width:100%">Nowa partia</button>
  <h2 style="font-size:26px;margin-top:14px">Zasady</h2>
  <p>Rzucasz sześcioma kośćmi. Po każdym rzucie odkładasz przynajmniej jedną punktującą kość, a potem rzucasz pozostałymi albo zapisujesz punkty z tury. Odłożone kości trafiają do rowka w ramie.</p>
  <p>Jeśli w rzucie nic nie punktuje, przepadają wszystkie punkty z tej tury. Gdy odłożysz wszystkie sześć kości, znowu rzucasz kompletem.</p>
@@ -118,6 +123,8 @@ td{padding:7px 4px;border-bottom:1px solid #efe4cc1a}td:last-child{text-align:ri
 <div class="ov" id="start"><div class="sheet">
  <h1>Kości w karczmie</h1>
  <div class="acct" id="acct"></div>
+ <p class="purse">Sakiewka: <b id="wallet"></b></p>
+ <button class="btn s" id="loanBtn" type="button" hidden style="width:100%;margin-bottom:12px">Pożycz 50 groszy od karczmarza</button>
  <p class="tag">Wybierz, z kim grasz</p>
  <div class="modes" id="modes">
   <button class="btn p" id="playAi">Graj z karczmarzem<small>Ty przeciwko komputerowi</small></button>
@@ -129,6 +136,7 @@ td{padding:7px 4px;border-bottom:1px solid #efe4cc1a}td:last-child{text-align:ri
  <form id="localForm" hidden>
   <label class="field">Gracz 1 (zaczyna)<input id="n1" maxlength="16" placeholder="Gracz 1" autocomplete="off"></label>
   <label class="field">Gracz 2<input id="n2" maxlength="16" placeholder="Gracz 2" autocomplete="off"></label>
+  <label class="field">Gra do<select id="targetL"><option>1500</option><option>2000</option><option>4000</option><option>8000</option></select></label>
   <div class="two"><button type="button" class="btn" id="localBack" style="background:#2b1e14;color:var(--ink)">Wstecz</button><button class="btn s" type="submit">Zaczynamy</button></div>
  </form>
  
@@ -140,7 +148,22 @@ td{padding:7px 4px;border-bottom:1px solid #efe4cc1a}td:last-child{text-align:ri
  <label class="sl"><span>Muzyka w karczmie</span><b id="v_mus_t"></b><input type="range" id="v_mus" min="0" max="100" step="5"></label>
  <h2 style="font-size:24px;margin-top:18px">Konto</h2>
  <div id="acct2"></div>
+ <p class="acctmsg" style="margin-top:14px">Wersja gry: <b id="ver"></b></p>
  <button class="btn p" id="closeSettings" style="width:100%;margin-top:16px">Gotowe</button>
+</div></div>
+
+<div class="ov" id="prep"><div class="sheet">
+ <h2>Gra z karczmarzem</h2>
+ <p class="lbl">Poziom</p>
+ <div class="seg" id="diffs"><button type="button" data-d="easy">Łatwy<small>× 1,2</small></button><button type="button" data-d="normal">Normalny<small>× 2</small></button><button type="button" data-d="hard">Trudny<small>× 2,5</small></button></div>
+ <p class="acctmsg" id="diffDesc"></p>
+ <p class="lbl">Zakład <span class="muted">(masz <b id="prepWallet"></b>)</span></p>
+ <input type="number" id="stakeIn" min="0" step="1" inputmode="numeric" class="num">
+ <div class="chips" id="chips"><button type="button" data-v="0">0</button><button type="button" data-v="10">10</button><button type="button" data-v="50">50</button><button type="button" data-v="100">100</button><button type="button" data-v="all">Wszystko</button></div>
+ <p class="acctmsg" id="prepWin"></p>
+ <label class="field" style="margin-top:10px">Gra do<select id="targetP"><option>1500</option><option>2000</option><option>4000</option><option>8000</option></select></label>
+ <p class="acctmsg">Przerwanie partii oznacza przegrany zakład.</p>
+ <div class="two"><button type="button" class="btn" id="prepBack" style="background:#2b1e14;color:var(--ink)">Wstecz</button><button type="button" class="btn s" id="prepGo">Zagraj</button></div>
 </div></div>
 
 <div class="ov" id="end"><div class="sheet" style="text-align:center">
@@ -371,9 +394,17 @@ function woodTex(W,H,o){
 }
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
-let stats={w:0,l:0};
-try{stats=JSON.parse(localStorage.getItem('kosci-stats'))||stats;const t=localStorage.getItem('kosci-target');if(t)$('#target').value=t}catch(e){}
-const saveStats=()=>{try{localStorage.setItem('kosci-stats',JSON.stringify(stats))}catch(e){}};
+/* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
+const VERSION='1.4';
+const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
+try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
+  else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
+const saveGame=()=>{try{localStorage.setItem('kosci-save',JSON.stringify(SAVE))}catch(e){}};
+const stat=(k,n=1)=>{SAVE.stats[k]=(SAVE.stats[k]||0)+n};
+const statMax=(k,v)=>{if(v>(SAVE.stats[k]||0))SAVE.stats[k]=v};
+function vibe(ms){if(SAVE.vibe&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
+const fmtGr=n=>n.toLocaleString('pl-PL')+' gr';
+const DIFF={easy:{name:'Łatwy',mult:1.2,desc:'Karczmarz gra nieuważnie. Wygrana: stawka × 1,2.'},normal:{name:'Normalny',mult:2,desc:'Uczciwa gra. Wygrana: stawka × 2.'},hard:{name:'Trudny',mult:2.5,desc:'Karczmarz gra sprytnie i ma 3 kości szczęściarza. Wygrana: stawka × 2,5.'}};
 
 /* ================= SCENA 3D ================= */
 const T=THREE;
@@ -408,12 +439,40 @@ const staveT=tex(cvs(512,256,(g,w,h)=>{const R=rng(9);const n=14;for(let i=0;i<n
 const flameT=new T.CanvasTexture(cvs(64,128,(g,w,h)=>{const rg=g.createRadialGradient(32,86,2,32,80,44);rg.addColorStop(0,'rgba(255,255,255,1)');rg.addColorStop(.25,'rgba(255,236,170,.95)');rg.addColorStop(.55,'rgba(255,150,50,.6)');rg.addColorStop(1,'rgba(255,90,0,0)');
   g.fillStyle=rg;g.beginPath();g.moveTo(32,6);g.bezierCurveTo(52,48,56,92,32,118);g.bezierCurveTo(8,92,12,48,32,6);g.fill()}));
 const glowT=new T.CanvasTexture(cvs(128,128,(g,w,h)=>{const rg=g.createRadialGradient(64,64,0,64,64,64);rg.addColorStop(0,'rgba(255,200,120,.9)');rg.addColorStop(.3,'rgba(255,150,60,.35)');rg.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=rg;g.fillRect(0,0,w,h)}));
-function faceTex(v){return tex(cvs(128,128,(g)=>{
-  const gr=g.createRadialGradient(44,38,8,64,64,96);gr.addColorStop(0,'#fffaf0');gr.addColorStop(.6,'#f1e5cb');gr.addColorStop(1,'#c9b388');g.fillStyle=gr;g.fillRect(0,0,128,128);
-  g.strokeStyle='rgba(120,95,60,.35)';g.lineWidth=5;g.strokeRect(2.5,2.5,123,123);
-  const P={1:[[64,64]],2:[[38,38],[90,90]],3:[[37,37],[64,64],[91,91]],4:[[39,39],[89,39],[39,89],[89,89]],5:[[38,38],[90,38],[64,64],[38,90],[90,90]],6:[[40,36],[88,36],[40,64],[88,64],[40,92],[88,92]]};
-  for(const [x,y] of P[v]){const r=v===1?15:10,pg=g.createRadialGradient(x-3,y-3,1,x,y,r);pg.addColorStop(0,'#5d3f29');pg.addColorStop(1,'#120a05');g.fillStyle=pg;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
-}))}
+/* wygląd kości: wzory zwykłe i specjalne */
+const SKINS={
+  ivory:{name:'Kość słoniowa',c:['#fffaf0','#f1e5cb','#c9b388'],p:['#5d3f29','#120a05'],price:0},
+  bone:{name:'Stara kość',c:['#f4eedd','#ddd1b4','#a8976f'],p:['#4a3020','#0f0804'],price:150},
+  ebony:{name:'Heban ze złotem',c:['#4f453c','#241d17','#0d0a08'],p:['#ffe9a8','#b8892e'],price:400},
+  crimson:{name:'Karmazyn',c:['#d4514a','#931f1f','#4e0c0c'],p:['#ffffff','#d9cfc4'],price:300},
+  oak:{name:'Dębowe',c:['#d0a26a','#9a6a3a','#5e3c1c'],p:['#2a170a','#0b0603'],price:250},
+  jade:{name:'Jadeit',c:['#b4e2c4','#5e9e78','#2c5a40'],p:['#f7f3e2','#b9b39a'],price:600},
+  iron:{name:'Kute żelazo',c:['#c4c4ca','#7c7c84','#3c3c42'],p:['#1a1a1c','#000000'],price:500},
+  gold:{name:'Złote',c:['#fff3b8','#e0b84a','#8a6418'],p:['#3a2208','#120800'],price:1500}
+};
+const W6=w=>{const s=w.reduce((a,b)=>a+b,0);return w.map(x=>x/s)},UNI=W6([1,1,1,1,1,1]);
+const SPECIAL={
+  krzywa:{name:'Krzywa kość',desc:'Jedynka wypada odrobinę częściej.',w:W6([1.25,1,1,1,1,1]),price:120,c:['#efe4c6','#d6c49a','#9c8658'],p:['#8a1c1c','#3d0606']},
+  pielgrzym:{name:'Kość pielgrzyma',desc:'Rzadko wypada szóstka, częściej niskie oczka. Pomaga przy stritach.',w:W6([1.15,1.15,1.15,1.15,1,.4]),price:150,c:['#e9dcc0','#cbb790','#8c7650'],p:['#2b4a8a','#0e1d3d']},
+  diabel:{name:'Kość diabła',desc:'Szóstka wypada ponad dwa razy częściej. Najlepsza w parze lub trójce.',w:W6([1,1,1,1,1,2.4]),price:220,c:['#3a1414','#1e0808','#080202'],p:['#ff5a3a','#8a1206']},
+  kupiec:{name:'Kość kupca',desc:'Piątka wypada prawie dwa razy częściej.',w:W6([1,1,1,1,1.9,1]),price:260,c:['#f2c46a','#c9902e','#7a5414'],p:['#2a1606','#0a0502']},
+  krol:{name:'Kość królewska',desc:'Częściej jedynki i piątki.',w:W6([1.6,1,1,1,1.45,1]),price:650,c:['#a07ad0','#5e3a8e','#2c1648'],p:['#ffe08a','#b8892e']},
+  hazard:{name:'Kość hazardzisty',desc:'Dużo jedynek, ale piątka nie wypada nigdy.',w:W6([2,1,1,1,0,1]),price:700,c:['#9fb4c8','#58708a','#2a3a4c'],p:['#ffffff','#c8d4e0']},
+  szczesc:{name:'Kość szczęściarza',desc:'Jedynka wypada prawie dwa razy częściej.',w:W6([1.9,1,1,1,1.15,1]),price:800,c:['#8fd08a','#3f8a3a','#1a4a18'],p:['#ffe08a','#b8892e']}
+};
+const PIPS={1:[[64,64]],2:[[38,38],[90,90]],3:[[37,37],[64,64],[91,91]],4:[[39,39],[89,39],[39,89],[89,89]],5:[[38,38],[90,38],[64,64],[38,90],[90,90]],6:[[40,36],[88,36],[40,64],[88,64],[40,92],[88,92]]};
+const texCache={};
+function faceTex(v,id){
+  const k=id+v;if(texCache[k])return texCache[k];const st=SKINS[id]||SPECIAL[id];
+  return texCache[k]=tex(cvs(128,128,(g)=>{
+    const gr=g.createRadialGradient(44,38,8,64,64,96);gr.addColorStop(0,st.c[0]);gr.addColorStop(.6,st.c[1]);gr.addColorStop(1,st.c[2]);g.fillStyle=gr;g.fillRect(0,0,128,128);
+    if(id==='oak'){const R=rng(v*7);for(let i=0;i<40;i++){g.strokeStyle=`rgba(60,30,10,${.08+R()*.15})`;g.lineWidth=.6+R();const y=R()*128;g.beginPath();g.moveTo(0,y);g.bezierCurveTo(40,y+(R()-.5)*14,90,y+(R()-.5)*14,128,y+(R()-.5)*8);g.stroke()}}
+    if(id==='jade'){const R=rng(v*3);for(let i=0;i<14;i++){g.strokeStyle=`rgba(255,255,255,${.06+R()*.1})`;g.lineWidth=1+R()*3;g.beginPath();g.moveTo(R()*128,R()*128);g.quadraticCurveTo(R()*128,R()*128,R()*128,R()*128);g.stroke()}}
+    g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=5;g.strokeRect(2.5,2.5,123,123);
+    for(const [x,y] of PIPS[v]){const r=v===1?15:10,pg=g.createRadialGradient(x-3,y-3,1,x,y,r);pg.addColorStop(0,st.p[0]);pg.addColorStop(1,st.p[1]);g.fillStyle=pg;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+    if(SPECIAL[id]&&v===1){g.strokeStyle=st.p[0];g.lineWidth=3;g.beginPath();g.arc(64,64,24,0,7);g.stroke()}
+  }));
+}
 
 /* materiały */
 const floorM=std({map:floorT,roughness:.82});
@@ -533,7 +592,6 @@ wall(.5,5,FL/2+1,-FW/2-.5,5,0);wall(.5,5,FL/2+1,FW/2+.5,5,0);wall(FW/2+1,5,.5,0,
 const FACE_V=[3,4,2,5,1,6];
 const NORM=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].map(a=>new T.Vector3(a[0],a[1],a[2]));
 const UP=new T.Vector3(0,1,0),tq=new T.Quaternion(),tv=new T.Vector3();
-const faceTexs={};[1,2,3,4,5,6].forEach(v=>faceTexs[v]=faceTex(v));
 function roundedBox(s,r,seg){
   const g=new T.BoxGeometry(s,s,s,seg,seg,seg),p=g.attributes.position,n=g.attributes.normal,hh=s/2-r,v=new T.Vector3(),c=new T.Vector3();
   const remap=x=>{const u=x/(s/2),a=Math.abs(u);return Math.sign(u)*(s/2)*(a<.5?a*1.4*(hh/(s/2))/0.7:hh/(s/2)+(a-.5)/.5*(1-hh/(s/2)))};
@@ -547,25 +605,30 @@ function roundedBox(s,r,seg){
   p.needsUpdate=n.needsUpdate=uv.needsUpdate=true;return g;
 }
 const diceG=roundedBox(DS,.15,16),ringG=new T.RingGeometry(.62,.86,40);
-let lastClack=0;
+let lastClack=0,presim=false,simStep=0,simClacks=[];
 const D=[];
 function orientFor(v,yaw){const qa=new T.Quaternion().setFromUnitVectors(NORM[FACE_V.indexOf(v)],UP);return new T.Quaternion().setFromAxisAngle(UP,yaw).multiply(qa)}
 function topFace(b){tq.set(b.quaternion.x,b.quaternion.y,b.quaternion.z,b.quaternion.w);let best=-2,v=1;NORM.forEach((n,k)=>{const y=tv.copy(n).applyQuaternion(tq).y;if(y>best){best=y;v=FACE_V[k]}});return {v,dot:best}}
 for(let i=0;i<6;i++){
-  const mesh=new T.Mesh(diceG,FACE_V.map(v=>std({map:faceTexs[v],roughness:.38})));mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
+  const mesh=new T.Mesh(diceG,FACE_V.map(v=>std({map:faceTex(v,'ivory'),roughness:.38})));mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
   const ring=new T.Mesh(ringG,new T.MeshBasicMaterial({color:0x5ec2b0,transparent:true,opacity:.95,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.visible=false;scene.add(ring);
   const body=new CANNON.Body({mass:1,material:mDice,allowSleep:true,sleepSpeedLimit:.15,sleepTimeLimit:.4,linearDamping:.12,angularDamping:.12});
   body.addShape(new CANNON.Box(new CANNON.Vec3(DS/2,DS/2,DS/2)));
-  body.addEventListener('collide',e=>{const v=Math.abs(e.contact.getImpactVelocityAlongNormal());const n=performance.now();if(v>2.5&&n-lastClack>45){lastClack=n;clack(1)}});
+  body.addEventListener('collide',e=>{const v=Math.abs(e.contact.getImpactVelocityAlongNormal());if(presim){if(v>2.5)simClacks.push(simStep);return}const n=performance.now();if(v>2.5&&n-lastClack>45){lastClack=n;clack(1)}});
   const v=rnd(),q=orientFor(v,Math.random()*6.28);
   body.position.set(-3+i*1.2,DS/2,i%2?1.6:-1.2);body.quaternion.set(q.x,q.y,q.z,q.w);world.addBody(body);
-  D.push({v,sel:false,kept:false,parked:false,owner:0,ord:0,mesh,ring,body,lift:0,inWorld:true});
+  D.push({v,sel:false,kept:false,parked:false,owner:0,ord:0,mesh,ring,body,lift:0,inWorld:true,off:new T.Quaternion(),w:UNI,style:'ivory'});
 }
 function grooveTarget(d){return {p:new T.Vector3(-2+d.ord*.8,.29,(d.owner?-1:1)*(BL/2-ER/2)),q:orientFor(d.v,0)}}
 
 let rolling=null;
+function topIdx(b){tq.set(b.quaternion.x,b.quaternion.y,b.quaternion.z,b.quaternion.w);let best=-2,k=0;NORM.forEach((n,i)=>{const y=tv.copy(n).applyQuaternion(tq).y;if(y>best){best=y;k=i}});return {k,dot:best}}
+function pickW(w){let r=Math.random(),a=0;for(let i=0;i<6;i++){a+=w[i];if(r<a)return i+1}return 6}
+function applyStyle(d,id){if(d.style===id)return;d.style=id;d.mesh.material.forEach((m,i)=>{m.map=faceTex(FACE_V[i],id);m.needsUpdate=true})}
+/* wynik losowany uczciwie z wag kości; fizyka liczona z góry i odtwarzana, a kość obrócona tak, by wylosowana ścianka wylądowała na górze */
 function throwDice(act){return new Promise(res=>{
   const side=S.cur?-1:1;
+  if(act.length===6)applySetFor(S.cur);
   act.forEach((d,k)=>{
     d.parked=false;d.sel=false;const b=d.body;
     if(!d.inWorld){world.addBody(b);d.inWorld=true}
@@ -575,22 +638,36 @@ function throwDice(act){return new Promise(res=>{
     b.angularVelocity.set((Math.random()-.5)*32,(Math.random()-.5)*32,(Math.random()-.5)*32);
     b.wakeUp();
   });
-  rolling={act,res,t:0,still:0,tries:0};
+  presim=true;simClacks=[];const frames=[],dt=1/60;let still=0,tries=0,t=0;
+  for(simStep=0;simStep<900;simStep++){
+    world.step(dt);t+=dt;
+    frames.push(act.map(d=>{const p=d.body.position,q=d.body.quaternion;return [p.x,p.y,p.z,q.x,q.y,q.z,q.w]}));
+    const moving=act.some(d=>d.body.velocity.length()>.12||d.body.angularVelocity.length()>.3);
+    still=moving?0:still+dt;
+    if(still>.3||t>5.5){
+      const bad=act.filter(d=>topIdx(d.body).dot<.96);
+      if(bad.length&&tries<3&&t<11){tries++;still=0;bad.forEach(d=>{d.body.wakeUp();d.body.velocity.set((Math.random()-.5)*2,5,(Math.random()-.5)*2);d.body.angularVelocity.set((Math.random()-.5)*14,(Math.random()-.5)*14,(Math.random()-.5)*14)});continue}
+      break;
+    }
+  }
+  presim=false;
+  const last=frames[frames.length-1];
+  act.forEach((d,j)=>{
+    const b=d.body;let {k,dot}=topIdx(b);
+    if(dot<.96){const q=new T.Quaternion().setFromAxisAngle(UP,Math.random()*6.28).multiply(new T.Quaternion().setFromUnitVectors(NORM[k],UP));b.quaternion.set(q.x,q.y,q.z,q.w);b.position.y=DS/2;last[j]=[b.position.x,DS/2,b.position.z,q.x,q.y,q.z,q.w]}
+    b.velocity.setZero();b.angularVelocity.setZero();b.sleep();
+    d.v=pickW(d.w);d.off=new T.Quaternion().setFromUnitVectors(NORM[FACE_V.indexOf(d.v)],NORM[k]);
+  });
+  rolling={act,frames,clacks:simClacks,res,t:0,ci:0};
 })}
 function stepPhysics(dt){
   world.step(1/60,dt,15);
   if(!rolling)return;
-  const r=rolling;r.t+=dt;
-  const moving=r.act.some(d=>d.body.velocity.length()>.12||d.body.angularVelocity.length()>.3);
-  r.still=moving?0:r.still+dt;
-  if(r.still>.3||r.t>5){
-    const bad=r.act.filter(d=>topFace(d.body).dot<.96);
-    if(bad.length&&r.tries<3&&r.t<7){r.tries++;r.still=0;bad.forEach(d=>{d.body.wakeUp();d.body.velocity.set((Math.random()-.5)*2,5,(Math.random()-.5)*2);d.body.angularVelocity.set((Math.random()-.5)*14,(Math.random()-.5)*14,(Math.random()-.5)*14)});return}
-    r.act.forEach(d=>{const f=topFace(d.body);d.v=f.v;
-      if(f.dot<.96){const q=orientFor(f.v,Math.random()*6.28);d.body.quaternion.set(q.x,q.y,q.z,q.w);d.body.position.y=DS/2;d.body.velocity.setZero();d.body.angularVelocity.setZero()}});
-    rolling=null;r.res();
-  }
+  const r=rolling;r.t+=dt;const idx=Math.floor(r.t*60);
+  while(r.ci<r.clacks.length&&r.clacks[r.ci]<=idx){const n=performance.now();if(n-lastClack>45){lastClack=n;clack(1)}r.ci++}
+  if(idx>=r.frames.length-1){rolling=null;vibe(18);r.res()}
 }
+const fq=new T.Quaternion();
 function syncMeshes(dt){
   const a=1-Math.exp(-dt*9);
   D.forEach(d=>{
@@ -599,8 +676,9 @@ function syncMeshes(dt){
       if(d.em!=='g'){d.em='g';m.material.forEach(mt=>{mt.emissive.setHex(0);mt.color.setHex(0xb9b0a0)})}return}
     m.scale.setScalar(1);
     d.lift+=((d.sel?.6:0)-d.lift)*a;
-    const p=d.body.position,q=d.body.quaternion;
-    m.position.set(p.x,p.y+d.lift,p.z);m.quaternion.set(q.x,q.y,q.z,q.w);
+    let p=d.body.position,q=d.body.quaternion;
+    if(rolling){const j=rolling.act.indexOf(d);if(j>=0){const f=rolling.frames[Math.min(rolling.frames.length-1,Math.floor(rolling.t*60))][j];p={x:f[0],y:f[1],z:f[2]};q={x:f[3],y:f[4],z:f[5],w:f[6]}}}
+    m.position.set(p.x,p.y+d.lift,p.z);m.quaternion.set(q.x,q.y,q.z,q.w).multiply(d.off);
     d.ring.visible=d.sel;d.ring.position.set(p.x,.012,p.z);const col=S&&S.cur?0xe0624e:0x5ec2b0;d.ring.material.color.setHex(col);
     const em=d.sel?col:0;if(d.em!==em){d.em=em;m.material.forEach(mt=>{mt.emissive.setHex(em);mt.emissiveIntensity=.35;mt.color.setHex(0xffffff)})}
   });
@@ -631,6 +709,14 @@ canvas.addEventListener('pointerdown',e=>{
 /* do testów: pozycje kości na ekranie */
 window.__kosci={dice:()=>D.map((d,i)=>{const v=d.mesh.position.clone().project(camera);return {i,v:d.v,kept:d.kept,parked:d.parked,sel:d.sel,x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight}}),state:()=>S};
 
+/* zestawy kości: gracz (wzór + do 3 specjalnych), karczmarz zależnie od poziomu */
+function setFor(p){
+  let skin='ivory',spec=[];
+  if(MODE==='ai'&&p===1){skin='bone';if(S&&S.diff==='hard')spec=['szczesc','szczesc','szczesc']}
+  else{skin=SAVE.skin||'ivory';if(MODE==='ai')spec=(SAVE.set||[]).filter(id=>SPECIAL[id]&&SAVE.owned.spec[id]).slice(0,3)}
+  return [0,1,2,3,4,5].map(i=>i<spec.length?{style:spec[i],w:SPECIAL[spec[i]].w}:{style:skin,w:UNI});
+}
+function applySetFor(p){const s=setFor(p);D.forEach((d,i)=>{d.w=s[i].w;applyStyle(d,s[i].style)})}
 /* ================= LOGIKA GRY ================= */
 let S,MODE='ai',LNAMES=['Gracz 1','Gracz 2'];
 const human=p=>MODE==='local'||p===0;
@@ -644,9 +730,8 @@ function render(){
   $('#t0').textContent=S.cur===0?S.turn+(ss>0?ss:0):0;
   $('#t1').textContent=S.cur===1?S.turn+(ss>0?ss:0):0;
   $('#selPts').textContent=ss>0?ss:0;$('#goal').textContent=S.target;
-  $('#stats').textContent=`Bilans: wygrane ${stats.w}, przegrane ${stats.l}.`;
   syncWorld();
-  $('#newBtn').disabled=$('#target').disabled=$('#toStart').disabled=S.busy&&S.phase!=='over';
+  $('#newBtn').disabled=$('#toStart').disabled=S.busy&&S.phase!=='over';
   const mine=human(S.cur)&&!S.busy,rb=$('#rollBtn'),bb=$('#bankBtn');
   if(S.phase==='start'){rb.textContent='Rzuć kośćmi';rb.disabled=!mine;bb.textContent='Zapisz punkty';bb.disabled=true}
   else if(S.phase==='pick'){
@@ -683,10 +768,18 @@ async function bank(){
   msg(MODE==='local'?`${NM(p)} zapisuje ${S.turn} pkt.`:`${p?'Karczmarz zapisuje':'Zapisujesz'} ${S.turn} pkt.`);
   S.turn=0;S.phase='banked';render();
   if(S.scores[p]>=S.target){
-    S.phase='over';S.busy=false;if(MODE==='ai'){p?stats.l++:stats.w++;saveStats()}render();
+    S.phase='over';S.busy=false;render();
+    let money='';
+    if(MODE==='ai'){
+      const won=p===0,dk=S.diff;
+      if(won){const pay=Math.round(S.stake*DIFF[dk].mult);SAVE.gr+=pay;stat('aiWins');stat('wins_'+dk);stat('grEarned',Math.max(0,pay-S.stake));statMax('bestWinGr',pay-S.stake);money=S.stake?` Zgarniasz ${fmtGr(pay)}.`:''}
+      else{stat('aiLosses');stat('losses_'+dk);stat('grLost',S.stake);money=S.stake?` Tracisz ${fmtGr(S.stake)}.`:''}
+      stat('games');saveGame();if(typeof onGameEnd==='function')onGameEnd(won);
+      vibe(won?[40,60,40,60,120]:[200]);
+    }else{stat('localGames');saveGame();vibe([40,60,120])}
     await wait(900);
     $('#endT').textContent=MODE==='local'?`${NM(p)} wygrywa!`:(p?'Karczmarz wygrywa':'Wygrałeś!');
-    $('#endP').textContent=MODE==='local'?`${S.scores[p]} do ${S.scores[1-p]}. ${NM(1-p)} stawia kolejkę.`:(p?`${S.scores[1]} do ${S.scores[0]}. Kości bywają złośliwe.`:`${S.scores[0]} do ${S.scores[1]}. Karczmarz stawia kolejkę.`);
+    $('#endP').textContent=(MODE==='local'?`${S.scores[p]} do ${S.scores[1-p]}. ${NM(1-p)} stawia kolejkę.`:(p?`${S.scores[1]} do ${S.scores[0]}. Kości bywają złośliwe.`:`${S.scores[0]} do ${S.scores[1]}. Karczmarz stawia kolejkę.`))+money;
     $('#end').classList.add('show');return;
   }
   await wait(1300);nextTurn();
@@ -695,23 +788,32 @@ function nextTurn(){
   S.turn=0;clearTable();S.cur=1-S.cur;S.phase='start';S.busy=false;render();
   if(MODE==='ai'&&S.cur===1)aiTurn();else msg(MODE==='local'?`${NM(S.cur)}: twoja kolej. Rzuć kośćmi.`:'Twoja kolej. Rzuć kośćmi.');
 }
+/* decyzje karczmarza zależnie od poziomu (zbalansowane symulacją) */
+function aiDecide(vals){
+  const opts=options(vals),left=o=>vals.length-o.idx.length||6;
+  let pick=null;
+  if(S.diff==='easy'){for(const o of opts)if(!pick||o.score>pick.score||(o.score===pick.score&&o.idx.length>pick.idx.length))pick=o}
+  else{let pv=-1;for(const o of opts){const v=o.score+left(o)*55;if(v>pv){pv=v;pick=o}}}
+  const total=S.turn+pick.score,rem=left(pick),gap=S.scores[0]-S.scores[1],wins=S.scores[1]+total>=S.target;
+  let stop;
+  if(S.diff==='easy'){let th=100+Math.random()*200;if(rem<=2&&Math.random()<.5)th=1500;stop=wins||total>=th}
+  else if(S.diff==='hard'){const th={1:300,2:300,3:400,4:700,5:1800}[rem]||1e9,adj=gap>1500?1.6:gap>700?1.25:gap<-1500?.8:1;stop=wins||total>=th*adj}
+  else{const need=gap>1500?1200:gap>600?900:600;stop=wins||(rem<=2&&total>=300)||(rem===3&&total>=450)||total>=need}
+  if(rem===6&&!wins)stop=false;
+  return {pick,stop};
+}
 async function aiTurn(){
   S.busy=true;msg('Karczmarz potrząsa kubkiem…');render();await wait(900);
   for(;;){
     if(!await roll())return;
     msg('Karczmarz się zastanawia…');
     const act=active(),vals=act.map(d=>d.v);
-    const left=o=>vals.length-o.idx.length||6;
-    let pick=null,pv=-1;
-    for(const o of options(vals)){const v=o.score+left(o)*55;if(v>pv){pv=v;pick=o}}
+    const {pick,stop}=aiDecide(vals);
     await wait(700);
     pick.idx.forEach(i=>act[i].sel=true);render();
-    const total=S.turn+pick.score,rem=left(pick),gap=S.scores[0]-S.scores[1];
+    const total=S.turn+pick.score;
     msg(`Karczmarz odkłada ${pick.score} pkt (w turze ${total}).`);
     await wait(1100);
-    const wins=S.scores[1]+total>=S.target,need=gap>1500?1200:gap>600?900:600;
-    let stop=wins||(rem<=2&&total>=300)||(rem===3&&total>=450)||total>=need;
-    if(rem===6&&!wins)stop=false;
     if(stop){await bank();return}
     if(commit())msg('Karczmarz odłożył wszystkie kości i rzuca znowu kompletem!');
     render();await wait(800);
@@ -719,9 +821,9 @@ async function aiTurn(){
 }
 function newGame(){
   if(S&&S.busy&&S.phase!=='over')return;
-  S={scores:[0,0],cur:0,turn:0,dice:D,phase:'start',target:+$('#target').value,busy:false};
+  S={scores:[0,0],cur:0,turn:0,dice:D,phase:'start',target:SAVE.target,busy:false,stake:MODE==='ai'?(PENDING.stake||0):0,diff:MODE==='ai'?SAVE.diff:'normal'};PENDING.stake=0;
   $('#c0 h3').textContent=NM(0);$('#c1 h3').textContent=NM(1);
-  $('#stats').hidden=MODE!=='ai';
+  $('#d1').textContent=MODE==='ai'?` · ${DIFF[S.diff].name.toLowerCase()}`:'';
   clearTable();$('#end').classList.remove('show');$('#menu').classList.remove('show');render();
   msg(MODE==='local'?`${NM(0)} zaczyna. Rzuć kośćmi.`:'Twoja kolej. Rzuć kośćmi.');
 }
@@ -734,9 +836,9 @@ $('#rollBtn').addEventListener('click',async()=>{
   const ok=await roll();if(ok){S.busy=false;render()}
 });
 $('#bankBtn').addEventListener('click',()=>{if(!human(S.cur)||S.busy||S.phase!=='pick'||scoreOf(selVals())<=0)return;S.busy=true;bank()});
-$('#target').addEventListener('change',()=>{try{localStorage.setItem('kosci-target',$('#target').value)}catch(e){}newGame()});
-$('#newBtn').addEventListener('click',newGame);
-$('#again').addEventListener('click',newGame);
+const replay=()=>{if(S&&S.busy&&S.phase!=='over')return;if(MODE==='ai')openPrep();else newGame()};
+$('#newBtn').addEventListener('click',replay);
+$('#again').addEventListener('click',replay);
 $('#menuBtn').addEventListener('click',()=>{render();$('#menu').classList.add('show')});
 $('#closeMenu').addEventListener('click',()=>$('#menu').classList.remove('show'));
 $('#menu').addEventListener('click',e=>{if(e.target.id==='menu')$('#menu').classList.remove('show')});
@@ -818,6 +920,7 @@ function acct2Render(){
 }
 /* ustawienia */
 function settingsRender(){
+  $('#ver').textContent=VERSION;
   for(const k of ['sfx','mus']){const v=Math.round(VOL[k]*100);$('#v_'+k).value=v;$('#v_'+k+'_t').textContent=v?v+'%':'wyłączone'}
   acct2Render();
 }
@@ -834,14 +937,43 @@ $('#closeSettings').addEventListener('click',()=>$('#settings').classList.remove
 $('#settings').addEventListener('click',e=>{if(e.target.id==='settings')$('#settings').classList.remove('show')});
 
 /* ekran startowy */
-function showStart(){$('#end').classList.remove('show');$('#menu').classList.remove('show');$('#localForm').hidden=true;$('#modes').hidden=false;$('#start').classList.add('show')}
-function startMode(m){MODE=m;$('#start').classList.remove('show');S=null;newGame()}
-$('#playAi').addEventListener('click',()=>startMode('ai'));
-$('#playLocal').addEventListener('click',()=>{$('#modes').hidden=true;$('#localForm').hidden=false;const n1=$('#n1');n1.value=NICK||'';n1.readOnly=!!NICK;n1.style.opacity=NICK?'.75':'1';(NICK?$('#n2'):n1).focus()});
+function walletRender(){
+  $('#wallet').textContent=fmtGr(SAVE.gr);
+  const today=new Date().toISOString().slice(0,10),lb=$('#loanBtn');lb.hidden=!(SAVE.gr<10&&SAVE.loanDay!==today);
+}
+$('#loanBtn').addEventListener('click',()=>{SAVE.gr+=50;SAVE.loanDay=new Date().toISOString().slice(0,10);stat('loans');saveGame();walletRender()});
+function showStart(){walletRender();$('#end').classList.remove('show');$('#menu').classList.remove('show');$('#localForm').hidden=true;$('#modes').hidden=false;$('#start').classList.add('show')}
+function startMode(m){MODE=m;$('#start').classList.remove('show');$('#prep').classList.remove('show');S=null;newGame()}
+/* przygotowanie partii z karczmarzem: poziom i zakład */
+const PENDING={stake:0};
+function prepRender(){
+  const dk=SAVE.diff,st=Math.max(0,Math.min(SAVE.gr,Math.floor(+$('#stakeIn').value||0)));
+  document.querySelectorAll('#diffs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===dk));
+  $('#diffDesc').textContent=DIFF[dk].desc;
+  $('#prepWallet').textContent=fmtGr(SAVE.gr);
+  $('#prepWin').textContent=st?`Jeśli wygrasz, dostaniesz ${fmtGr(Math.round(st*DIFF[dk].mult))}.`:'Gra towarzyska, bez zakładu.';
+  $('#targetP').value=String(SAVE.target);
+}
+function openPrep(){
+  $('#start').classList.remove('show');$('#end').classList.remove('show');$('#menu').classList.remove('show');
+  $('#stakeIn').value=Math.min(SAVE.stake,SAVE.gr);$('#stakeIn').max=SAVE.gr;prepRender();$('#prep').classList.add('show');
+}
+$('#playAi').addEventListener('click',openPrep);
+document.querySelectorAll('#diffs button').forEach(b=>b.addEventListener('click',()=>{SAVE.diff=b.dataset.d;saveGame();prepRender()}));
+$('#stakeIn').addEventListener('input',prepRender);
+document.querySelectorAll('#chips button').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v==='all'?SAVE.gr:+b.dataset.v;$('#stakeIn').value=Math.min(v,SAVE.gr);prepRender()}));
+$('#targetP').addEventListener('change',e=>{SAVE.target=+e.target.value;saveGame()});
+$('#prepBack').addEventListener('click',()=>{$('#prep').classList.remove('show');showStart()});
+$('#prepGo').addEventListener('click',()=>{
+  const st=Math.max(0,Math.min(SAVE.gr,Math.floor(+$('#stakeIn').value||0)));
+  SAVE.gr-=st;SAVE.stake=st||SAVE.stake;stat('grBet',st);statMax('maxBet',st);saveGame();PENDING.stake=st;startMode('ai');
+  if(st)msg(`Gramy o ${fmtGr(st)}. Twoja kolej, rzuć kośćmi.`);
+});
+$('#playLocal').addEventListener('click',()=>{$('#modes').hidden=true;$('#localForm').hidden=false;$('#targetL').value=String(SAVE.target);const n1=$('#n1');n1.value=NICK||'';n1.readOnly=!!NICK;n1.style.opacity=NICK?'.75':'1';(NICK?$('#n2'):n1).focus()});
 $('#localBack').addEventListener('click',()=>{$('#localForm').hidden=true;$('#modes').hidden=false});
 $('#localForm').addEventListener('submit',e=>{e.preventDefault();
   const clean=s=>s.replace(/\s+/g,' ').trim().slice(0,16);
-  LNAMES=[NICK||clean($('#n1').value)||'Gracz 1',clean($('#n2').value)||'Gracz 2'];if(LNAMES[0]===LNAMES[1])LNAMES[1]+=' (2)';startMode('local')});
+  SAVE.target=+$('#targetL').value;saveGame();LNAMES=[NICK||clean($('#n1').value)||'Gracz 1',clean($('#n2').value)||'Gracz 2'];if(LNAMES[0]===LNAMES[1])LNAMES[1]+=' (2)';startMode('local')});
 $('#toStart').addEventListener('click',()=>{if(S&&S.busy&&S.phase!=='over')return;showStart()});
 $('#endMenu').addEventListener('click',showStart);
 
