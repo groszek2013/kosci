@@ -87,6 +87,13 @@ td{padding:7px 4px;border-bottom:1px solid #efe4cc1a}td:last-child{text-align:ri
 .bub.show{opacity:1;transform:none}
 #coach{pointer-events:none;margin:0 0 10px;background:#1b120af0;border:1px solid var(--gold);border-radius:14px;padding:10px 14px;box-shadow:0 6px 18px #000a}
 #coach p{margin:0;font-size:14px;line-height:1.35;color:#f3e7cc;min-height:5.4em;display:flex;align-items:center}
+.vib{margin:14px 0 4px;padding:12px;border:1px solid #efe4cc1f;border-radius:12px;background:#00000026}
+.sw{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;min-height:48px;cursor:pointer;margin-bottom:8px}
+.sw small{display:block;color:var(--mute);font-size:13px}.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw i{width:54px;height:30px;border-radius:999px;background:#4a3a2c;position:relative;transition:background .2s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#efe4cc;transition:transform .2s}
+.sw input:checked+i{background:var(--me)}.sw input:checked+i::after{transform:translateX(24px)}
+.sw input:focus-visible+i{outline:3px solid var(--me);outline-offset:2px}.sw em{font-style:normal;font-size:13px;color:var(--mute);min-width:62px;text-align:right}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px;margin:6px 0}.chk input{width:22px;height:22px;accent-color:var(--me)}
 #startExtra{margin-top:10px}
 .medal{width:48px;height:48px;flex:none;filter:drop-shadow(0 3px 4px #000a)}.medal.locked{filter:grayscale(1) brightness(.55);opacity:.6}
@@ -198,7 +205,11 @@ table.stats td{font-size:15px}
  <h2>Ustawienia</h2>
  <label class="sl"><span>Dźwięki kości</span><b id="v_sfx_t"></b><input type="range" id="v_sfx" min="0" max="100" step="5"></label>
  <label class="sl"><span>Muzyka w karczmie</span><b id="v_mus_t"></b><input type="range" id="v_mus" min="0" max="100" step="5"></label>
- <label class="chk"><input type="checkbox" id="vibeChk"> Wibracje (rzut, pudło, wygrana)</label>
+ <div class="vib">
+  <label class="sw"><span><b>Wibracje</b><small>Rzut, pudło, wygrana, osiągnięcia</small></span><input type="checkbox" id="vibeChk" role="switch"><i></i><em id="vibeState"></em></label>
+  <button type="button" class="btn" id="vibeTest" style="background:#2b1e14;color:var(--ink);min-height:44px;width:100%">Testuj wibrację</button>
+  <p class="acctmsg" id="vibeInfo"></p>
+ </div>
  <h2 style="font-size:24px;margin-top:18px">Konto</h2>
  <div id="acct2"></div>
  <p class="acctmsg" style="margin-top:14px">Wersja gry: <b id="ver"></b></p>
@@ -470,14 +481,15 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.10';
+const VERSION='1.11';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
 const saveGame=()=>{try{localStorage.setItem('kosci-save',JSON.stringify(SAVE))}catch(e){}};
 const stat=(k,n=1)=>{SAVE.stats[k]=(SAVE.stats[k]||0)+n};
 const statMax=(k,v)=>{if(v>(SAVE.stats[k]||0))SAVE.stats[k]=v};
-function vibe(ms){if(SAVE.vibe&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
+const canVibe=typeof navigator.vibrate==='function';
+function vibe(ms,force){if((SAVE.vibe||force)&&canVibe)try{return navigator.vibrate(ms)}catch(e){}return false}
 const fmtGr=n=>n.toLocaleString('pl-PL')+' gr';
 const DIFF={easy:{name:'Łatwy',mult:1.2,desc:'Karczmarz gra nieuważnie. Wygrana: stawka × 1,2.'},normal:{name:'Normalny',mult:2,desc:'Uczciwa gra. Wygrana: stawka × 2.'},hard:{name:'Trudny',mult:2.5,desc:'Karczmarz gra sprytnie i ma 3 kości szczęściarza. Wygrana: stawka × 2,5.'}};
 
@@ -784,7 +796,7 @@ function stepPhysics(dt){
   if(!rolling)return;
   const r=rolling;r.t+=dt;const idx=Math.floor(r.t*60);
   while(r.ci<r.clacks.length&&r.clacks[r.ci]<=idx){const n=performance.now();if(n-lastClack>45){lastClack=n;clack(1)}r.ci++}
-  if(idx>=r.frames.length-1){rolling=null;vibe(18);r.res()}
+  if(idx>=r.frames.length-1){rolling=null;if(S&&human(S.cur))vibe(45);r.res()}
 }
 const fq=new T.Quaternion();
 function syncMeshes(dt){
@@ -869,7 +881,7 @@ async function roll(){
   const act=active();S.phase='rolling';render();
   await throwDice(act);
   if(!options(act.map(d=>d.v)).length){
-    S.phase='farkle';if(TUT)TUT.farkle=S.cur===0;render();kSay(S.cur?'myFarkle':'yourFarkle');if(S.cur===0&&!TUT){stat('farkles');S.farkle0=true;saveGame()}vibe([60,40,60]);
+    S.phase='farkle';if(TUT)TUT.farkle=S.cur===0;render();kSay(S.cur?'myFarkle':'yourFarkle');if(S.cur===0&&!TUT){stat('farkles');S.farkle0=true;saveGame()}vibe([90,60,90]);
     msg(MODE==='local'?`${NM(S.cur)}: pudło! Nic nie punktuje, przepada ${S.turn} pkt.`:`${S.cur?'Karczmarz pudłuje':'Pudło'}! Nic nie punktuje, przepada ${S.turn} pkt.`,true);
     await wait(1900);nextTurn();return false;
   }
@@ -903,8 +915,8 @@ async function bank(){
       stat('games');
       if(won){stat('streak');statMax('streakBest',SAVE.stats.streak);if((S.maxDef||0)>=1000)stat('comeback');if(!S.farkle0)stat('cleanWin')}else SAVE.stats.streak=0;
       saveGame();checkAch();kSay(won?'lose':'win',.9);
-      vibe(won?[40,60,40,60,120]:[200]);
-    }else{stat('localGames');saveGame();checkAch();vibe([40,60,120])}
+      vibe(won?[80,60,80,60,200]:[300]);
+    }else{stat('localGames');saveGame();checkAch();vibe([80,60,200])}
     await wait(900);
     $('#endT').textContent=MODE==='local'?`${NM(p)} wygrywa!`:(p?'Karczmarz wygrywa':'Wygrałeś!');
     $('#endP').textContent=(MODE==='local'?`${S.scores[p]} do ${S.scores[1-p]}. ${NM(1-p)} stawia kolejkę.`:(p?`${S.scores[1]} do ${S.scores[0]}. Kości bywają złośliwe.`:`${S.scores[0]} do ${S.scores[1]}. Karczmarz stawia kolejkę.`))+money;
@@ -1102,7 +1114,7 @@ function acct2Render(){
 }
 /* ustawienia */
 function settingsRender(){
-  $('#ver').textContent=VERSION;$('#vibeChk').checked=!!SAVE.vibe;
+  $('#ver').textContent=VERSION;$('#vibeChk').checked=!!SAVE.vibe;$('#vibeState').textContent=SAVE.vibe?'Włączone':'Wyłączone';vibeInfo();
   for(const k of ['sfx','mus']){const v=Math.round(VOL[k]*100);$('#v_'+k).value=v;$('#v_'+k+'_t').textContent=v?v+'%':'wyłączone'}
   acct2Render();
 }
@@ -1112,7 +1124,11 @@ for(const k of ['sfx','mus'])$('#v_'+k).addEventListener('input',e=>{
   if(k==='sfx')clack(1);
   const v=Math.round(VOL[k]*100);$('#v_'+k+'_t').textContent=v?v+'%':'wyłączone';
 });
-$('#vibeChk').addEventListener('change',e=>{SAVE.vibe=e.target.checked;saveGame();vibe(40)});
+function vibeInfo(){const el=$('#vibeInfo');
+  if(!canVibe){el.textContent=/iphone|ipad|ipod/i.test(navigator.userAgent)?'iPhone i Safari nie obsługują wibracji w grach przeglądarkowych.':'Ta przeglądarka nie obsługuje wibracji. Spróbuj w Chrome.';$('#vibeTest').disabled=true;return}
+  el.textContent=inApp?'Przeglądarka Messengera często blokuje wibracje. Najlepiej działa w Chrome.':'Jeśli nic nie czujesz, sprawdź, czy wibracje są włączone w ustawieniach telefonu (i czy nie masz trybu oszczędzania baterii).';}
+$('#vibeChk').addEventListener('change',e=>{SAVE.vibe=e.target.checked;saveGame();$('#vibeState').textContent=SAVE.vibe?'Włączone':'Wyłączone';if(SAVE.vibe)vibe(120)});
+$('#vibeTest').addEventListener('click',()=>{const ok=vibe([150,80,150],true);if(ok===false&&canVibe)$('#vibeInfo').textContent='Przeglądarka odrzuciła wibrację. Otwórz grę w Chrome i spróbuj ponownie.'});
 const openSettings=()=>{settingsRender();$('#settings').classList.add('show')};
 $('#setBtnStart').addEventListener('click',openSettings);
 $('#setBtnMenu').addEventListener('click',openSettings);
