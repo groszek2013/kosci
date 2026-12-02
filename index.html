@@ -56,7 +56,9 @@ td{padding:7px 4px;border-bottom:1px solid #efe4cc1a}td:last-child{text-align:ri
 .modes{display:grid;gap:10px}
 .modes .btn{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .modes .btn small{font:500 13px "Alegreya Sans";opacity:.75}
-.acct{margin-top:16px;padding-top:12px;border-top:1px solid #efe4cc1f;color:var(--mute);font-size:14px}
+.acct{margin:4px 0 16px;padding-bottom:14px;border-bottom:1px solid #efe4cc1f;color:var(--mute);font-size:14px}
+.acctmsg{margin:8px 0 0;color:var(--mute);font-size:14px}.acctmsg.bad{color:var(--op)}.acctmsg b.nick{color:var(--me);font-size:16px}
+.lnk{color:var(--ink)}
 .field{display:grid;gap:4px;text-align:left;margin:0 0 10px}
 .field input{font:16px "Alegreya Sans";min-height:46px;border-radius:10px;border:1px solid #efe4cc40;background:#00000040;color:var(--ink);padding:0 12px}
 .field input:focus-visible{outline:3px solid var(--me);outline-offset:1px}
@@ -110,6 +112,7 @@ td{padding:7px 4px;border-bottom:1px solid #efe4cc1a}td:last-child{text-align:ri
 
 <div class="ov" id="start"><div class="sheet">
  <h1>Kości w karczmie</h1>
+ <div class="acct" id="acct"></div>
  <p class="tag">Wybierz, z kim grasz</p>
  <div class="modes" id="modes">
   <button class="btn p" id="playAi">Graj z karczmarzem<small>Ty przeciwko komputerowi</small></button>
@@ -118,11 +121,11 @@ td{padding:7px 4px;border-bottom:1px solid #efe4cc1a}td:last-child{text-align:ri
   <button class="btn" disabled>Pokój ze znajomym<small>Kod lub link do pokoju · wkrótce</small></button>
  </div>
  <form id="localForm" hidden>
-  <label class="field">Gracz 1 (zaczyna)<input id="n1" maxlength="16" placeholder="Gracz 1" autocomplete="off"></label>
+  <label class="field">Gracz 1 (zaczyna)<input id="n1" readonly tabindex="-1" style="opacity:.75"></label>
   <label class="field">Gracz 2<input id="n2" maxlength="16" placeholder="Gracz 2" autocomplete="off"></label>
   <div class="two"><button type="button" class="btn" id="localBack" style="background:#2b1e14;color:var(--ink)">Wstecz</button><button class="btn s" type="submit">Zaczynamy</button></div>
  </form>
- <p class="acct">Konto i nick: logowanie przez Google pojawi się razem z grą online.</p>
+ 
 </div></div>
 
 <div class="ov" id="end"><div class="sheet" style="text-align:center">
@@ -133,6 +136,9 @@ td{padding:7px 4px;border-bottom:1px solid #efe4cc1a}td:last-child{text-align:ri
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cannon.js/0.6.2/cannon.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-app-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-auth-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-database-compat.min.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -500,7 +506,7 @@ window.__kosci={dice:()=>D.map((d,i)=>{const v=d.mesh.position.clone().project(c
 /* ================= LOGIKA GRY ================= */
 let S,MODE='ai',LNAMES=['Gracz 1','Gracz 2'];
 const human=p=>MODE==='local'||p===0;
-const NM=p=>MODE==='local'?LNAMES[p]:(p?'Karczmarz':'Ty');
+const NM=p=>MODE==='local'?LNAMES[p]:(p?'Karczmarz':(NICK||'Ty'));
 const active=()=>S.dice.filter(d=>!d.kept);
 const selVals=()=>S.dice.filter(d=>d.sel&&!d.kept).map(d=>d.v);
 function msg(t,bad){const m=$('#msg');m.textContent=t;m.classList.toggle('bad',!!bad)}
@@ -607,20 +613,84 @@ $('#menuBtn').addEventListener('click',()=>{render();$('#menu').classList.add('s
 $('#closeMenu').addEventListener('click',()=>$('#menu').classList.remove('show'));
 $('#menu').addEventListener('click',e=>{if(e.target.id==='menu')$('#menu').classList.remove('show')});
 
+
+/* ================= KONTO (Firebase) ================= */
+const FB_CFG={apiKey:"AIzaSyBvxG_OVL7hH1QD-B5qr7a2rTAKZ7sXYFM",authDomain:"kosci-dcd47.firebaseapp.com",databaseURL:"https://kosci-dcd47-default-rtdb.europe-west1.firebasedatabase.app",projectId:"kosci-dcd47",storageBucket:"kosci-dcd47.firebasestorage.app",messagingSenderId:"974854288077",appId:"1:974854288077:web:f51117c2c51f37a5f9af84"};
+let fbAuth=null,fbDb=null,USER=null,NICK=null,acctLoading=true,acctNote='';
+const inApp=/FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|; wv\)/i.test(navigator.userAgent);
+const NICK_RE=/^[A-Za-z0-9ĄĆĘŁŃÓŚŹŻąćęłńóśźż_-]{3,16}$/;
+function acctErr(e){
+  const m={'auth/unauthorized-domain':'Ta strona nie jest dodana w Firebase (Authorized domains).','auth/network-request-failed':'Brak połączenia z internetem.','auth/popup-blocked':'Przeglądarka zablokowała okno logowania. Zezwól na wyskakujące okna i spróbuj ponownie.','auth/web-storage-unsupported':'Ta przeglądarka blokuje logowanie. Otwórz grę w Chrome lub Safari.'};
+  acctNote=m[e&&e.code]||('Logowanie nie powiodło się ('+((e&&(e.code||e.message))||'nieznany błąd')+').');acctRender();
+}
+async function login(){
+  acctNote='';const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
+  try{await fbAuth.signInWithPopup(pr)}catch(e){
+    if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code)){try{await fbAuth.signInWithRedirect(pr)}catch(e2){acctErr(e2)}}
+    else if(e.code!=='auth/popup-closed-by-user')acctErr(e);
+  }
+}
+async function saveNick(ev){
+  ev.preventDefault();const err=t=>{const el=$('#nickErr');el.textContent=t;el.classList.add('bad')};
+  const nick=$('#nickIn').value.trim();
+  if(!NICK_RE.test(nick))return err('Nick musi mieć 3–16 znaków: litery, cyfry, _ lub - (bez spacji).');
+  const key=nick.toLowerCase(),btn=$('#nickForm button[type=submit]');btn.disabled=true;
+  try{
+    const s=await fbDb.ref('nicks/'+key).once('value');
+    if(s.exists()&&s.val()!==USER.uid){btn.disabled=false;return err('Ten nick jest już zajęty. Wybierz inny.')}
+    await fbDb.ref().update({['nicks/'+key]:USER.uid,['users/'+USER.uid]:{nick,key,created:firebase.database.ServerValue.TIMESTAMP}});
+    NICK=nick;acctRender();
+  }catch(e){btn.disabled=false;err(/permission/i.test(String(e&&(e.code||e.message)))?'Nie udało się zapisać: nick jest zajęty albo reguły bazy nie są ustawione.':'Nie udało się zapisać nicku. Sprawdź internet i spróbuj ponownie.')}
+}
+function acctRender(){
+  const box=$('#acct'),play=[$('#playAi'),$('#playLocal')];
+  const lock=on=>play.forEach(b=>b.disabled=on);
+  box.textContent='';
+  const p=(html)=>{const e=document.createElement('p');e.className='acctmsg';e.innerHTML=html;box.appendChild(e);return e};
+  if(!fbAuth){p('Nie udało się połączyć z serwerem kont. Sprawdź internet i odśwież stronę.');lock(true);return}
+  if(acctLoading){p('Wczytuję konto…');lock(true);return}
+  if(!USER){
+    const b=document.createElement('button');b.className='btn s';b.type='button';b.id='loginBtn';b.textContent='Zaloguj się przez Google';b.style.width='100%';b.onclick=login;box.appendChild(b);
+    p('Logowanie jest wymagane, żeby Twój nick był na stałe przypisany do konta.');
+    if(inApp)p('<b>Otwórz grę w Chrome lub Safari</b> (menu ⋯ → „Otwórz w przeglądarce”). Google nie pozwala logować się w przeglądarce wbudowanej w Messengera czy Instagrama.');
+    if(acctNote)p('').textContent=acctNote,box.lastChild.classList.add('bad');
+    lock(true);return;
+  }
+  if(!NICK){
+    box.innerHTML='<form id="nickForm"><label class="field">Wybierz nick. Nie da się go później zmienić.<input id="nickIn" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="np. Groszek"></label><p class="acctmsg" id="nickErr">3–16 znaków: litery, cyfry, _ lub -</p><button class="btn s" type="submit" style="width:100%">Zapisz nick</button></form>';
+    $('#nickForm').addEventListener('submit',saveNick);
+    const lo=p('<a href="#" class="lnk">Wyloguj</a>');lo.querySelector('a').onclick=e=>{e.preventDefault();fbAuth.signOut()};
+    lock(true);return;
+  }
+  const w=p('Zalogowany jako <b class="nick"></b> · <a href="#" class="lnk">Wyloguj</a>');w.querySelector('.nick').textContent=NICK;
+  w.querySelector('a').onclick=e=>{e.preventDefault();fbAuth.signOut()};
+  lock(false);
+}
+try{
+  if(window.firebase){
+    firebase.initializeApp(FB_CFG);fbAuth=firebase.auth();fbDb=firebase.database();
+    fbAuth.getRedirectResult().catch(acctErr);
+    fbAuth.onAuthStateChanged(async u=>{
+      USER=u;NICK=null;acctLoading=!!u;acctRender();
+      if(u){try{const s=await fbDb.ref('users/'+u.uid).once('value');const v=s.val();NICK=v&&v.nick||null}catch(e){acctNote='Nie udało się wczytać konta.'}acctLoading=false;acctRender()}
+    });
+  }
+}catch(e){fbAuth=null}
+
 /* ekran startowy */
 function showStart(){$('#end').classList.remove('show');$('#menu').classList.remove('show');$('#localForm').hidden=true;$('#modes').hidden=false;$('#start').classList.add('show')}
 function startMode(m){MODE=m;$('#start').classList.remove('show');S=null;newGame()}
 $('#playAi').addEventListener('click',()=>startMode('ai'));
-$('#playLocal').addEventListener('click',()=>{$('#modes').hidden=true;$('#localForm').hidden=false;$('#n1').focus()});
+$('#playLocal').addEventListener('click',()=>{$('#modes').hidden=true;$('#localForm').hidden=false;$('#n1').value=NICK||'';$('#n2').focus()});
 $('#localBack').addEventListener('click',()=>{$('#localForm').hidden=true;$('#modes').hidden=false});
 $('#localForm').addEventListener('submit',e=>{e.preventDefault();
   const clean=s=>s.replace(/\s+/g,' ').trim().slice(0,16);
-  LNAMES=[clean($('#n1').value)||'Gracz 1',clean($('#n2').value)||'Gracz 2'];if(LNAMES[0]===LNAMES[1])LNAMES[1]+=' (2)';startMode('local')});
+  LNAMES=[NICK||'Gracz 1',clean($('#n2').value)||'Gracz 2'];if(LNAMES[0]===LNAMES[1])LNAMES[1]+=' (2)';startMode('local')});
 $('#toStart').addEventListener('click',()=>{if(S&&S.busy&&S.phase!=='over')return;showStart()});
 $('#endMenu').addEventListener('click',showStart);
 
 /* start */
-MODE='ai';newGame();fit();showStart();
+MODE='ai';newGame();fit();showStart();acctRender();
 let rz=null;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(fit,150)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{try{fit()}catch(e){}});
 let last=performance.now(),first=true;
