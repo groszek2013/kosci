@@ -87,6 +87,7 @@ td{padding:7px 4px;border-bottom:1px solid #efe4cc1a}td:last-child{text-align:ri
 .bub{position:absolute;top:2px;left:4px;max-width:62%;background:#f3e9d2;color:#2a170a;font:700 15px/1.25 "Alegreya Sans";padding:8px 12px;border-radius:14px 14px 14px 4px;box-shadow:0 6px 16px #000a;opacity:0;transform:translateY(-6px) scale(.9);transform-origin:top left;transition:opacity .25s,transform .25s;pointer-events:none}
 .bub.r{left:auto;right:4px;border-radius:14px 14px 4px 14px;transform-origin:top right;background:#ffe3d6}
 .bub.show{opacity:1;transform:none}
+#coach #tutDone{pointer-events:auto;width:100%;min-height:44px;margin-top:8px}
 #coach{pointer-events:none;margin:0 0 10px;background:#1b120af0;border:1px solid var(--gold);border-radius:14px;padding:10px 14px;box-shadow:0 6px 18px #000a}
 #coach p{margin:0;font-size:14px;line-height:1.35;color:#f3e7cc;min-height:5.4em;display:flex;align-items:center}
 .vib{margin:14px 0 4px;padding:12px;border:1px solid #efe4cc1f;border-radius:12px;background:#00000026}
@@ -148,7 +149,7 @@ table.stats td{font-size:15px}
  <div class="bubs"><div class="bub" id="bub0"></div><div class="bub r" id="bub1"></div></div>
  <div id="shoutList" hidden></div>
  <div class="spacer" id="spacer"></div>
- <div id="coach" hidden><p id="coachT"></p></div>
+ <div id="coach" hidden><p id="coachT"></p><button type="button" class="btn s" id="tutDone" hidden>Zakończ samouczek</button></div>
  <div class="acts">
   <button class="btn p" id="rollBtn">Rzuć kośćmi</button>
   <button class="btn s" id="bankBtn" disabled>Zapisz punkty</button>
@@ -492,7 +493,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.17';
+const VERSION='1.18';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -874,7 +875,7 @@ function render(){
   const sv=selVals(),ss=scoreOf(sv);
   $('#t0').textContent=S.cur===0?S.turn+(ss>0?ss:0):0;
   $('#t1').textContent=S.cur===1?S.turn+(ss>0?ss:0):0;
-  $('#selPts').textContent=ss>0?ss:0;$('#goal').textContent=S.target;
+  $('#selPts').textContent=ss>0?ss:0;$('#goal').textContent=S.target===Infinity?'∞':S.target;
   syncWorld();
   $('#newBtn').disabled=$('#toStart').disabled=S.busy&&S.phase!=='over';
   const mine=human(S.cur)&&!S.busy,rb=$('#rollBtn'),bb=$('#bankBtn');
@@ -915,6 +916,7 @@ function clearTable(){S.dice.forEach(d=>{if(d.kept)d.parked=true;d.kept=false;d.
 async function bank(){
   commit();const p=S.cur;S.scores[p]+=S.turn;
   if(p===0&&!TUT){stat('banks');statMax('bestTurn',S.turn);saveGame()}
+  if(TUT&&p===0)TUT.turns=(TUT.turns||0)+1;
   if(p===1&&S.turn>=500)kSay('myBank',.5);if(p===0&&S.turn>=1000)kSay('yourBank',.7);if(MODE==='ai')S.maxDef=Math.max(S.maxDef||0,S.scores[1]-S.scores[0]);
   msg(MODE==='local'?`${NM(p)} zapisuje ${S.turn} pkt.`:`${p?'Karczmarz zapisuje':'Zapisujesz'} ${S.turn} pkt.`);
   S.turn=0;S.phase='banked';render();
@@ -939,7 +941,9 @@ async function bank(){
   await wait(1300);nextTurn();
 }
 function nextTurn(){
+  if(TUT&&S.cur===0&&S.phase==='farkle')TUT.turns=(TUT.turns||0)+1;
   S.turn=0;clearTable();S.cur=1-S.cur;S.phase='start';S.busy=false;render();
+  if(TUT&&TUT.finishReq){finishTut();return}
   if(MODE==='ai'&&S.cur===1)aiTurn();else msg(MODE==='local'?`${NM(S.cur)}: twoja kolej. Rzuć kośćmi.`:'Twoja kolej. Rzuć kośćmi.');
 }
 /* okrzyki i komentarze karczmarza */
@@ -995,7 +999,17 @@ function coach(){
   }else if(S.phase==='banked')t='Punkty zapisane! Teraz kolej karczmarza.';
   if(S.phase!=='farkle'&&S.phase!=='banked'&&S.cur===0&&S.phase==='pick')TUT.farkle=false;
   c.textContent=t;
+  const fb=$('#tutDone');fb.hidden=!((TUT.turns||0)>=3);if(!fb.hidden&&S.phase==='start'&&S.cur===0)c.textContent='Znasz już zasady! Możesz grać dalej, ile chcesz, albo zakończyć samouczek i zagrać o grosze.';
 }
+async function finishTut(){
+  if(!TUT)return;if(S.busy&&S.cur===1){TUT.finishReq=true;return}
+  $('#coach').hidden=true;setTimeout(fit,0);let rew='';
+  if(!SAVE.stats.tutorial){stat('tutorial');saveGame();checkAch();rew=' Nagroda: 50 groszy.'}
+  TUT=false;S.phase='over';S.busy=false;render();
+  $('#endT').textContent='Samouczek ukończony!';$('#endP').textContent=`Znasz zasady gry w kości.${rew} Teraz zagraj z karczmarzem o grosze albo ze znajomym online.`;
+  $('#end').classList.add('show');
+}
+$('#tutDone').addEventListener('click',finishTut);
 /* decyzje karczmarza zależnie od poziomu (zbalansowane symulacją) */
 function aiDecide(vals){
   const opts=options(vals),left=o=>vals.length-o.idx.length||6;
@@ -1031,7 +1045,7 @@ async function aiTurn(){
 }
 function newGame(){
   if(S&&S.busy&&S.phase!=='over')return;
-  S={scores:[0,0],cur:0,turn:0,dice:D,phase:'start',target:TUT?1500:SAVE.target,busy:false,stake:MODE==='ai'&&!TUT?(PENDING.stake||0):0,diff:TUT?'easy':MODE==='ai'?SAVE.diff:'normal'};PENDING.stake=0;if($('#coach').hidden===!!TUT){$('#coach').hidden=!TUT;setTimeout(fit,0)}
+  S={scores:[0,0],cur:0,turn:0,dice:D,phase:'start',target:TUT?Infinity:SAVE.target,busy:false,stake:MODE==='ai'&&!TUT?(PENDING.stake||0):0,diff:TUT?'easy':MODE==='ai'?SAVE.diff:'normal'};PENDING.stake=0;if($('#coach').hidden===!!TUT){$('#coach').hidden=!TUT;setTimeout(fit,0)}
   $('#c0 h3').textContent=NM(0);$('#c1 h3').textContent=NM(1);
   $('#d1').textContent=MODE==='ai'?DIFF[S.diff].name.toLowerCase():'';
   clearTable();$('#end').classList.remove('show');$('#menu').classList.remove('show');render();
