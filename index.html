@@ -541,7 +541,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.21';
+const VERSION='1.22';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -1534,7 +1534,9 @@ function enterRoom(code,me){
   onlineLeave(true);
   ON={code,me,ref:roomRef(code),players:{},stake:0,target:4000,q:[],running:false,started:false,over:false,lastEv:Date.now(),oppSeen:Date.now(),oppOnline:true,offs:[]};
   const r=ON.ref;
-  const pres=r.child('presence/'+me);pres.set(true).catch(()=>{});try{pres.onDisconnect().remove()}catch(e){}
+  const pres=r.child('presence/'+me),beat=()=>{if(ON)pres.set({on:true,t:TS()}).catch(()=>{})};
+  const conn=fbDb.ref('.info/connected'),onConn=s=>{if(s.val()===true&&ON){try{pres.onDisconnect().remove()}catch(e){}beat()}};
+  conn.on('value',onConn);beat();
   roomView('rmWait');$('#rmCodeBig').textContent=code;$('#rmLink').textContent=roomLink(code);
   $('#rmWaitT').textContent=me===0?'Wyślij znajomemu kod albo link. Gra ruszy, gdy dołączy.':'Dołączono! Czekam na start gry…';
   const onRoom=s=>{const v=s.val();if(!v||!ON)return;const P=v.players||{};ON.players={0:P[0]||P['0'],1:P[1]||P['1']};ON.stake=v.stake||0;ON.target=v.target||4000;
@@ -1545,7 +1547,9 @@ function enterRoom(code,me){
   r.on('value',onRoom);ON.offs.push(()=>r.off('value',onRoom));
   const ev=r.child('events'),onEv=s=>{if(!ON)return;ON.q.push(s.val());pump()};
   ev.on('child_added',onEv);ON.offs.push(()=>ev.off('child_added',onEv));
-  const pr=r.child('presence/'+(1-me)),onPr=s=>{if(!ON)return;ON.oppOnline=!!s.val();if(ON.oppOnline)ON.oppSeen=Date.now()};
+  ON.offs.push(()=>conn.off('value',onConn));ON.beat=setInterval(beat,15000);
+  document.addEventListener('visibilitychange',ON.onVis=()=>{if(!document.hidden)beat()});
+  const pr=r.child('presence/'+(1-me)),onPr=s=>{if(!ON)return;ON.oppOnline=!!s.val();ON.oppSeen=Date.now()};
   pr.on('value',onPr);ON.offs.push(()=>pr.off('value',onPr));
   ON.tick=setInterval(onlineTick,1000);
 }
@@ -1585,13 +1589,13 @@ function onlineRoll(){
 function onlineFinish(winner){if(!ON)return;ON.over=true;if(winner===ON.me)ON.ref.update({status:'over',winner}).catch(()=>{})}
 function onlineTick(){
   if(!ON||!ON.started||ON.over||!S)return;const now=Date.now(),cb=$('#claimBtn');
-  const oppGone=!ON.oppOnline&&now-ON.oppSeen>45000,idle=!human(S.cur)&&now-ON.lastEv>90000&&S.phase!=='over';
+  const quiet=now-ON.oppSeen,oppGone=(!ON.oppOnline&&quiet>60000)||quiet>100000,idle=!human(S.cur)&&now-ON.lastEv>90000&&S.phase!=='over';
   cb.hidden=!(oppGone||idle);if(!cb.hidden)cb.textContent=oppGone?'Przeciwnik się rozłączył. Odbierz walkower':'Przeciwnik nie rusza się. Odbierz walkower';
 }
 function confirmResign(){const b=$('#toStart');if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Na pewno? Naciśnij jeszcze raz, żeby się poddać';setTimeout(()=>{b.dataset.armed='';b.textContent='Menu główne (zmień tryb)'},4000);return true}
   b.dataset.armed='';b.textContent='Menu główne (zmień tryb)';emit({a:'resign'});return true}
 function onlineLeave(silent){
-  if(!ON)return;try{ON.offs.forEach(f=>f());clearInterval(ON.tick);ON.ref.child('presence/'+ON.me).remove().catch(()=>{});
+  if(!ON)return;try{ON.offs.forEach(f=>f());clearInterval(ON.tick);clearInterval(ON.beat);if(ON.onVis)document.removeEventListener('visibilitychange',ON.onVis);ON.ref.child('presence/'+ON.me).remove().catch(()=>{});
     if(!ON.started&&ON.me===0)ON.ref.remove().catch(()=>{})}catch(e){}
   ON=null;$('#claimBtn').hidden=true;
 }
