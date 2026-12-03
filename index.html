@@ -136,7 +136,7 @@ table.stats td{font-size:15px}
 
 #start .sheet:not([data-b="karczma"]) [data-in="karczma"],#start .sheet:not([data-b="poczta"]) [data-in="poczta"],#start .sheet:not([data-b="kronika"]) [data-in="kronika"],#start .sheet:not([data-b="chata"]) [data-in="chata"],#start .sheet [data-in="bazar"],#start .sheet [data-in="tablica"]{display:none!important}
 #start{background:#0008}
-.tv-say.below{transform:translate(-50%,14px) scale(.6)}.tv-say.below.show{transform:translate(-50%,14px) scale(1)}
+.tv-say.below{transform:translate(-50%,14px) scale(.6);font-size:13.5px;padding:7px 11px}.tv-say.below.show{transform:translate(-50%,14px) scale(1)}
 .tv-say.below::after{top:-10px;bottom:auto;border:9px solid transparent;border-bottom-color:#6a4a22;border-top:0}.tv-say.below::before{top:-7.5px;bottom:auto;border:7.5px solid transparent;border-bottom-color:#fbf0d6;border-top:0}
 .hl-sheets{position:absolute;inset:0;pointer-events:none}
 .hl-p{position:absolute;left:43.5%;width:14.4%;height:2.3%;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -914,7 +914,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.71';
+const VERSION='1.72';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -3086,9 +3086,9 @@ setInterval(()=>{if(MKT.el&&!MKT.el.hidden)$('#mktPurse').textContent=fmtGr(SAVE
 const HAL_SPOTS={
   tourn:{r:[.34,.28,.68,.53],a:[.51,.292],icon:'board',name:'Turniej',sub:'Drabinka i zapisy'},
   ach:{r:[0,.41,.33,.61],a:[.16,.6],icon:'book',name:'Osiągnięcia',sub:'Księga chwały'},
-  stat:{r:[.68,.47,.96,.62],a:[.82,.7],icon:'quill',name:'Statystyki',sub:'Pisarz liczy wszystko'},
-  prof:{r:[.43,.5,.59,.61],a:[.51,.675],icon:'cup',name:'Twój profil',sub:'Wyniki i medale'},
-  door:{r:[.9,.3,1,1],a:[.86,.8],icon:'door',name:'Wróć do wioski',sub:'Drzwi na plac'}
+  stat:{r:[.68,.47,.96,.62],a:[.83,.745],icon:'quill',name:'Statystyki',sub:'Pisarz liczy wszystko'},
+  prof:{r:[.43,.5,.59,.61],a:[.44,.725],icon:'cup',name:'Twój profil',sub:'Wyniki i medale'},
+  door:{r:[.9,.3,1,1],a:[.83,.88],icon:'door',name:'Wróć do wioski',sub:'Drzwi na plac'}
 };
 const HAL_ICON={
   board:'<rect x="4" y="3" width="16" height="18" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 7h8M8 11h8M8 15h8" stroke="currentColor" stroke-width="2"/>',
