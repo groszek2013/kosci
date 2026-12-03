@@ -239,9 +239,9 @@ body.inboard #herald{display:none}
 #tavern,#market,#hall,#inn,#home{position:fixed;inset:0;z-index:3;overflow:hidden;background:#0c0705}
 #inn .vp-bg{position:absolute;inset:-40px;background:#1a0e07 url(v/zajazd.jpg) center/cover;filter:blur(26px) brightness(.4)}
 /* trofea */
-.tr-shelf{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 10px 18px;border-radius:10px;background:linear-gradient(#3a2414,#2a190d);box-shadow:inset 0 -10px 0 #5a3a1e,inset 0 2px 8px #0008}
-.tr-slot{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 6px;border-radius:8px;background:radial-gradient(circle at 50% 30%,#ffd36a22,transparent 70%);position:relative}
-.tr-slot svg{width:74px;height:74px;filter:drop-shadow(0 4px 6px #000a)}.tr-slot b{font-size:15px;line-height:1.15;color:var(--ink,#f3e6c8)}.tr-slot small{font-size:12px;color:var(--mute);line-height:1.25}
+.tr-shelf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px 6px;padding:14px 10px 18px;border-radius:10px;background:linear-gradient(#3a2414,#2a190d);box-shadow:inset 0 -10px 0 #5a3a1e,inset 0 2px 8px #0008}
+.tr-slot{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:8px 2px;border-radius:8px;background:radial-gradient(circle at 50% 30%,#ffd36a22,transparent 70%);position:relative}
+.tr-slot svg{width:56px;height:56px;filter:drop-shadow(0 4px 6px #000a)}.tr-slot b{font-size:13px;line-height:1.15;color:var(--ink,#f3e6c8)}.tr-slot small{font-size:11px;color:var(--mute);line-height:1.25}
 .tr-slot em{position:absolute;top:8px;right:10px;font-style:normal;font-weight:800;color:var(--gold)}.tr-slot.empty{opacity:.55}.tr-slot.empty svg{filter:none}
 .tr-row{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 8px}.tr-mini{display:flex;flex-direction:column;align-items:center;width:84px;text-align:center}.tr-mini svg{width:48px;height:48px}.tr-mini small{font-size:11.5px;line-height:1.2;color:var(--mute)}
 .txmas{margin:4px 0 8px;padding:8px 10px;border-radius:8px;background:#8a1c1c33;border:1px solid #c8202a66;font-size:14px;text-align:center}
@@ -487,7 +487,7 @@ body.painted .vhint{color:#3a2410;background:linear-gradient(170deg,#f2e2bdee,#d
 <div class="ov" id="tournOv"><div class="sheet tourn">
  <h2>Tavern Tournament</h2>
  <p class="twhen" id="tWhen"></p>
- <p class="txmas" id="tXmas" hidden>Saint Nicholas tournament! The winner gets a unique trophy: <b>Saint Nicholas' Golden Bell</b>.</p>
+ <p class="txmas" id="tXmas" hidden>Saint Nicholas tournament! The top three get unique trophies: <b>Saint Nicholas' gold, silver and bronze bells</b>.</p>
  <p class="tpot" id="tPot"></p>
  <div id="tBody"></div>
  <div class="tact" id="tAct"></div>
@@ -931,7 +931,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.88';
+const VERSION='1.89';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -2784,7 +2784,7 @@ function tPayout(){ // nagrody i zwroty wypłaca sobie każdy telefon sam, raz
   const ms=tMatches(draw,M),pot=tPot(D),f=ms.find(x=>x.mid==='f'),win=M.f.w===0?f.a:f.b,second=M.f.w===0?f.b:f.a;
   const sfl=['sf0','sf1'].map(k=>{const m=ms.find(x=>x.mid===k);return M[k].w===0?m.b:m.a});
   const prize=me===win?Math.round(pot*.6):me===second?Math.round(pot*.25):sfl.includes(me)?Math.round(pot*.075):0;
-  st.done=1;st.prize=prize;if(prize){SAVE.gr+=prize;setTimeout(()=>coinSfx(8),300)}if(me===win){stat('tournWins');if(typeof trophyWin==='function')trophyWin(TS_.T)}saveGame();walletRender();
+  st.done=1;st.prize=prize;if(prize){SAVE.gr+=prize;setTimeout(()=>coinSfx(8),300)}if(me===win)stat('tournWins');if(typeof trophyAward==='function')trophyAward(TS_.T,me===win?1:me===second?2:sfl.includes(me)?3:0);saveGame();walletRender();
   toast(me===win?`You won the tournament! Prize: ${fmtGr(prize)}.`:prize?`Tournament over. Your prize: ${fmtGr(prize)}.`:'Tournament over. No prize this time.');
 }
 function tAfterData(){heraldRender();if($('#tournOv').classList.contains('show'))tRender();tPayout()}
@@ -3392,7 +3392,7 @@ const xmasEve=()=>!XPREV&&xmasPhase()==='eve'&&!xmasClaimed();
 
 /* --- herold i tablica --- */
 const _xHeraldText=heraldText;
-heraldText=function(){if(xmasEve()){HER_KEY=XMAS.flag+'-wigilia';return 'News from the tavern: Saint Nicholas comes tonight! Gifts on the board tomorrow, and at 8 pm a tournament for the Golden Bell.'}if(xmasGiftAvail()){HER_KEY=XMAS.flag+(XPREV?'-podglad':'');return 'Saint Nicholas left gifts on the notice board!'+((typeof trophyDay==='function'&&trophyDay(Date.now())===TROPHY_XMAS_DAY)?' And tonight at 8 pm the Saint Nicholas tournament: the winner gets the Golden Bell.':' Go get yours.')}return _xHeraldText()};
+heraldText=function(){if(xmasEve()){HER_KEY=XMAS.flag+'-wigilia';return 'News from the tavern: Saint Nicholas comes tonight! Gifts on the board tomorrow, and at 8 pm a tournament for Saint Nicholas\' bells.'}if(xmasGiftAvail()){HER_KEY=XMAS.flag+(XPREV?'-podglad':'');return 'Saint Nicholas left gifts on the notice board!'+((typeof trophyDay==='function'&&trophyDay(Date.now())===TROPHY_XMAS_DAY)?' And tonight at 8 pm the Saint Nicholas tournament: the top three get Saint Nicholas\' bells.':' Go get yours.')}return _xHeraldText()};
 const _xBoardNotes=boardNotes;
 boardNotes=function(){let a=_xBoardNotes();if(xmasEve()){a=a.filter(n=>n.k!=='her');a.unshift({k:'giftlock',wide:1,t:'A present from St. Nicholas',b:'St. Nicholas has been here! You can open the present tomorrow, 6 December.',seal:'Tomorrow',tilt:1.2,gift:1})}if(xmasGiftAvail()){a=a.filter(n=>n.k!=='her');a.unshift({k:'gift',wide:1,t:'A present from St. Nicholas',b:XPREV?'Preview: open it and see what players will get.':'Something is waiting for you. Open it!',seal:'Open',tilt:1.2,gift:1})}return a};
 const _xBoardTap=boardTap;
@@ -3439,40 +3439,47 @@ function giftBurst(fx){
 xmasSnowBuild();
 if(XPREV)setTimeout(()=>toast('St. Nicholas preview mode: only you can see this.'),2500);
 
-/* ================= TROFEA: półka w skrzyni, Złoty dzwonek Mikołaja ================= */
+/* ================= TROFEA: półka w skrzyni, dzwonki Mikołaja i puchary za miejsca 1–3 ================= */
 const TROPHY_XMAS_DAY='2026-12-06';
 const TROPHIES={
-  xmas2026:{name:'Saint Nicholas\' Golden Bell',sub:'Winner of the Saint Nicholas tournament, 6 December 2026. One of a kind.',art:'bell'},
-  tourn:{name:'Tournament Cup',sub:'For wins in the Sunday tournament.',art:'cup',count:1}
+  xmas1:{name:'Saint Nicholas\' Golden Bell',sub:'1st place in the Saint Nicholas tournament, 6 December 2026.',art:'bell',metal:'gold'},
+  xmas2:{name:'Saint Nicholas\' Silver Bell',sub:'2nd place in the Saint Nicholas tournament, 6 December 2026.',art:'bell',metal:'silver'},
+  xmas3:{name:'Saint Nicholas\' Bronze Bell',sub:'Semi-final of the Saint Nicholas tournament, 6 December 2026.',art:'bell',metal:'bronze'},
+  t1:{name:'Gold Tournament Cup',sub:'For 1st place in the Sunday tournament.',art:'cup',metal:'gold',count:1},
+  t2:{name:'Silver Tournament Cup',sub:'For 2nd place in the Sunday tournament.',art:'cup',metal:'silver',count:1},
+  t3:{name:'Bronze Tournament Cup',sub:'For a semi-final in the Sunday tournament.',art:'cup',metal:'bronze',count:1}
 };
-function trophyArt(a,dim){
-  const g=dim?'#6a5a44':'url(#trG)',d=dim?'#4a3e2e':'#7a5414';
-  const defs='<defs><linearGradient id="trG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b0"/><stop offset=".45" stop-color="#e3b23c"/><stop offset="1" stop-color="#8a5a12"/></linearGradient></defs>';
-  if(a==='bell')return `<svg viewBox="0 0 64 64" aria-hidden="true">${defs}<path d="M32 9c-10 0-15 8-15 18v9l-5 8h40l-5-8v-9c0-10-5-18-15-18z" fill="${g}" stroke="${d}" stroke-width="1.5"/><circle cx="32" cy="49" r="4.5" fill="${g}" stroke="${d}" stroke-width="1.5"/><path d="M26 7c2-3 10-3 12 0" fill="none" stroke="${dim?'#5a4a3a':'#b3121b'}" stroke-width="3" stroke-linecap="round"/><path d="M38 7l7-3-2 7zM26 7l-7-3 2 7z" fill="${dim?'#5a4a3a':'#c8202a'}"/>${dim?'':'<path d="M22 22c2-6 6-9 10-9" stroke="#fff8d8" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".8"/><circle cx="18" cy="14" r="1.6" fill="#fff"/><circle cx="48" cy="19" r="1.2" fill="#fff"/><circle cx="51" cy="40" r="1.4" fill="#fff"/>'}</svg>`;
-  return `<svg viewBox="0 0 64 64" aria-hidden="true">${defs}<path d="M18 10h28v8c0 10-6 17-14 17s-14-7-14-17z" fill="${g}" stroke="${d}" stroke-width="1.5"/><path d="M18 14h-6c0 8 4 12 9 12M46 14h6c0 8-4 12-9 12" fill="none" stroke="${d}" stroke-width="2.5"/><path d="M29 35h6v9h-6z" fill="${g}" stroke="${d}" stroke-width="1.2"/><path d="M21 44h22v5H21zM18 49h28v6H18z" fill="${g}" stroke="${d}" stroke-width="1.5"/>${dim?'':'<path d="M23 15c0 6 2 10 5 13" stroke="#fff8d8" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".8"/>'}</svg>`;
+const TR_METAL={gold:['#fff2b0','#e3b23c','#8a5a12','#7a5414'],silver:['#ffffff','#c9ced6','#6d7480','#4e545e'],bronze:['#ffd9b0','#c07a3a','#6a3a14','#5a3010']};
+function trophyArt(a,dim,metal){
+  const m=TR_METAL[metal||'gold'],gid='trG'+(metal||'gold'),g=dim?'#6a5a44':`url(#${gid})`,d=dim?'#4a3e2e':m[3];
+  const defs=dim?'':`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m[0]}"/><stop offset=".45" stop-color="${m[1]}"/><stop offset="1" stop-color="${m[2]}"/></linearGradient></defs>`;
+  if(a==='bell')return `<svg viewBox="0 0 64 64" aria-hidden="true">${defs}<path d="M32 9c-10 0-15 8-15 18v9l-5 8h40l-5-8v-9c0-10-5-18-15-18z" fill="${g}" stroke="${d}" stroke-width="1.5"/><circle cx="32" cy="49" r="4.5" fill="${g}" stroke="${d}" stroke-width="1.5"/><path d="M26 7c2-3 10-3 12 0" fill="none" stroke="#b3121b" stroke-width="3" stroke-linecap="round"/><path d="M38 7l7-3-2 7zM26 7l-7-3 2 7z" fill="#c8202a"/><path d="M22 22c2-6 6-9 10-9" stroke="#fff8d8" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/><circle cx="18" cy="14" r="1.6" fill="#fff"/><circle cx="48" cy="19" r="1.2" fill="#fff"/><circle cx="51" cy="40" r="1.4" fill="#fff"/></svg>`;
+  return `<svg viewBox="0 0 64 64" aria-hidden="true">${defs}<path d="M18 10h28v8c0 10-6 17-14 17s-14-7-14-17z" fill="${g}" stroke="${d}" stroke-width="1.5"/><path d="M18 14h-6c0 8 4 12 9 12M46 14h6c0 8-4 12-9 12" fill="none" stroke="${d}" stroke-width="2.5"/><path d="M29 35h6v9h-6z" fill="${g}" stroke="${d}" stroke-width="1.2"/><path d="M21 44h22v5H21zM18 49h28v6H18z" fill="${g}" stroke="${d}" stroke-width="1.5"/>${dim?'':'<path d="M23 15c0 6 2 10 5 13" stroke="#fff8d8" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/>'}</svg>`;
 }
-function trophyHave(id){if(id==='tourn')return (SAVE.stats&&SAVE.stats.tournWins)||0;return SAVE.trophies&&SAVE.trophies[id]?1:0}
+function trophyHave(id){const T=SAVE.trophies||{};if(id==='t1')return Math.max((SAVE.stats&&SAVE.stats.tournWins)||0,T.t1||0);return T[id]?(TROPHIES[id].count?T[id]:1):0}
 function trophyDay(T){try{return new Date(T).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})}catch(e){return ''}}
-function trophyWin(T){
-  if(trophyDay(T)!==TROPHY_XMAS_DAY)return;SAVE.trophies=SAVE.trophies||{};if(SAVE.trophies.xmas2026)return;
-  SAVE.trophies.xmas2026=Date.now();saveGame();try{pubT=0;pubPush()}catch(e){}
-  setTimeout(()=>{toast('You won Saint Nicholas\' Golden Bell! Find it in your chest, on the trophy shelf.');try{coinSfx(10)}catch(e){}},2500);
+function trophyAward(T,place){
+  if(!(place>=1&&place<=3))return;SAVE.trophies=SAVE.trophies||{};const tr=SAVE.trophies;
+  tr['t'+place]=(place===1?Math.max(tr.t1||0,((SAVE.stats&&SAVE.stats.tournWins)||1)-1):(tr['t'+place]||0))+1;
+  let x='';if(trophyDay(T)===TROPHY_XMAS_DAY&&!tr['xmas'+place]){tr['xmas'+place]=Date.now();x=TROPHIES['xmas'+place].name}
+  saveGame();try{pubT=0;pubPush()}catch(e){}
+  const c=TROPHIES['t'+place].name;
+  setTimeout(()=>{toast(x?`New trophies on the shelf in your chest: ${x}, ${c}.`:`New trophy on the shelf in your chest: ${c}.`);try{coinSfx(8)}catch(e){}},2500);
 }
 (function(){
   SHOP_TABS.trophy={label:'Trophies',list:()=>({}),chestOnly:1};
   const _r=shopRender;
   shopRender=function(note){_r(note);if(shopMode!=='chest'||shopTab!=='trophy')return;
-    $('#shopHint').textContent='You earn trophies in tournaments and special events. They also show in your profile.';
+    $('#shopHint').textContent='The tournament\'s top three get trophies. They also show in your profile.';
     $('#shopList').innerHTML='<div class="tr-shelf">'+Object.entries(TROPHIES).map(([id,t])=>{const n=trophyHave(id);
-      return n?`<div class="tr-slot">${trophyArt(t.art)}<b>${t.name}</b><small>${t.sub}</small>${t.count?`<em>× ${n}</em>`:''}</div>`:`<div class="tr-slot empty">${trophyArt('cup',1)}<b>Trophy spot</b></div>`}).join('')+'</div>'};
+      return n?`<div class="tr-slot">${trophyArt(t.art,0,t.metal)}<b>${t.name}</b><small>${t.sub}</small>${t.count?`<em>× ${n}</em>`:''}</div>`:`<div class="tr-slot empty">${trophyArt('cup',1)}<b>Trophy spot</b></div>`}).join('')+'</div>'};
   const _p=pubData;
-  pubData=function(){const d=_p();d.troph=Object.keys(SAVE.trophies||{}).join(',');d.tw=trophyHave('tourn');return d};
+  pubData=function(){const d=_p();d.troph=Object.keys(TROPHIES).map(id=>{const n=trophyHave(id);return n?(TROPHIES[id].count?id+':'+n:id):''}).filter(Boolean).join(',');return d};
 })();
 function trophyProfile(d){
   const el=$('#profTroph'),lb=$('#profTrL');if(!el)return;
-  const have=String(d&&d.troph||'').split(',').filter(id=>TROPHIES[id]),tw=(d&&d.tw)||0;
-  let h=have.map(id=>`<span class="tr-mini" title="${esc(TROPHIES[id].name)}">${trophyArt(TROPHIES[id].art)}<small>${TROPHIES[id].name}</small></span>`).join('');
-  if(tw)h+=`<span class="tr-mini" title="Tournament Cup">${trophyArt('cup')}<small>Tournament Cup${tw>1?' × '+tw:''}</small></span>`;
+  const h=String(d&&d.troph||'').split(',').map(x=>x.split(':')).filter(([id])=>TROPHIES[id]).map(([id,n])=>{const t=TROPHIES[id];
+    return `<span class="tr-mini" title="${esc(t.name)}">${trophyArt(t.art,0,t.metal)}<small>${t.name}${n>1?' × '+n:''}</small></span>`}).join('');
   el.innerHTML=h;el.hidden=lb.hidden=!h;
 }
 
