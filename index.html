@@ -73,10 +73,10 @@ td{padding:7px 4px;border-bottom:1px solid #efe4cc1a}td:last-child{text-align:ri
 #settings{z-index:7}
 .badge{position:absolute;top:6px;right:10px;min-width:22px;height:22px;border-radius:11px;background:var(--op);color:#fff;font:700 13px/22px "Alegreya Sans";padding:0 6px}
 .addfr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.addfr input{font:16px "Alegreya Sans";min-height:46px;border-radius:10px;border:1px solid #efe4cc40;background:#00000040;color:var(--ink);padding:0 12px}
-.fr{display:grid;grid-template-columns:12px minmax(0,1fr) auto;grid-template-areas:"d n a" "d s a";column-gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #efe4cc14}
+.fr{display:grid;grid-template-columns:12px minmax(0,1fr);grid-template-areas:"d n" "d s" "a a";column-gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #efe4cc14}
 .fr .dot{grid-area:d;width:10px;height:10px;border-radius:50%;background:#5a4a3c}.fr .dot.on{background:#5ee08a;box-shadow:0 0 8px #5ee08a}
 .fr b{grid-area:n;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fr small{grid-area:s;color:var(--mute);font-size:13px}
-.fr .act{grid-area:a;display:flex;gap:6px}.fr .btn{min-height:40px;font-size:14px;padding:4px 10px}.fr .btn:not(.s){background:#2b1e14;color:var(--ink)}.fr .btn.xs{font-size:13px;color:var(--mute)}
+.fr .act{grid-area:a;display:flex;gap:6px;margin-top:8px}.fr .act .btn{flex:1}.fr .act .btn.xs{flex:0 0 auto}.fr .btn{min-height:40px;font-size:14px;padding:4px 10px}.fr .btn:not(.s){background:#2b1e14;color:var(--ink)}.fr .btn.xs{font-size:13px;color:var(--mute)}
 #inviteBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:10;width:min(94vw,480px);display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;background:linear-gradient(160deg,#3a2614f8,#1e140bf8);border:1.5px solid var(--me);border-radius:16px;padding:10px 10px 10px 14px;box-shadow:0 12px 30px #000c}
 #inviteBar[hidden]{display:none}#inviteBar b{display:block;font:400 20px/1.1 "Pirata One",serif}#inviteBar small{display:block;color:var(--mute);font-size:13px}
 #inviteBar .btn{min-height:44px;padding:4px 12px;font-size:15px}#inviteBar #invNo{background:#2b1e14;color:var(--ink)}
@@ -160,7 +160,7 @@ table.stats td{font-size:15px}
 #start{background:#0008}
 body.vil .hud,body.vil .msgrow,body.vil .acts,body.vil #coach,body.vil #claimBtn,body.vil #shoutList,body.vil .bubs{visibility:hidden!important}
 #vLoad{position:absolute;inset:0;z-index:5;background:radial-gradient(circle at 50% 40%,#3a2614,#120b06 70%);display:flex;align-items:center;justify-content:center;pointer-events:auto;transition:opacity .6s}#vLoad.hide{opacity:0;pointer-events:none}
-.vl-in{text-align:center;width:min(80vw,320px)}.vl-in b{display:block;font:400 42px/1 "Pirata One",serif;color:var(--gold);text-shadow:0 3px 10px #000}.vl-in small{display:block;margin:10px 0 18px;color:var(--mute);font:700 15px "Alegreya Sans"}.vl-bar{height:10px;border-radius:6px;background:#00000080;border:1px solid #c9a04a66;overflow:hidden}.vl-bar i{display:block;height:100%;width:3%;background:linear-gradient(90deg,#c8902a,#f3d27a);transition:width .25s}
+.vl-in{text-align:center;width:min(80vw,320px)}.vl-in b{display:block;font:400 42px/1 "Pirata One",serif;color:var(--gold);text-shadow:0 3px 10px #000}.vl-in small{display:block;margin:10px 0 18px;color:var(--mute);font:700 15px "Alegreya Sans"}.vl-bar{height:10px;border-radius:6px;background:#00000080;border:1px solid #c9a04a66;overflow:hidden}.vl-bar i{display:block;height:100%;width:3%;background:linear-gradient(90deg,#c8902a,#f3d27a);transition:width .5s ease-out}
 #village{position:fixed;inset:0;z-index:3;pointer-events:none}
 .vtop{position:absolute;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(#000a,#0000);pointer-events:none}
 .vtop>*{pointer-events:auto}.vtop .purse{margin:0;padding:5px 14px 5px 8px}.vtop .purse .pouch{width:32px;height:32px}.vtop .purse b{font-size:22px}
@@ -276,7 +276,7 @@ body.vil .hud,body.vil .msgrow,body.vil .acts,body.vil #coach,body.vil #claimBtn
   <button data-in="kronika" class="btn p" id="achBtn" type="button">Osiągnięcia</button>
   <button data-in="kronika" class="btn p" id="statBtn" type="button">Statystyki</button>
   <button data-in="kronika" class="btn p" id="kronProf" type="button">Mój profil<small>Twoje wyniki i medale</small></button>
-  <button data-in="chata" class="btn s" id="chestBtn" type="button">Skrzynia<small>Załóż kupione kości, plansze i stoły</small></button>
+  <button data-in="chata" class="btn p" id="chestBtn" type="button">Skrzynia<small>Załóż kupione kości, plansze i stoły</small></button>
   <button data-in="chata" class="btn p" id="setBtnStart" type="button">Ustawienia</button>
   <button data-in="bazar" class="btn p" id="shopBtn" type="button">Sklep</button>
  </div>
@@ -441,7 +441,6 @@ body.vil .hud,body.vil .msgrow,body.vil .acts,body.vil #coach,body.vil #claimBtn
 
 <div class="ov" id="friendsOv" style="z-index:6"><div class="sheet">
  <h2>Znajomi</h2>
- <button type="button" class="btn" id="myProf" style="width:100%;margin-bottom:10px;background:#2b1e14;color:var(--ink)">Mój profil</button>
  <div class="addfr"><input id="frNick" maxlength="16" placeholder="Nick znajomego" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn s" id="frAdd">Dodaj</button></div>
  <p class="acctmsg" id="frMsg"></p>
  <div id="frReq"></div>
@@ -750,7 +749,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.38';
+const VERSION='1.40';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -1937,7 +1936,7 @@ async function openProfile(uid){
   $('#profMedals').innerHTML=md.length?md.map(a=>`<span title="${esc(a.name)}">${achIcon(a,false).replace(/id="g/g,'id="p'+'g').replace(/url\(#g/g,'url(#pg')}</span>`).join(''):'<p class="acctmsg">Jeszcze bez medali.</p>';
 }
 $('#closeProf').addEventListener('click',()=>$('#profOv').classList.remove('show'));
-$('#myProf').addEventListener('click',()=>{if(USER)openProfile(USER.uid)});
+
 $('#c1').addEventListener('click',()=>{if(MODE==='online'&&ON){const o=ON.players[1];if(o&&o.uid)openProfile(o.uid)}});
 $('#c0').addEventListener('click',()=>{if(MODE==='online'&&ON){const o=ON.players[0];if(o&&o.uid)openProfile(o.uid)}});
 $('#rmNew').addEventListener('click',()=>{FR.inviteTo=null;$('#rmCreateT').textContent='';roomView('rmCreate')});
@@ -1970,11 +1969,11 @@ function tryLinkRoom(){if(!linkRoom||linkTried||!USER||!NICK)return;linkTried=tr
 /* ================= ZNAJOMI I ZAPROSZENIA ================= */
 const FR={uid:null,list:{},req:{},online:{},offs:[],stOffs:{},inviteTo:null,shownInv:{}};
 function friendsStop(){FR.offs.forEach(f=>{try{f()}catch(e){}});FR.offs=[];Object.values(FR.stOffs).forEach(f=>{try{f()}catch(e){}});FR.stOffs={};clearInterval(FR.beat);
-  if(FR.uid&&fbDb)fbDb.ref('status/'+FR.uid).remove().catch(()=>{});FR.uid=null;FR.list={};FR.req={};friendsBadge()}
+  if(FR.uid&&fbDb)fbDb.ref('status/'+FR.uid).set({nick:NICK||'',t:TS(),off:true}).catch(()=>{});FR.uid=null;FR.list={};FR.req={};friendsBadge()}
 function friendsStart(){
   if(!USER||!NICK||!fbDb)return;friendsStop();FR.uid=USER.uid;const me=USER.uid;
   const st=fbDb.ref('status/'+me),setSt=()=>st.set({nick:NICK,t:TS()}).catch(()=>{});
-  const conn=fbDb.ref('.info/connected'),onC=s=>{if(s.val()===true){try{st.onDisconnect().remove()}catch(e){}setSt()}};conn.on('value',onC);FR.offs.push(()=>conn.off('value',onC));
+  const conn=fbDb.ref('.info/connected'),onC=s=>{if(s.val()===true){try{st.onDisconnect().set({nick:NICK,t:TS(),off:true})}catch(e){}setSt()}};conn.on('value',onC);FR.offs.push(()=>conn.off('value',onC));
   setSt();FR.beat=setInterval(setSt,60000);
   const fl=fbDb.ref('friends/'+me),onF=s=>{FR.list=s.val()||{};watchStatus();friendsRender()};fl.on('value',onF);FR.offs.push(()=>fl.off('value',onF));
   const rq=fbDb.ref('friendReq/'+me),onR=s=>{FR.req=s.val()||{};friendsRender();friendsBadge()};rq.on('value',onR);FR.offs.push(()=>rq.off('value',onR));
@@ -1982,8 +1981,10 @@ function friendsStart(){
 }
 function watchStatus(){
   for(const fid of Object.keys(FR.stOffs))if(!FR.list[fid]){FR.stOffs[fid]();delete FR.stOffs[fid];delete FR.online[fid]}
-  for(const fid of Object.keys(FR.list))if(!FR.stOffs[fid]){const r=fbDb.ref('status/'+fid),cb=s=>{FR.online[fid]=!!s.val();friendsRender()};r.on('value',cb);FR.stOffs[fid]=()=>r.off('value',cb)}
+  for(const fid of Object.keys(FR.list))if(!FR.stOffs[fid]){const r=fbDb.ref('status/'+fid),cb=s=>{const v=s.val();FR.seen=FR.seen||{};FR.seen[fid]=v&&v.t||0;FR.online[fid]=!!(v&&!v.off&&(!v.t||Date.now()-v.t<180000));friendsRender()};r.on('value',cb);FR.stOffs[fid]=()=>r.off('value',cb)}
 }
+function agoTxt(t){const m=Math.max(0,Math.round((Date.now()-t)/60000));if(m<1)return 'przed chwilą';if(m<60)return m+' min temu';const h=Math.floor(m/60);if(h<24)return h+' godz. temu';const d=Math.floor(h/24);return d===1?'wczoraj':d+' dni temu'}
+setInterval(()=>{if($('#friendsOv')&&$('#friendsOv').classList.contains('show'))friendsRender()},60000);
 function friendsBadge(){const n=Object.keys(FR.req||{}).length,b=$('#frBadge');if(b){b.textContent=n;b.hidden=!n}}
 function frMsg(t,bad){const el=$('#frMsg');el.textContent=t||'';el.classList.toggle('bad',!!bad)}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1992,7 +1993,7 @@ function friendsRender(){
   const req=Object.entries(FR.req||{}),list=Object.entries(FR.list||{}).sort((a,b)=>(FR.online[b[0]]?1:0)-(FR.online[a[0]]?1:0)||a[1].nick.localeCompare(b[1].nick));
   $('#frReq').innerHTML=req.length?'<p class="lbl">Zaproszenia do znajomych</p>'+req.map(([fid,r])=>`<div class="fr"><span class="dot"></span><b>${esc(r.nick)}</b><span class="act"><button type="button" class="btn s" data-acc="${esc(fid)}">Przyjmij</button><button type="button" class="btn" data-dec="${esc(fid)}">Odrzuć</button></span></div>`).join(''):'';
   const inviting=!!(ON&&!ON.started&&ON.me===0);
-  $('#frList').innerHTML=list.length?list.map(([fid,f])=>`<div class="fr"><span class="dot${FR.online[fid]?' on':''}" title="${FR.online[fid]?'w grze':'poza grą'}"></span><b class="plink" data-prof="${esc(fid)}">${esc(f.nick)}</b><small>${FR.online[fid]?'w grze':'poza grą'}</small><span class="act"><button type="button" class="btn s" data-inv="${esc(fid)}">${inviting?'Zaproś do pokoju':'Zaproś do gry'}</button><button type="button" class="btn xs" data-del="${esc(fid)}" aria-label="Usuń ze znajomych">Usuń</button></span></div>`).join(''):'<p class="acctmsg">Nie masz jeszcze znajomych. Dodaj kogoś po nicku powyżej.</p>';
+  $('#frList').innerHTML=list.length?list.map(([fid,f])=>`<div class="fr"><span class="dot${FR.online[fid]?' on':''}" title="${FR.online[fid]?'w grze':'poza grą'}"></span><b class="plink" data-prof="${esc(fid)}">${esc(f.nick)}</b><small>${FR.online[fid]?'w grze':'poza grą'+((FR.seen||{})[fid]?` (${agoTxt(FR.seen[fid])})`:'')}</small><span class="act"><button type="button" class="btn s" data-inv="${esc(fid)}">${inviting?'Zaproś do pokoju':'Zaproś do gry'}</button><button type="button" class="btn p" data-prof="${esc(fid)}">Profil</button><button type="button" class="btn xs" data-del="${esc(fid)}" aria-label="Usuń ze znajomych">Usuń</button></span></div>`).join(''):'<p class="acctmsg">Nie masz jeszcze znajomych. Dodaj kogoś po nicku powyżej.</p>';
   $('#frReq').querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>acceptFriend(b.dataset.acc));
   $('#frReq').querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>fbDb.ref(`friendReq/${USER.uid}/${b.dataset.dec}`).remove().catch(e=>frMsg(errTxt(e),true)));
   $('#frList').querySelectorAll('[data-inv]').forEach(b=>b.onclick=()=>inviteFriend(b.dataset.inv));
@@ -2122,15 +2123,31 @@ function kcdBuild(K,PAL,TOD,R){
     const cl=t=>{const c=t.clone();c.needsUpdate=true;c.repeat.set(rx,ry);return c};
     return mc[key]=new T.MeshStandardMaterial(Object.assign({map:cl(K.tex[k+'_d']),normalMap:cl(K.tex[k+'_n']),roughnessMap:cl(K.tex[k+'_a']),color:new T.Color(tint),roughness:1,metalness:0,envMapIntensity:envI,normalScale:new T.Vector2(1,1)},o))};
   // --- teren: łąka (proceduralna trawa + normalna z gruntu), błotniste drogi, bruk na placu
-  const grassC=cvs(512,512,(g,w,h)=>{const r=rng(12);g.fillStyle='#5a5e3c';g.fillRect(0,0,w,h);const W=(fn)=>{for(const ox of [-w,0,w])for(const oy of [-h,0,h]){g.save();g.translate(ox,oy);fn();g.restore()}};
-    for(let i=0;i<1600;i++){const x=r()*w,y=r()*h,a=4+r()*18,b=3+r()*10,ro=r()*3,c=`hsla(${55+r()*30},${16+r()*16}%,${24+r()*16}%,.35)`;W(()=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,ro,0,7);g.fill()})}
-    for(let i=0;i<22000;i++){const x=r()*w,y=r()*h,l=3+r()*7,dx=(r()-.5)*3,c=`hsla(${52+r()*34},${20+r()*24}%,${26+r()*26}%,.7)`,lw=.6+r()*.9;const draw=()=>{g.strokeStyle=c;g.lineWidth=lw;g.beginPath();g.moveTo(x,y);g.lineTo(x+dx,y-l);g.stroke()};if(x<12||y<12||x>w-12||y>h-12)W(draw);else draw()}
-    for(let i=0;i<500;i++){g.fillStyle=`hsla(${40+r()*20},25%,${40+r()*20}%,.5)`;g.fillRect(r()*w,r()*h,1.5,1.5)}});
-  const grassT=new T.CanvasTexture(grassC);grassT.wrapS=grassT.wrapT=T.RepeatWrapping;grassT.encoding=T.sRGBEncoding;grassT.anisotropy=Math.min(8,maxAniso);grassT.repeat.set(146,146);
-  const gn=K.tex.ground_n.clone();gn.needsUpdate=true;gn.repeat.set(146,146);
-  const macro=new T.CanvasTexture(cvs(256,256,(g,w,h)=>{const r=rng(31);g.fillStyle='#d8d8d8';g.fillRect(0,0,w,h);for(let i=0;i<260;i++){const x=r()*w,y=r()*h,rr=8+r()*40,l=150+r()*105;const gr=g.createRadialGradient(x,y,0,x,y,rr);gr.addColorStop(0,`rgba(${l},${l},${l},.55)`);gr.addColorStop(1,`rgba(${l},${l},${l},0)`);g.fillStyle=gr;g.fillRect(x-rr,y-rr,rr*2,rr*2)}}));
+  // trawa: gęste źdźbła w kępach, kwiatki, prześwity ziemi; mapa normalnych liczona z jasności
+  const GS=1024,grassC=cvs(GS,GS,(g,w,h)=>{const r=rng(12);const W=(x,y,rad,fn)=>{for(const ox of [-w,0,w])for(const oy of [-h,0,h]){if(x+ox<-rad||x+ox>w+rad||y+oy<-rad||y+oy>h+rad)continue;g.save();g.translate(ox,oy);fn();g.restore()}};
+    g.fillStyle='#46542c';g.fillRect(0,0,w,h);
+    for(let i=0;i<500;i++){const x=r()*w,y=r()*h,rad=10+r()*40,c=`hsla(${40+r()*25},${20+r()*12}%,${24+r()*10}%,.28)`;W(x,y,rad,()=>{const gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,c);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-rad,y-rad,rad*2,rad*2)})}
+    for(let c=0;c<5200;c++){const cx=r()*w,cy=r()*h,n=6+Math.floor(r()*10),hue=72+r()*26,sat=30+r()*16,lt=26+r()*12;
+      W(cx,cy,30,()=>{for(let k=0;k<n;k++){const a=-Math.PI/2+(r()-.5)*1.6,l=7+r()*16,x=cx+(r()-.5)*6,y=cy+(r()-.5)*4;const gr=g.createLinearGradient(x,y,x+Math.cos(a)*l,y+Math.sin(a)*l);
+        gr.addColorStop(0,`hsla(${hue},${sat}%,${lt*.55}%,.9)`);gr.addColorStop(1,`hsla(${hue-6+r()*12},${sat+6}%,${lt+9+r()*7}%,.95)`);g.strokeStyle=gr;g.lineWidth=1+r()*1.6;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(a)*l*.5+(r()-.5)*4,y+Math.sin(a)*l*.5,x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}})}
+    for(let i=0;i<120;i++){const x=r()*w,y=r()*h,col=['#e8e0c8','#f0d050','#c8a8e0','#ffffff'][Math.floor(r()*4)];W(x,y,4,()=>{g.fillStyle=col;g.beginPath();g.arc(x,y,1.6+r()*1.4,0,7);g.fill()})}});
+  const grassT=new T.CanvasTexture(grassC);grassT.wrapS=grassT.wrapT=T.RepeatWrapping;grassT.encoding=T.sRGBEncoding;grassT.anisotropy=Math.min(16,maxAniso);grassT.repeat.set(64,64);
+  const gnC=document.createElement('canvas');gnC.width=gnC.height=512;{const src=cvs(512,512,(g)=>g.drawImage(grassC,0,0,512,512)).getContext('2d').getImageData(0,0,512,512).data,ctx=gnC.getContext('2d'),out=ctx.createImageData(512,512),L=(x,y)=>{x=(x+512)%512;y=(y+512)%512;const i=(y*512+x)*4;return (src[i]+src[i+1]+src[i+2])/765};
+    for(let y=0;y<512;y++)for(let x=0;x<512;x++){const dx=(L(x+1,y)-L(x-1,y))*3.2,dy=(L(x,y+1)-L(x,y-1))*3.2,l=Math.hypot(dx,dy,1),i=(y*512+x)*4;out.data[i]=(-dx/l*.5+.5)*255;out.data[i+1]=(dy/l*.5+.5)*255;out.data[i+2]=(1/l*.5+.5)*255;out.data[i+3]=255}ctx.putImageData(out,0,0)}
+  const gn=new T.CanvasTexture(gnC);gn.wrapS=gn.wrapT=T.RepeatWrapping;gn.repeat.set(64,64);
+  const macro=new T.CanvasTexture(cvs(512,512,(g,w,h)=>{const r=rng(31);g.fillStyle='#d0d0d0';g.fillRect(0,0,w,h);for(let i=0;i<700;i++){const x=r()*w,y=r()*h,rr=10+r()*60,l=140+r()*115;const gr=g.createRadialGradient(x,y,0,x,y,rr);gr.addColorStop(0,`rgba(${l},${l},${l},.45)`);gr.addColorStop(1,`rgba(${l},${l},${l},0)`);g.fillStyle=gr;g.fillRect(x-rr,y-rr,rr*2,rr*2)}}));
   const gg=new T.PlaneGeometry(500,500,1,1);gg.setAttribute('uv2',gg.attributes.uv);
-  const ground=new T.Mesh(gg,new T.MeshStandardMaterial({map:grassT,normalMap:gn,normalScale:new T.Vector2(.6,.6),aoMap:macro,aoMapIntensity:1,color:new T.Color('#c4c0a4'),roughness:.95,metalness:0,envMapIntensity:envI*.7}));
+  const gmat=new T.MeshStandardMaterial({map:grassT,normalMap:gn,normalScale:new T.Vector2(.45,.45),aoMap:macro,aoMapIntensity:1,color:new T.Color('#c8ccae'),roughness:.95,metalness:0,envMapIntensity:envI*.7});
+  // przeciw powtarzalności: druga próbka w innej skali i obrocie, mieszana szumem
+  gmat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`
+    vec2 uvA=vUv; vec2 uvB=mat2(0.8,-0.6,0.6,0.8)*vUv*0.43+vec2(0.31,0.17);
+    vec2 q=floor(vUv*0.09); float hn=fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);
+    vec2 f=fract(vUv*0.09); f=f*f*(3.0-2.0*f);
+    float n00=hn, n10=fract(sin(dot(q+vec2(1.,0.),vec2(12.9898,78.233)))*43758.5453), n01=fract(sin(dot(q+vec2(0.,1.),vec2(12.9898,78.233)))*43758.5453), n11=fract(sin(dot(q+vec2(1.,1.),vec2(12.9898,78.233)))*43758.5453);
+    float nn=mix(mix(n00,n10,f.x),mix(n01,n11,f.x),f.y);
+    vec4 tA=mapTexelToLinear(texture2D(map,uvA)); vec4 tB=mapTexelToLinear(texture2D(map,uvB));
+    diffuseColor*=mix(tA,tB,smoothstep(0.3,0.7,nn));`)};
+  const ground=new T.Mesh(gg,gmat);
   ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;S3.add(ground);
   const softMask=(type)=>{const c=cvs(256,256,(g,w,h)=>{if(type==='disc'){const gr=g.createRadialGradient(128,128,70,128,128,128);gr.addColorStop(0,'#fff');gr.addColorStop(.75,'#ccc');gr.addColorStop(1,'#000');g.fillStyle=gr;g.fillRect(0,0,w,h)}else{const gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,'#000');gr.addColorStop(.22,'#fff');gr.addColorStop(.78,'#fff');gr.addColorStop(1,'#000');g.fillStyle=gr;g.fillRect(0,0,w,h)}
     const r=rng(type.length);for(let i=0;i<900;i++){g.fillStyle=`rgba(0,0,0,${r()*.5})`;g.beginPath();g.arc(r()*w,r()*h,2+r()*8,0,7);g.fill()}});const t=new T.CanvasTexture(c);return t};
@@ -2241,7 +2258,7 @@ function kcdBuild(K,PAL,TOD,R){
     const spots=Object.values(V.bld).map(b=>[b.anchor.x,b.anchor.z+1.5,7.5]).concat(extras.map(e=>[e[0],e[1]+1,6.5]),[[0,0,11]]);
     spots.forEach(([x,z,r])=>{const m=new T.Mesh(new T.CircleGeometry(r,32),dm);m.rotation.x=-Math.PI/2;m.rotation.z=R()*6;m.position.set(x,.02,z);m.receiveShadow=true;m.renderOrder=0;S3.add(m)})}
   // --- drzewa i krzaki z liściastych płatów
-  {const leafC=(hue)=>cvs(256,256,(g,w,h)=>{const r=rng(hue);for(let i=0;i<1500;i++){const a=r()*6.283,d=Math.sqrt(r())*112,x=128+Math.cos(a)*d,y=128+Math.sin(a)*d*.9,l=16+r()*30-(d/110)*6+((y<128)?8:0);
+  {const leafC=(hue)=>cvs(512,512,(g,w,h)=>{g.scale(2,2);const r=rng(hue);for(let i=0;i<1800;i++){const a=r()*6.283,d=Math.sqrt(r())*112,x=128+Math.cos(a)*d,y=128+Math.sin(a)*d*.9,l=16+r()*30-(d/110)*6+((y<128)?8:0);
       g.fillStyle=`hsl(${hue+r()*16},${20+r()*16}%,${l*.85}%)`;g.save();g.translate(x,y);g.rotate(r()*6.283);g.beginPath();g.ellipse(0,0,4+r()*5,2+r()*2.5,0,0,7);g.fill();g.restore()}});
     const mkLeaf=hue=>{const t=new T.CanvasTexture(leafC(hue));t.encoding=T.sRGBEncoding;return new T.MeshStandardMaterial({map:t,alphaTest:.5,side:T.DoubleSide,roughness:.9,metalness:0,envMapIntensity:envI*.8})};
     const leafMs=[mkLeaf(78),mkLeaf(92),mkLeaf(68)],barkM=MAT('planks',.4,2,'#5a4a3a');
@@ -2271,13 +2288,13 @@ function kcdBuild(K,PAL,TOD,R){
     cart(4.6,4.8,.5);cart(-12,4,-1.1);
     const sack=(x,z)=>put(h,new T.MeshStandardMaterial({color:'#b8a07a',roughness:1}),new T.SphereGeometry(.32,10,8),x,.3,z,1,1.2,.9);
     finish(h,0,0,0)}
-  // --- kępy trawy (instancje) - wyłączone
-  if(0){const bc=cvs(128,128,(g)=>{const r=rng(3);for(let i=0;i<46;i++){const x=10+r()*108,hh=50+r()*74,bend=(r()-.5)*30;const gr=g.createLinearGradient(0,128,0,128-hh);gr.addColorStop(0,`hsl(${70+r()*15},30%,30%)`);gr.addColorStop(1,`hsl(${60+r()*30},${30+r()*20}%,${46+r()*16}%)`);g.strokeStyle=gr;g.lineWidth=1.5+r()*2;g.beginPath();g.moveTo(x,128);g.quadraticCurveTo(x+bend*.3,128-hh*.5,x+bend,128-hh);g.stroke()}});
+  // --- kępy trawy (instancje)
+  {const bc=cvs(128,128,(g)=>{const r=rng(3);for(let i=0;i<46;i++){const x=10+r()*108,hh=50+r()*74,bend=(r()-.5)*30;const gr=g.createLinearGradient(0,128,0,128-hh);gr.addColorStop(0,`hsl(${66+r()*15},28%,20%)`);gr.addColorStop(1,`hsl(${58+r()*28},${26+r()*18}%,${38+r()*16}%)`);g.strokeStyle=gr;g.lineWidth=1.5+r()*2;g.beginPath();g.moveTo(x,128);g.quadraticCurveTo(x+bend*.3,128-hh*.5,x+bend,128-hh);g.stroke()}});
     const bt=new T.CanvasTexture(bc);bt.encoding=T.sRGBEncoding;const bm=new T.MeshStandardMaterial({map:bt,alphaTest:.45,side:T.DoubleSide,roughness:.95,envMapIntensity:envI*.8});
     const q1=new T.PlaneGeometry(1,.6);q1.translate(0,.3,0);const q2=q1.clone();q2.rotateY(Math.PI/2);const tuft=kMerge([{g:q1,m:new T.Matrix4(),uvs:[1,1]},{g:q2,m:new T.Matrix4(),uvs:[1,1]}]);
-    const N=night?2400:3800,im=new T.InstancedMesh(tuft,bm,N),m4=new T.Matrix4(),q=new T.Quaternion();let k=0;
+    const N=night?4000:6500,im=new T.InstancedMesh(tuft,bm,N),m4=new T.Matrix4(),q=new T.Quaternion();let k=0;
     const blocked=(x,z)=>Math.hypot(x,z)<8.5||Math.abs(x)<2.6&&z>2||Object.values(V.bld).some(b=>Math.hypot(b.anchor.x-x,b.anchor.z-z)<6.5)||extras.some(e=>Math.hypot(e[0]-x,e[1]-z)<5);
-    for(let i=0;i<N*3&&k<N;i++){const a=R()*6.283,r=6+Math.pow(R(),.7)*42,x=Math.cos(a)*r,z=Math.sin(a)*r-2;if(blocked(x,z))continue;const s=.3+R()*.45;q.setFromAxisAngle(new T.Vector3(0,1,0),R()*6.283);m4.compose(new T.Vector3(x,0,z),q,new T.Vector3(s,s*(.8+R()*.6),s));im.setMatrixAt(k++,m4)}
+    for(let i=0;i<N*3&&k<N;i++){const a=R()*6.283,r=6+Math.pow(R(),.8)*30,x=Math.cos(a)*r,z=Math.sin(a)*r-2;if(blocked(x,z))continue;const s=.32+R()*.38;q.setFromAxisAngle(new T.Vector3(0,1,0),R()*6.283);m4.compose(new T.Vector3(x,0,z),q,new T.Vector3(s,s*(.8+R()*.6),s));im.setMatrixAt(k++,m4)}
     im.count=k;im.receiveShadow=true;S3.add(im)}
   // --- dym z kominów
   const smM=()=>new T.SpriteMaterial({map:glowTex(),color:night?'#7a7a88':'#cfcac0',transparent:true,depthWrite:false,opacity:0});
@@ -2318,7 +2335,7 @@ function vBadges(){
 setInterval(()=>{if(VIL.on)vBadges()},2000);
 
 function vInit(){
-  const V=VIL;V.scene=new T.Scene();V.cam=new T.PerspectiveCamera(42,1,.1,260);const S3=V.scene;
+  const V=VIL;V.t0=performance.now();V.scene=new T.Scene();V.cam=new T.PerspectiveCamera(42,1,.1,260);const S3=V.scene;
   const hr=new Date().getHours(),TOD=hr>=21||hr<5?'night':(hr>=17||hr<8)?'dusk':'day';V.tod=TOD;
   const PAL={day:{top:'#3f7fd0',mid:'#9cc8ee',hor:'#e8f0e8',sun:'#fff2d8',sunI:1.9,hemiS:'#cfe4ff',hemiG:'#5a4a30',hemiI:.75,fog:'#cfe2f0',win:.25,winC:'#ffc070',exp:.72,sunPos:[-30,46,20]},
     dusk:{top:'#1e2a5a',mid:'#c06a5a',hor:'#ffb070',sun:'#ffb070',sunI:1.5,hemiS:'#ffb8a0',hemiG:'#3a2a20',hemiI:.55,fog:'#c88a70',win:1.4,winC:'#ffb050',exp:.68,sunPos:[-60,14,-20]},
@@ -2467,11 +2484,12 @@ addEventListener('pointerup',e=>{if(!vDown||!VIL.on){vDown=null;return}const d=v
   const r=canvas.getBoundingClientRect(),n=new T.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);VIL.ray.setFromCamera(n,VIL.cam);
   const hits=VIL.ray.intersectObjects(VIL.S3.children,true);const h=hits.length&&hits[0].object.userData.b?hits[0]:hits.find((x,i)=>i<3&&x.object.userData.b);if(h)vTap(h.object.userData.b)});
 addEventListener('resize',()=>setTimeout(vResize,160));
-function vLoadProg(){const el=document.getElementById('vLoadBar');if(!el)return;const tot=kcdLoad.p?Math.max(1,(kcdLoad.total||36)):36;el.style.width=Math.min(100,Math.round((kcdLoad.done||0)/tot*100))+'%'}
+function vLoadProg(){const el=document.getElementById('vLoadBar');if(!el)return;const tot=Math.max(1,(kcdLoad.total||36));el.style.width=Math.min(92,Math.round((kcdLoad.done||0)/tot*92))+'%'}
+setTimeout(function fake(){const el=document.getElementById('vLoadBar');if(!el||VIL.shown)return;const w=parseFloat(el.style.width)||3;if(w<88)el.style.width=(w+2)+'%';setTimeout(fake,120)},120);
 function vFrame(dt,t){
   const V=VIL,c=V.cam;
   if(!V.loaded){renderer.setClearColor(0x120b06,1);renderer.clear();return}
-  if(!V.shown){V.shown=true;const l=document.getElementById('vLoad');if(l){l.classList.add('hide');setTimeout(()=>l.remove(),700)}}V.yaw+=(V.yawT-V.yaw)*(1-Math.exp(-dt*5));V.zoom+=((V.zoomT||0)-V.zoom)*(1-Math.exp(-dt*6));
+  if(!V.shown){V.shown=true;const l=document.getElementById('vLoad'),bar=document.getElementById('vLoadBar');if(bar)bar.style.width='100%';const wait=Math.max(700,1600-(performance.now()-(V.t0||0)));if(l){setTimeout(()=>{l.classList.add('hide');setTimeout(()=>l.remove(),700)},wait)}}V.yaw+=(V.yawT-V.yaw)*(1-Math.exp(-dt*5));V.zoom+=((V.zoomT||0)-V.zoom)*(1-Math.exp(-dt*6));
   const sway=Math.sin(t*.15)*.04,yaw=V.yaw+sway,d=V.dist*(1-V.zoom*.18);
   const dir=V.dir.clone().applyAxisAngle(new T.Vector3(0,1,0),yaw);let tgt=V.tgt.clone();if(V.focus){tgt.lerp(V.bld[V.focus].anchor.clone().setY(1.5),V.zoom*.35)}
   c.position.copy(tgt).addScaledVector(dir,d);c.lookAt(tgt);c.updateMatrixWorld();
