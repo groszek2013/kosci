@@ -138,9 +138,9 @@ table.stats td{font-size:15px}
 #start{background:#0008}
 .tv-say.below{transform:translate(-50%,14px) scale(.6);font-size:13.5px;padding:7px 11px}.tv-say.small{font-size:13px;padding:7px 10px;line-height:1.25}.tv-say.below.show{transform:translate(-50%,14px) scale(1)}
 .tv-say.below::after{top:-10px;bottom:auto;border:9px solid transparent;border-bottom-color:#6a4a22;border-top:0}.tv-say.below::before{top:-7.5px;bottom:auto;border:7.5px solid transparent;border-bottom-color:#fbf0d6;border-top:0}
-.in-p{position:absolute;width:7.8%;height:2.5%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.06em;text-align:center;color:#120802;line-height:1;overflow:hidden;mix-blend-mode:multiply;opacity:1}
-.in-p b{font:400 max(6.3px,calc(var(--u,4px)*1.3))/1 "Pirata One",serif;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:clip;letter-spacing:.01em;text-shadow:0 0 .4px #120802}
-.in-p i{font:400 max(5.3px,calc(var(--u,4px)*.98))/1 "Pirata One",serif;font-style:normal;opacity:.92;white-space:nowrap}
+.in-p{position:absolute;width:8.5%;height:2.75%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;text-align:center;color:#120802;line-height:1;overflow:hidden;mix-blend-mode:multiply;opacity:1}
+.in-p b{font:400 calc(var(--u,4px)*var(--fs,2.3))/1 "Pirata One",serif;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:clip;letter-spacing:.01em;text-shadow:0 0 .4px #120802}
+.in-p i{font:400 calc(var(--u,4px)*1.55)/1 "Pirata One",serif;font-style:normal;opacity:.92;white-space:nowrap}
 .in-p.me{color:#5a0c02}
 .tv-labels .vl.pl.sm b{font-size:15px;padding:4px 9px 5px;gap:5px}.tv-labels .vl.pl.sm b svg{width:14px;height:14px}.tv-labels .vl.pl small:empty{display:none}
 .hl-sheets{position:absolute;inset:0;pointer-events:none}
@@ -921,7 +921,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.83';
+const VERSION='1.84';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -3225,7 +3225,7 @@ setInterval(()=>{if(INN.el&&!INN.el.hidden)$('#innPurse').textContent=fmtGr(SAVE
 setInterval(()=>{if(!INN.el||INN.el.hidden)return;const fb=$('#frBadge'),b=INN.labels.fr;if(b)b.classList.toggle('hot',!!(fb&&!fb.hidden))},1500);
 
 /* pięć pergaminów na tablicy: najlepsi gracze online */
-function innShort(n){n=String(n).trim();if(n.length<=9)return n;const w=n.split(/\s+/)[0];return w.length<=9?w:w.slice(0,8)+'.'}
+function innShort(n){n=String(n).trim();if(n.length<=9)return n;const w=n.split(/\s+/)[0];return w.length<=9?w:w.slice(0,7)+'.'}
 var INN_TOP={t:0,rows:null};
 async function innTopLoad(){
   if(Date.now()-INN_TOP.t<60000&&INN_TOP.rows)return;INN_TOP.t=Date.now();
@@ -3235,15 +3235,16 @@ async function innTopLoad(){
     INN_TOP.rows=Object.entries(v).map(([u,d])=>({u,nick:d.nick||'?',w:d.onWins||0,g:d.onGames||0})).filter(r=>r.g>0).sort((a,b)=>b.w-a.w||a.g-b.g).slice(0,5);
   }catch(e){INN_TOP.rows=INN_TOP.rows||[]}
   innTopDraw()}
+function innFit(e){const b=e.querySelector('b');if(!b)return;let f=2.3;b.style.setProperty('--fs',f);while(f>1.3&&b.scrollWidth>e.clientWidth+.5){f-=.1;b.style.setProperty('--fs',f.toFixed(2))}}
 function innTopDraw(){
   if(!INN.el)return;const R=INN_TOP.rows||[],me=USER&&USER.uid;
   INN.el.querySelectorAll('.in-p').forEach((e,i)=>{const r=R[i];e.classList.toggle('me',!!(r&&r.u===me));
-    e.innerHTML=r?`<b>${i+1}. ${esc(innShort(r.nick))}</b><i>${r.w} wins</i>`:`<b>${i+1}. ${INN_TOP.rows?'—':'…'}</b>`})}
+    e.innerHTML=r?`<b>${i+1}. ${esc(innShort(r.nick))}</b><i>${r.w} wins</i>`:`<b>${i+1}. ${INN_TOP.rows?'—':'…'}</b>`;innFit(e)})}
 (function(){const _b=innBuild,_o=innOpen,_l=innLayout;
   innBuild=function(){const had=INN.el;_b();if(!had&&INN.el){const pg=document.createElement('div');pg.className='hl-sheets';
     pg.innerHTML=[[.1291,.2949,8.5],[.1297,.3331,4.5],[.1302,.3696,1.5],[.1334,.4055,-1.5],[.1344,.4426,-4.5]].map(([x,y,r])=>`<span class="in-p" style="left:${x*100}%;top:${y*100}%;transform:translate(-50%,-50%) rotate(${r}deg)"></span>`).join('');INN.el.querySelector('.tv-img').appendChild(pg);innTopDraw()}};
   innOpen=function(){_o();innTopLoad()};
-  innLayout=function(){_l();const box=INN.el&&INN.el.querySelector('.tv-img');if(box)box.style.setProperty('--u',(box.offsetWidth/100)+'px')}})();
+  innLayout=function(){_l();const box=INN.el&&INN.el.querySelector('.tv-img');if(box){box.style.setProperty('--u',(box.offsetWidth/100)+'px');INN.el.querySelectorAll('.in-p').forEach(innFit)}}})();
 setInterval(()=>{if(INN.el&&!INN.el.hidden)innTopLoad()},20000);
 
 /* ================= TABLICA OGŁOSZEŃ: drewniana tablica z przypiętymi kartkami =================
