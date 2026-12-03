@@ -159,6 +159,8 @@ table.stats td{font-size:15px}
 #start .sheet:not([data-b="karczma"]) [data-in="karczma"],#start .sheet:not([data-b="poczta"]) [data-in="poczta"],#start .sheet:not([data-b="kronika"]) [data-in="kronika"],#start .sheet:not([data-b="chata"]) [data-in="chata"],#start .sheet [data-in="bazar"],#start .sheet [data-in="tablica"]{display:none!important}
 #start{background:#0008}
 body.vil .hud,body.vil .msgrow,body.vil .acts,body.vil #coach,body.vil #claimBtn,body.vil #shoutList,body.vil .bubs{visibility:hidden!important}
+#vLoad{position:absolute;inset:0;z-index:5;background:radial-gradient(circle at 50% 40%,#3a2614,#120b06 70%);display:flex;align-items:center;justify-content:center;pointer-events:auto;transition:opacity .6s}#vLoad.hide{opacity:0;pointer-events:none}
+.vl-in{text-align:center;width:min(80vw,320px)}.vl-in b{display:block;font:400 42px/1 "Pirata One",serif;color:var(--gold);text-shadow:0 3px 10px #000}.vl-in small{display:block;margin:10px 0 18px;color:var(--mute);font:700 15px "Alegreya Sans"}.vl-bar{height:10px;border-radius:6px;background:#00000080;border:1px solid #c9a04a66;overflow:hidden}.vl-bar i{display:block;height:100%;width:3%;background:linear-gradient(90deg,#c8902a,#f3d27a);transition:width .25s}
 #village{position:fixed;inset:0;z-index:3;pointer-events:none}
 .vtop{position:absolute;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(#000a,#0000);pointer-events:none}
 .vtop>*{pointer-events:auto}.vtop .purse{margin:0;padding:5px 14px 5px 8px}.vtop .purse .pouch{width:32px;height:32px}.vtop .purse b{font-size:22px}
@@ -291,6 +293,7 @@ body.vil .hud,body.vil .msgrow,body.vil .acts,body.vil #coach,body.vil #claimBtn
 <div id="village" hidden>
  <div class="vtop"><div class="purse"><svg class="pouch" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="pch" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="#b07a44"/><stop offset=".6" stop-color="#7a4a24"/><stop offset="1" stop-color="#4a2a12"/></radialGradient><linearGradient id="pcg" x1="0" x2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#b8862a"/></linearGradient></defs><path d="M17 15c-7 6-11 13-11 19 0 7 7 10 18 10s18-3 18-10c0-6-4-13-11-19z" fill="url(#pch)" stroke="#2e1a0a" stroke-width="1.5"/><path d="M15 9c3 2 5 2 9 2s6 0 9-2l-2 7H17z" fill="#8a5a2e" stroke="#2e1a0a" stroke-width="1.5" stroke-linejoin="round"/><path d="M16 16c4 1.5 12 1.5 16 0" stroke="#d8b46a" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M31 16c3 1 5 3 5 5" stroke="#d8b46a" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="36" cy="22" r="1.8" fill="#d8b46a"/><path d="M14 30c1 4 4 7 8 8" stroke="#ffffff22" stroke-width="2" fill="none" stroke-linecap="round"/><g transform="translate(33 34)"><ellipse rx="8" ry="8" fill="url(#pcg)" stroke="#6a4a10" stroke-width="1.2"/><ellipse rx="5.2" ry="5.2" fill="none" stroke="#8a6418" stroke-width="1"/><path d="M-2.5 -2.5h5M0 -2.5v5" stroke="#7a5612" stroke-width="1.4"/></g></svg><span><small>Sakiewka</small><b id="wallet"></b></span></div><button type="button" id="vAcct" class="vchip"></button></div>
  <div id="vLabels"></div>
+ <div id="vLoad"><div class="vl-in"><b>Kości w karczmie</b><small>Wioska się budzi…</small><div class="vl-bar"><i id="vLoadBar"></i></div></div></div>
  <p class="vhint" id="vHint">Dotknij budynku, żeby wejść</p>
 </div>
 
@@ -746,7 +749,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.36';
+const VERSION='1.37';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -2073,7 +2076,7 @@ function kcdLoad(){
   if(kcdLoad.p)return kcdLoad.p;
   const TL=new T.TextureLoader(),ld=(f,srgb=true)=>new Promise((res,rej)=>TL.load('k/'+f,t=>{t.wrapS=t.wrapT=T.RepeatWrapping;if(srgb)t.encoding=T.sRGBEncoding;t.anisotropy=Math.min(8,maxAniso);res(t)},undefined,rej));
   const keys=['plaster','thatch','cobble','mud','planks','ground','tiles'],K={tex:{},mats:{},geo:{}};
-  const jobs=[];keys.forEach(k=>{jobs.push(ld(k+'_d.jpg').then(t=>K.tex[k+'_d']=t),ld(k+'_n.jpg',false).then(t=>K.tex[k+'_n']=t),ld(k+'_a.jpg',false).then(t=>K.tex[k+'_a']=t))});
+  const jobs=[];const prog=p=>p.then(v=>{kcdLoad.done=(kcdLoad.done||0)+1;vLoadProg();return v});const _push=jobs.push.bind(jobs);jobs.push=(...a)=>_push(...a.map(prog));keys.forEach(k=>{jobs.push(ld(k+'_d.jpg').then(t=>K.tex[k+'_d']=t),ld(k+'_n.jpg',false).then(t=>K.tex[k+'_n']=t),ld(k+'_a.jpg',false).then(t=>K.tex[k+'_a']=t))});
   jobs.push(ld('sky.jpg').then(t=>{t.wrapS=T.ClampToEdgeWrapping;K.sky=t}));
   for(const [mk,m] of Object.entries(KPROPS.mats)){jobs.push(ld(m.d).then(t=>{t.flipY=false;K.mats[mk]={d:t}}).then(()=>Promise.all([ld(m.a,false).then(t=>{t.flipY=false;K.mats[mk].a=t}),m.n?ld(m.n,false).then(t=>{t.flipY=false;K.mats[mk].n=t}):0])))}
   jobs.push(fetch('k/props.bin').then(r=>{if(!r.ok)throw new Error('props '+r.status);return r.arrayBuffer()}).then(b=>K.bin=b));
@@ -2153,7 +2156,7 @@ function kcdBuild(K,PAL,TOD,R){
   const doorAt=(h,cx,cz,ry,lx,w=1.1,ht=2)=>{const c=Math.cos(ry),s=Math.sin(ry),x=cx+lx*c,z=cz-lx*s;put(h,wood('#5a3a22'),BOX,x+s*.05,.45+ht/2,z+c*.05,w,ht,.08,0,ry,0,[.7,1.2]);put(h,wood('#3a2616'),BOX,x+s*.03,.45+ht/2+.05,z+c*.03,w+.24,ht+.14,.06,0,ry,0,[.6,1.2]);
     put(h,MAT('cobble',.5,.3,'#9a9488'),BOX,x+s*.4,.2,z+c*.4,w+.6,.18,.7,0,ry,0,[.5,.3])};
   const roofOf=(h,w,d,y,pitch,kind,over=.55)=>{const half=d/2+over,slope=half/Math.cos(pitch),rh=Math.tan(pitch)*d/2,th=kind==='thatch'?.38:.16;
-    const mat=kind==='thatch'?MAT('thatch',1,1,'#fff2d8'):MAT('tiles',1,1,'#e0c8b8');
+    const mat=kind==='thatch'?MAT('thatch',1,1,'#fff0d0'):MAT('tiles',1,1,'#e8ccb8');
     for(const sd of [-1,1])put(h,mat,BOX,0,y+rh-Math.tan(pitch)*half/2+th*.4,sd*half/2,w+over*2,th,slope,sd*pitch,0,0,[(w+over*2)/(kind==='thatch'?2.2:1.6),slope/(kind==='thatch'?2.2:1.6)]);
     put(h,kind==='thatch'?MAT('thatch',1,1,'#b8a888'):MAT('tiles',1,1,'#b89888'),new T.CylinderGeometry(.22,.22,1,10),0,y+rh+th*.55,0,.9,w+over*2+.1,.9,0,0,Math.PI/2,[.5,2]);
     const tri=new T.Shape();tri.moveTo(-d/2,0);tri.lineTo(d/2,0);tri.lineTo(0,rh);tri.lineTo(-d/2,0);const tg=new T.ShapeGeometry(tri);
@@ -2227,6 +2230,42 @@ function kcdBuild(K,PAL,TOD,R){
     if(!night&&TOD==='day')return;const L=new T.PointLight('#ffa850',night?2.2:1.2,9,1.8);L.position.set(x+.4,1.75,z);S3.add(L);V.lights.push(L);const gl=new T.Sprite(new T.SpriteMaterial({map:glowTex(),color:'#ffb060',transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.6}));gl.position.set(x+.4,1.78,z);gl.scale.set(1.2,1.2,1);S3.add(gl)});
   if(V.glass)V.glass.forEach(m=>{m.material.emissiveIntensity=TOD==='day'?0:night?2.5:1.4});
   if(TOD!=='day')for(const k of ['karczma','kronika','chata','bazar','poczta']){const a=V.bld[k].anchor;const L=new T.PointLight(PAL.winC,night?1.6:.8,8,1.6);L.position.set(a.x,1.6,a.z+3);S3.add(L);V.lights.push(L)}
+  // --- wydeptana ziemia wokół domów i placu
+  {const dm=new T.MeshStandardMaterial({map:K.tex.ground_d.clone(),normalMap:K.tex.ground_n.clone(),roughnessMap:K.tex.ground_a.clone(),alphaMap:softMask('disc'),transparent:true,depthWrite:false,roughness:1,metalness:0,envMapIntensity:envI,color:new T.Color('#c8b8a0'),polygonOffset:true,polygonOffsetFactor:-1});
+    [dm.map,dm.normalMap,dm.roughnessMap].forEach(t=>{t.needsUpdate=true;t.repeat.set(2.5,2.5)});
+    const spots=Object.values(V.bld).map(b=>[b.anchor.x,b.anchor.z+1.5,7.5]).concat(extras.map(e=>[e[0],e[1]+1,6.5]),[[0,0,11]]);
+    spots.forEach(([x,z,r])=>{const m=new T.Mesh(new T.CircleGeometry(r,32),dm);m.rotation.x=-Math.PI/2;m.rotation.z=R()*6;m.position.set(x,.02,z);m.receiveShadow=true;m.renderOrder=0;S3.add(m)})}
+  // --- drzewa i krzaki z liściastych płatów
+  {const leafC=(hue)=>cvs(256,256,(g,w,h)=>{const r=rng(hue);for(let i=0;i<1500;i++){const a=r()*6.283,d=Math.sqrt(r())*112,x=128+Math.cos(a)*d,y=128+Math.sin(a)*d*.9,l=16+r()*30-(d/110)*6+((y<128)?8:0);
+      g.fillStyle=`hsl(${hue+r()*16},${20+r()*16}%,${l*.85}%)`;g.save();g.translate(x,y);g.rotate(r()*6.283);g.beginPath();g.ellipse(0,0,4+r()*5,2+r()*2.5,0,0,7);g.fill();g.restore()}});
+    const mkLeaf=hue=>{const t=new T.CanvasTexture(leafC(hue));t.encoding=T.sRGBEncoding;return new T.MeshStandardMaterial({map:t,alphaTest:.5,side:T.DoubleSide,roughness:.9,metalness:0,envMapIntensity:envI*.8})};
+    const leafMs=[mkLeaf(78),mkLeaf(92),mkLeaf(68)],barkM=MAT('planks',.4,2,'#5a4a3a');
+    const card=new T.PlaneGeometry(1,1),trunk=new T.CylinderGeometry(.6,1,1,7);
+    const L=[[],[],[]],B=[];
+    const tree=(x,z,s,kind=0)=>{const ht=(kind?1.2:4.2)*s;if(!kind)B.push({g:trunk,m:new T.Matrix4().compose(new T.Vector3(x,ht*.45,z),new T.Quaternion(),new T.Vector3(.22*s,ht*.9,.22*s)),uvs:[1,1]});
+      const li=Math.floor(R()*3),n=kind?6:16,cr=(kind?1.1:2.2)*s,cy=kind?.7*s:ht+.6*s;
+      for(let i=0;i<n;i++){const a=R()*6.283,rr=R()*cr*.55,y=cy+(R()-.4)*cr*.9,q=new T.Quaternion().setFromEuler(new T.Euler(-Math.PI/2+(R()-.5)*1.3,(R()-.5)*1.3,R()*6.283,'XZY')),sc=cr*(1.1+R()*.5);
+        L[li].push({g:card,m:new T.Matrix4().compose(new T.Vector3(x+Math.cos(a)*rr,y,z+Math.sin(a)*rr),q,new T.Vector3(sc,sc,sc)),uvs:[1,1]})}};
+    const ok=(x,z)=>!(Math.hypot(x,z)<9||Math.abs(x)<3&&z>3||(z>7&&Math.abs(x)<12)||Object.values(V.bld).some(b=>Math.hypot(b.anchor.x-x,b.anchor.z-z)<6)||extras.some(e=>Math.hypot(e[0]-x,e[1]-z)<5.2));
+    let n=0;for(let i=0;i<400&&n<46;i++){const a=R()*6.283,r=13+R()*20,x=Math.cos(a)*r,z=Math.sin(a)*r-2;if(!ok(x,z))continue;tree(x,z,.8+R()*.5);n++}
+    [[-14.5,-7],[14.5,-8],[-4,-17],[5,-17.5]].forEach(([x,z])=>tree(x,z,1+R()*.3));
+    n=0;for(let i=0;i<300&&n<40;i++){const a=R()*6.283,r=8+R()*16,x=Math.cos(a)*r,z=Math.sin(a)*r-1;if(!ok(x,z))continue;tree(x,z,.7+R()*.6,1);n++}
+    L.forEach((list,i)=>{if(!list.length)return;const m=new T.Mesh(kMerge(list),leafMs[i]);m.castShadow=true;m.receiveShadow=true;S3.add(m)});
+    const tm=new T.Mesh(kMerge(B),barkM);tm.castShadow=true;S3.add(tm)}
+  // --- ogródki, sągi drewna, wóz
+  {const h=H('deco');const soil=MAT('mud',1,1,'#8a7660');
+    const cabM=[0,1,2].map(j=>new T.MeshStandardMaterial({color:new T.Color(`hsl(${92+j*10},34%,${16+j*4}%)`),roughness:1,envMapIntensity:envI*.4,flatShading:true}));const garden=(x,z,ry,w,d)=>{const c=Math.cos(ry),s=Math.sin(ry);for(let i=0;i<4;i++){const lz=-d/2+d*(i+.5)/4;put(h,soil,BOX,x+lz*s,.08,z+lz*c,w,.16,d/5,0,ry,0,[w/2,.3]);
+        for(let k=0;k<Math.floor(w/.5);k++){const lx=-w/2+.25+k*.5;put(h,cabM[(k+i)%3],new T.IcosahedronGeometry(.17,0),x+lx*c+lz*s,.25,z-lx*s+lz*c,1,.7,1)}}};
+    garden(12.5,-1.5,-.5,3.2,3);garden(-15,-6.5,.3,3,2.6);garden(-12.5,12.5,.8,3,2.6);
+    const logs=(x,z,ry)=>{for(let r=0;r<3;r++)for(let i=0;i<5-r;i++){const off=(i-(4-r)/2)*.34;put(h,MAT('planks',.3,1,'#7a5a3e'),new T.CylinderGeometry(.16,.16,1.8,8),x+Math.cos(ry)*off,.17+r*.3,z-Math.sin(ry)*off,1,1,1,Math.PI/2,ry,0,[.6,1])}
+      put(h,MAT('thatch',1,.5,'#c8b898'),BOX,x,1.05,z,2,.08,2.2,0,ry,0,[1,.5])};
+    logs(12.2,-6.8,-.5);logs(-6.4,-14.5,0);logs(11.5,9.8,-.6);
+    const cart=(x,z,ry)=>{const c=Math.cos(ry),s=Math.sin(ry);put(h,wood('#6a4a30'),BOX,x,.8,z,1.4,.12,2.2,0,ry,0,[.8,1.2]);for(const sd of [-1,1]){put(h,wood('#5a3e28'),BOX,x+sd*.72*c,1.05,z-sd*.72*s,.08,.4,2.2,0,ry,0,[.2,1]);
+        put(h,wood('#4a3220'),new T.TorusGeometry(.5,.07,6,14),x+sd*.82*c+.2*s,.5,z-sd*.82*s+.2*c,1,1,1,0,ry+Math.PI/2,0,[1,.2]);put(h,wood('#4a3220'),BOX,x+sd*.4*c+1.6*s,.6,z-sd*.4*s+1.6*c,.08,.08,1.6,-.3,ry,0,[.1,.8])}
+      put(h,MAT('thatch',1,1,'#e0d0a8'),new T.SphereGeometry(.7,10,8),x,1.1,z,1,.5,1.4)};
+    cart(4.6,4.8,.5);cart(-12,4,-1.1);
+    const sack=(x,z)=>put(h,new T.MeshStandardMaterial({color:'#b8a07a',roughness:1}),new T.SphereGeometry(.32,10,8),x,.3,z,1,1.2,.9);
+    finish(h,0,0,0)}
   // --- kępy trawy (instancje) - wyłączone
   if(0){const bc=cvs(128,128,(g)=>{const r=rng(3);for(let i=0;i<46;i++){const x=10+r()*108,hh=50+r()*74,bend=(r()-.5)*30;const gr=g.createLinearGradient(0,128,0,128-hh);gr.addColorStop(0,`hsl(${70+r()*15},30%,30%)`);gr.addColorStop(1,`hsl(${60+r()*30},${30+r()*20}%,${46+r()*16}%)`);g.strokeStyle=gr;g.lineWidth=1.5+r()*2;g.beginPath();g.moveTo(x,128);g.quadraticCurveTo(x+bend*.3,128-hh*.5,x+bend,128-hh);g.stroke()}});
     const bt=new T.CanvasTexture(bc);bt.encoding=T.sRGBEncoding;const bm=new T.MeshStandardMaterial({map:bt,alphaTest:.45,side:T.DoubleSide,roughness:.95,envMapIntensity:envI*.8});
@@ -2317,7 +2356,7 @@ function vInit(){
   const sh=(m)=>{m.castShadow=true;m.receiveShadow=true;return m};
   const P=(m,x,y,z,ry=0)=>{m.position.set(x,y,z);m.rotation.y=ry;return m};
   V.bld={};V.clickables=[];V.lights=[];V.smoke=[];V.chimneys=[];
-  V.pending2=(typeof KCD!=='undefined'&&KCD?kcdLoad().then(K=>kcdBuild(K,PAL,TOD,R)):vLoad().then(G=>vBuild(G,PAL,TOD,R,M))).then(()=>{V.loaded=true;vLabelsBuild();vResize()}).catch(e=>{console.error('wioska',e)});
+  V.pending2=(typeof KCD!=='undefined'&&KCD?(kcdLoad.total=22+Object.keys(KPROPS.mats).length*2+Object.values(KPROPS.mats).filter(m=>m.n).length+1,kcdLoad()).then(K=>kcdBuild(K,PAL,TOD,R)):vLoad().then(G=>vBuild(G,PAL,TOD,R,M))).then(()=>{V.loaded=true;vLabelsBuild();vResize()}).catch(e=>{console.error('wioska',e)});
   V.ray=new T.Raycaster();V.yaw=0;V.yawT=0;V.zoom=0;V.ready=true;
   V.S3=S3;vResize();
 }
@@ -2404,10 +2443,10 @@ function vLabelsBuild(){
   vBadges();
 }
 /* kamera: dopasowanie wioski do ekranu (pion i poziom) */
-var V_FIT=[[-3.2,0,-6],[3.2,0,-6],[-3.2,0,4.4],[3.2,0,4.4],[1,3.2,-5.2]];if(typeof KCD!=='undefined'&&KCD)V_FIT=[[-12.5,0,-14],[12.5,0,-14],[-11.5,0,10],[11.5,0,10],[0,9,-11.5]];
+var V_FIT=[[-3.2,0,-6],[3.2,0,-6],[-3.2,0,4.4],[3.2,0,4.4],[1,3.2,-5.2]];if(typeof KCD!=='undefined'&&KCD)V_FIT=[[-13.5,0,-14.5],[13.5,0,-14.5],[-12.5,0,9],[12.5,0,9],[0,8,-12]];
 function vResize(){
   if(!VIL.ready)return;const W=innerWidth,H=innerHeight,c=VIL.cam;c.aspect=W/H;c.updateProjectionMatrix();
-  const kc=typeof KCD!=='undefined'&&KCD,top=96,bot=50,dir=kc?new T.Vector3(0,.46,.89).normalize():new T.Vector3(0,.8,.6).normalize(),tgt=kc?new T.Vector3(0,1.2,-2):new T.Vector3(0,.4,-.5);VIL.tgt=tgt;VIL.dir=dir;
+  const kc=typeof KCD!=='undefined'&&KCD,top=96,bot=50,dir=kc?new T.Vector3(0,.84,.54).normalize():new T.Vector3(0,.8,.6).normalize(),tgt=kc?new T.Vector3(0,.5,-1.5):new T.Vector3(0,.4,-.5);VIL.tgt=tgt;VIL.dir=dir;
   let lo=3,hi=140;for(let i=0;i<30;i++){const m=(lo+hi)/2;c.position.copy(tgt).addScaledVector(dir,m);c.lookAt(tgt);c.updateMatrixWorld();c.clearViewOffset();let ok=true;for(const p of V_FIT){const v=new T.Vector3(...p).project(c),x=(v.x+1)/2*W,y=(1-v.y)/2*H;if(x<6||x>W-6||y<top||y>H-bot){ok=false;break}}if(ok)hi=m;else lo=m}
   VIL.dist=hi;if(VIL.kcd&&VIL.scene.fog){VIL.scene.fog.near=hi*.95;VIL.scene.fog.far=hi*.95+(VIL.tod==='night'?110:130)}c.position.copy(tgt).addScaledVector(dir,hi);c.lookAt(tgt);c.updateMatrixWorld();c.clearViewOffset();
   {let y0=1e9,y1=-1e9;for(const p of V_FIT){const v=new T.Vector3(...p).project(c),y=(1-v.y)/2*H;y0=Math.min(y0,y);y1=Math.max(y1,y)}c.setViewOffset(W,H,0,(y0+y1)/2-(top+H-bot)/2,W,H)}
@@ -2423,8 +2462,11 @@ addEventListener('pointerup',e=>{if(!vDown||!VIL.on){vDown=null;return}const d=v
   const r=canvas.getBoundingClientRect(),n=new T.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);VIL.ray.setFromCamera(n,VIL.cam);
   const hits=VIL.ray.intersectObjects(VIL.S3.children,true);const h=hits.length&&hits[0].object.userData.b?hits[0]:hits.find((x,i)=>i<3&&x.object.userData.b);if(h)vTap(h.object.userData.b)});
 addEventListener('resize',()=>setTimeout(vResize,160));
+function vLoadProg(){const el=document.getElementById('vLoadBar');if(!el)return;const tot=kcdLoad.p?Math.max(1,(kcdLoad.total||36)):36;el.style.width=Math.min(100,Math.round((kcdLoad.done||0)/tot*100))+'%'}
 function vFrame(dt,t){
-  const V=VIL,c=V.cam;V.yaw+=(V.yawT-V.yaw)*(1-Math.exp(-dt*5));V.zoom+=((V.zoomT||0)-V.zoom)*(1-Math.exp(-dt*6));
+  const V=VIL,c=V.cam;
+  if(!V.loaded){renderer.setClearColor(0x120b06,1);renderer.clear();return}
+  if(!V.shown){V.shown=true;const l=document.getElementById('vLoad');if(l){l.classList.add('hide');setTimeout(()=>l.remove(),700)}}V.yaw+=(V.yawT-V.yaw)*(1-Math.exp(-dt*5));V.zoom+=((V.zoomT||0)-V.zoom)*(1-Math.exp(-dt*6));
   const sway=Math.sin(t*.15)*.04,yaw=V.yaw+sway,d=V.dist*(1-V.zoom*.18);
   const dir=V.dir.clone().applyAxisAngle(new T.Vector3(0,1,0),yaw);let tgt=V.tgt.clone();if(V.focus){tgt.lerp(V.bld[V.focus].anchor.clone().setY(1.5),V.zoom*.35)}
   c.position.copy(tgt).addScaledVector(dir,d);c.lookAt(tgt);c.updateMatrixWorld();
