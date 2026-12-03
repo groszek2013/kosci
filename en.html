@@ -136,6 +136,19 @@ table.stats td{font-size:15px}
 
 #start .sheet:not([data-b="karczma"]) [data-in="karczma"],#start .sheet:not([data-b="poczta"]) [data-in="poczta"],#start .sheet:not([data-b="kronika"]) [data-in="kronika"],#start .sheet:not([data-b="chata"]) [data-in="chata"],#start .sheet [data-in="bazar"],#start .sheet [data-in="tablica"]{display:none!important}
 #start{background:#0008}
+.bd-img{position:absolute}.bd-img>img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.bd-img .bd-sign{position:absolute;left:25.5%;width:50%;top:22.6%;height:5.9%;display:flex;align-items:center;justify-content:center;font:400 calc(var(--u)*5.2)/1 "Pirata One",serif;color:#f3d38a;text-shadow:0 -1px 0 #1a0b03,0 2px 3px #000c,0 0 10px #000a;letter-spacing:.02em}
+.bd-img .bd-notes{align-items:start;position:absolute;inset:auto;left:13.6%;width:73.4%;top:32.2%;height:36.6%;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.8) calc(var(--u)*2.2);align-content:start;padding:calc(var(--u)*1.6) calc(var(--u)*1.4) calc(var(--u)*2)}
+.bd-img .bd-note{padding:calc(var(--u)*4) calc(var(--u)*2.2) calc(var(--u)*2);min-height:calc(var(--u)*17);font-size:max(11.5px,calc(var(--u)*2.55));gap:calc(var(--u)*1.1)}
+.bd-img .bd-note.wide{min-height:0}
+.bd-img .bd-note b{font-size:max(15px,calc(var(--u)*3.7))}
+.bd-img .bd-notes{display:flex!important;flex-wrap:wrap;align-content:flex-start;align-items:flex-start}.bd-img .bd-note{flex:0 0 calc(50% - var(--u)*1.1)}.bd-img .bd-note.wide{flex-basis:100%}
+.bd-note{display:block!important;height:auto}.bd-note b,.bd-note span{display:block}.bd-note b{margin-bottom:calc(var(--u,4px)*.8)}
+.bd-img .bd-pin{top:calc(var(--u)*.9)}
+.bd-img .bd-seal{min-width:calc(var(--u)*8.5);height:calc(var(--u)*8.5);font-size:max(11px,calc(var(--u)*2.7));right:calc(var(--u)*-1.6);bottom:calc(var(--u)*-2)}
+#boardOv .bd-back{position:absolute;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));width:min(calc(100% - 28px),420px);margin:0;z-index:2}
+#boardOv .bd-bg{background-image:url(v/tablica.jpg)}
+
 #herald{transition:transform .5s ease,opacity .5s ease;opacity:0;transform:translate(-50%,-24px)}#herald.show{opacity:1;transform:translate(-50%,0)}
 #boardOv{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;padding:max(16px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));overflow:hidden}
 #boardOv[hidden]{display:none}#tournOv,#questOv{z-index:6!important}
@@ -841,7 +854,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.57';
+const VERSION='1.58';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -2886,14 +2899,19 @@ function tavGL(img){
    Kartki: wieści herolda, nagroda dnia, pojedynek dnia, zadania, turniej. Każdą da się stuknąć osobno.
    Herold nie wisi już na górze wioski: nowa wieść pokazuje się na chwilę i ląduje na tablicy. */
 const BOARD={el:null};
+const BD_IMG={w:941,h:1672};
 function boardBuild(){
   if(BOARD.el)return;
   const el=document.createElement('div');el.id='boardOv';el.hidden=true;
-  el.innerHTML=`<div class="bd-bg"></div><div class="bd-wrap"><div class="bd-roof"><span>Notice board</span></div>
-    <div class="bd-board"><div class="bd-notes" id="bdNotes"></div></div><div class="bd-legs"></div></div>
+  el.innerHTML=`<div class="bd-bg"></div><div class="bd-img"><img alt="Notice board" src="v/tablica.jpg"><div class="bd-sign">Notice board</div><div class="bd-notes" id="bdNotes"></div></div>
     <button type="button" class="btn bd-back" id="bdBack">Back to the village</button>`;
   document.body.appendChild(el);BOARD.el=el;
-  $('#bdBack').onclick=boardClose;
+  $('#bdBack').onclick=boardClose;el.querySelector('img').onload=boardLayout;addEventListener('resize',()=>setTimeout(boardLayout,120));
+}
+function boardLayout(){
+  if(!BOARD.el||BOARD.el.hidden)return;const W=innerWidth,H=innerHeight,ar=BD_IMG.w/BD_IMG.h,box=BOARD.el.querySelector('.bd-img');
+  let w,h;if(W/H<ar){h=H;w=h*ar;if(w*.8>W){w=W/.8;h=w/ar}}else{h=H;w=h*ar}
+  const x=(W-w)/2,y=Math.min(0,(H-h)*.5);Object.assign(box.style,{width:w+'px',height:h+'px',left:x+'px',top:y+'px'});box.style.setProperty('--u',(w/100)+'px');
 }
 const bdEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function boardNotes(){
@@ -2904,21 +2922,21 @@ function boardNotes(){
   // nagroda dnia
   const ds=dailyState();out.push({k:'rew',pin:'g',t:'Daily reward',b:ds.can?`Day ${ds.next}: reward ${fmtGr(DAILY_REW[ds.next-1])}. Claim it!`:'Claimed. Come back tomorrow for the next one.',seal:ds.can?'Claim':'',tilt:2});
   // pojedynek dnia
-  const dd=duelDone();out.push({k:'duel',pin:'b',t:'Daily duel',b:dd?`Your score today: ${SAVE.duel.score} pts. See how the others did.`:'Everyone gets the same rolls today. Who will score the most?',seal:dd?'':'Play',tilt:-2});
+  const dd=duelDone();out.push({k:'duel',pin:'b',t:'Daily duel',b:dd?`Your score: ${SAVE.duel.score} pts. See the others.`:'Same rolls for everyone. Who will score the most?',seal:dd?'':'Play',tilt:-2});
   // zadania
   const Q=questFresh(),all=[...Q.tasks,...Q.wtasks],ready=all.filter(q=>q.p>=q.g&&!q.c).length,left=all.filter(q=>q.p<q.g).length;
-  out.push({k:'q',pin:'r',t:'Quests',b:ready?`Completed quests waiting for a reward: ${ready}.`:left?`To do: ${left}. Each one pays coins.`:'All done. New quests tomorrow.',seal:ready?String(ready):'',tilt:1.5});
+  out.push({k:'q',pin:'r',t:'Quests',b:ready?`Rewards to claim: ${ready}.`:left?`To do: ${left}. Each one pays coins.`:'All done. New ones tomorrow.',seal:ready?String(ready):'',tilt:1.5});
   // turniej
-  let tb='Every Sunday at 8 pm. Entry 500 gr.';try{tWatch();if(TS_.T){tb=`${tWhen(TS_.T)}. Pot ${fmtGr(tPot(TS_.data))}.`+(tReg()?' You\'re signed up.':' Sign up at the Town hall.')}}catch(e){}
+  let tb='Every Sunday at 8 pm. Entry 500 gr.';try{tWatch();if(TS_.T){tb=`${tWhen(TS_.T)}. Pot ${fmtGr(tPot(TS_.data))}.`+(tReg()?' You\'re signed up.':'')}}catch(e){}
   out.push({k:'tourn',pin:'g',t:'Tavern Tournament',b:tb,seal:'',tilt:-.8});
   return out;
 }
 function boardRender(){
   const box=$('#bdNotes');if(!box)return;
-  box.innerHTML=boardNotes().map(n=>`<button type="button" class="bd-note${n.wide?' wide':''}" data-k="${n.k}" style="--r:${n.tilt}deg"><i class="bd-pin ${n.pin}"></i><b>${bdEsc(n.t)}</b><span>${bdEsc(n.b)}</span>${n.seal?`<em class="bd-seal">${bdEsc(n.seal)}</em>`:''}</button>`).join('');
-  box.querySelectorAll('.bd-note').forEach(b=>b.onclick=()=>boardTap(b.dataset.k));
+  box.innerHTML=boardNotes().map(n=>`<div role="button" tabindex="0" class="bd-note${n.wide?' wide':''}" data-k="${n.k}" style="--r:${n.tilt}deg"><i class="bd-pin ${n.pin}"></i><b>${bdEsc(n.t)}</b><span>${bdEsc(n.b)}</span>${n.seal?`<em class="bd-seal">${bdEsc(n.seal)}</em>`:''}</div>`).join('');
+  box.querySelectorAll('.bd-note').forEach(b=>{b.onclick=()=>boardTap(b.dataset.k);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();boardTap(b.dataset.k)}}});
 }
-function boardOpen(){boardBuild();BOARD.el.hidden=false;document.body.classList.add('inboard');boardRender();heraldMarkRead();try{sfxUI()}catch(e){}try{vBadges()}catch(e){}}
+function boardOpen(){boardBuild();BOARD.el.hidden=false;document.body.classList.add('inboard');boardLayout();boardRender();heraldMarkRead();try{sfxUI()}catch(e){}try{vBadges()}catch(e){}}
 function boardClose(){if(!BOARD.el)return;BOARD.el.hidden=true;document.body.classList.remove('inboard');try{vBadges()}catch(e){}}
 function questSection(sec){questRender();try{duelCard()}catch(e){}const o=$('#questOv');o.dataset.sec=sec;o.classList.add('show');o.querySelector('.sheet').scrollTop=0}
 function boardTap(k){
