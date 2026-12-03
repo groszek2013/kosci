@@ -177,7 +177,7 @@ body.vil .hud,body.vil .msgrow,body.vil .acts,body.vil #coach,body.vil #claimBtn
 .rk b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk small{display:block;color:var(--mute);font-size:12px}.rk .v{text-align:right;font:400 24px/1 "Pirata One",serif;color:var(--gold)}.rk .v small{font:600 11px "Alegreya Sans";color:var(--mute)}.rk.me b{color:var(--me)}
 
 #vPaint{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:#1a120a}
-#vPaint .vp-bg{position:absolute;inset:-40px;background:url(v/village.jpg) center/cover;filter:blur(24px) brightness(.55)}
+#vPaint .vp-bg{position:absolute;inset:-40px;background:url(v/wioska-ratusz.jpg) center/cover;filter:blur(24px) brightness(.55)}
 #vPaint .vp-img{position:absolute;pointer-events:auto}#vPaint img{width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
 #vPaint .vp-tint{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:0;transition:opacity 1s}
 #vPaint[data-tod=dusk] .vp-tint{opacity:.62;background:linear-gradient(#b8704a,#d89060 40%,#c0805a)}#vPaint[data-tod=dusk] img{filter:saturate(1.05) brightness(.95)}
@@ -774,7 +774,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.46';
+const VERSION='1.47';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -2401,7 +2401,7 @@ const PICON={hall:'<path d="M10 2h4v4h-4zM12 6v2M3 12l9-4 9 4v9H3zM8 21v-5h3v5M1
 function vPaintInit(){
   const V=VIL;V.paint=true;V.ready=true;V.bld={};
   const box=document.getElementById('village');document.body.classList.add('painted');
-  const wrap=document.createElement('div');wrap.id='vPaint';wrap.innerHTML=`<div class="vp-bg"></div><div class="vp-img"><img alt="Wioska" src="v/village.jpg"><div class="vp-tint"></div><div class="vp-fx"></div></div>`;box.insertBefore(wrap,box.firstChild);
+  const wrap=document.createElement('div');wrap.id='vPaint';wrap.innerHTML=`<div class="vp-bg"></div><div class="vp-img"><img alt="Wioska" src="v/wioska-ratusz.jpg"><div class="vp-tint"></div><div class="vp-fx"></div></div>`;box.insertBefore(wrap,box.firstChild);
   const img=wrap.querySelector('img'),fx=wrap.querySelector('.vp-fx');
   // efekty: dym, ogień, latarnie
   const smoke=[[.154,.383],[.462,.362],[.893,.377]],fire=[[.17,.458,1]],lamps=[[.629,.538],[.685,.538]];
