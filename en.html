@@ -134,6 +134,19 @@ table.stats td{font-size:15px}
 
 #start .sheet:not([data-b="karczma"]) [data-in="karczma"],#start .sheet:not([data-b="poczta"]) [data-in="poczta"],#start .sheet:not([data-b="kronika"]) [data-in="kronika"],#start .sheet:not([data-b="chata"]) [data-in="chata"],#start .sheet [data-in="bazar"],#start .sheet [data-in="tablica"]{display:none!important}
 #start{background:#0008}
+#herald{position:absolute;left:50%;top:66px;transform:translateX(-50%);z-index:6;width:min(92%,420px);display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;
+ background:linear-gradient(170deg,#f2e2bd,#dcc492 60%,#cfb27a);color:#3a2410;border:1.5px solid #6a4a22;border-radius:8px;padding:7px 12px;box-shadow:0 6px 14px #000a,inset 0 0 14px #8a5a2244;font:500 14px/1.25 "Alegreya Sans",sans-serif}
+#herald svg{flex:none;width:26px;height:26px;color:#7a2a12}#herald small{display:block;font:400 15px/1 "Pirata One",serif;color:#7a2a12;margin-bottom:2px}#herald b{font-weight:700}
+#herald.new{animation:hnew 1.2s ease}@keyframes hnew{0%{transform:translateX(-50%) scale(.85);opacity:0}40%{transform:translateX(-50%) scale(1.04);opacity:1}100%{transform:translateX(-50%) scale(1)}}
+body:not(.vil) #herald{display:none}
+.sheet.tourn{max-width:520px}.twhen{text-align:center;color:var(--gold);font-weight:700;margin:-4px 0 4px;text-transform:capitalize}.tpot{text-align:center;font-size:13.5px;color:var(--mute);margin-bottom:10px}.tpot b{color:var(--ink);font-size:16px}
+.tstat{text-align:center;font-size:16px;margin:6px 0 10px}.tlist{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.tlist span{background:#00000040;border:1px solid #efe4cc22;border-radius:8px;padding:5px 9px;font-size:14px}.tlist span.me{border-color:var(--gold);color:var(--gold)}.tlist em{color:var(--mute)}
+.tko{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;background:#00000040;border:1px solid #efe4cc22;border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:14px}.tko span:last-child{text-align:right}.tko i{font-style:normal;color:var(--mute);font-weight:700}.tko .w{color:var(--gold);font-weight:800}.tko .me{text-decoration:underline}
+.tfin .tko{border-color:var(--gold);background:#3a2a1060}
+.tgroups{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.tg{background:#00000040;border:1px solid #efe4cc22;border-radius:10px;padding:8px}.tg>b{display:block;font:400 18px/1 "Pirata One",serif;color:var(--gold);margin-bottom:4px}.tg div{display:flex;justify-content:space-between;gap:6px;font-size:13px;padding:2px 0}.tg div span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tg div.me span{color:var(--me);font-weight:700}.tg div.w span{color:var(--gold);font-weight:800}.tg em{font-style:normal;color:var(--mute)}
+.trules{margin:6px 0 4px;font-size:13.5px;color:var(--mute)}.trules summary{cursor:pointer;color:var(--ink);font-weight:700;min-height:36px;display:flex;align-items:center}.trules p{margin:6px 0}
+.tact{display:grid;gap:8px;margin-top:8px}.tact .btn{width:100%}.acctmsg.ok{color:var(--me)}
+
 body.vil .hud,body.vil .msgrow,body.vil .acts,body.vil #coach,body.vil #claimBtn,body.vil #shoutList,body.vil .bubs{visibility:hidden!important}
 #vLoad{position:absolute;inset:0;z-index:5;background:radial-gradient(circle at 50% 40%,#3a2614,#120b06 70%);display:flex;align-items:center;justify-content:center;pointer-events:auto;transition:opacity .6s}#vLoad.hide{opacity:0;pointer-events:none}
 .vl-in{text-align:center;width:min(80vw,320px)}.vl-in b{display:block;font:400 42px/1 "Pirata One",serif;color:var(--gold);text-shadow:0 3px 10px #000}.vl-in small{display:block;margin:10px 0 18px;color:var(--mute);font:700 15px "Alegreya Sans"}.vl-bar{height:10px;border-radius:6px;background:#00000080;border:1px solid #c9a04a66;overflow:hidden}.vl-bar i{display:block;height:100%;width:3%;background:linear-gradient(90deg,#c8902a,#f3d27a);transition:width .5s ease-out}
@@ -274,6 +287,7 @@ body.painted .vhint{color:#3a2410;background:linear-gradient(170deg,#f2e2bdee,#d
   <button data-in="poczta" class="btn p" id="rankBtn" type="button">Player ranking<small>Most online wins, all players</small></button>
   <button data-in="poczta" class="btn p" id="friendsBtn" type="button" style="position:relative">Friends<small>List, game invites</small><span id="frBadge" class="badge" hidden>0</span></button>
   <button data-in="tablica" class="btn p" id="questBtn" type="button" style="position:relative">Daily reward and quests<span id="qBadge" class="badge" hidden>0</span></button>
+  <button data-in="kronika" class="btn p" id="tournBtn" type="button">Tavern Tournament<small>Every Sunday at 8 pm · entry 500 gr</small></button>
   <button data-in="kronika" class="btn p" id="achBtn" type="button">Achievements</button>
   <button data-in="kronika" class="btn p" id="statBtn" type="button">Statistics</button>
   <button data-in="kronika" class="btn p" id="kronProf" type="button">My profile<small>Your results and medals</small></button>
@@ -294,6 +308,7 @@ body.painted .vhint{color:#3a2410;background:linear-gradient(170deg,#f2e2bdee,#d
 </div></div>
 <div id="village" hidden>
  <div class="vtop"><div class="purse"><svg class="pouch" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="pch" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="#b07a44"/><stop offset=".6" stop-color="#7a4a24"/><stop offset="1" stop-color="#4a2a12"/></radialGradient><linearGradient id="pcg" x1="0" x2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#b8862a"/></linearGradient></defs><path d="M17 15c-7 6-11 13-11 19 0 7 7 10 18 10s18-3 18-10c0-6-4-13-11-19z" fill="url(#pch)" stroke="#2e1a0a" stroke-width="1.5"/><path d="M15 9c3 2 5 2 9 2s6 0 9-2l-2 7H17z" fill="#8a5a2e" stroke="#2e1a0a" stroke-width="1.5" stroke-linejoin="round"/><path d="M16 16c4 1.5 12 1.5 16 0" stroke="#d8b46a" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M31 16c3 1 5 3 5 5" stroke="#d8b46a" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="36" cy="22" r="1.8" fill="#d8b46a"/><path d="M14 30c1 4 4 7 8 8" stroke="#ffffff22" stroke-width="2" fill="none" stroke-linecap="round"/><g transform="translate(33 34)"><ellipse rx="8" ry="8" fill="url(#pcg)" stroke="#6a4a10" stroke-width="1.2"/><ellipse rx="5.2" ry="5.2" fill="none" stroke="#8a6418" stroke-width="1"/><path d="M-2.5 -2.5h5M0 -2.5v5" stroke="#7a5612" stroke-width="1.4"/></g></svg><span><small>Purse</small><b id="wallet"></b></span></div><button type="button" id="vAcct" class="vchip"></button></div>
+ <button type="button" id="herald" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 13v6h4l9 6V7l-9 6z" fill="currentColor"/><path d="M16 7l12-4v26l-12-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg><span><small>The herald announces</small><b id="heraldT"></b></span></button>
  <div id="vLabels"></div>
  <div id="vLoad"><div class="vl-in"><b>Tavern Dice</b><small>The village is waking up…</small><div class="vl-bar"><i id="vLoadBar"></i></div></div></div>
  <p class="vhint" id="vHint">Tap a building to enter</p>
@@ -334,6 +349,14 @@ body.painted .vhint{color:#3a2410;background:linear-gradient(170deg,#f2e2bdee,#d
  <div class="two"><button type="button" class="btn" id="prepBack" style="background:#2b1e14;color:var(--ink)">Back</button><button type="button" class="btn s" id="prepGo">Play</button></div>
 </div></div>
 
+<div class="ov" id="tournOv"><div class="sheet tourn">
+ <h2>Tavern Tournament</h2>
+ <p class="twhen" id="tWhen"></p>
+ <p class="tpot" id="tPot"></p>
+ <div id="tBody"></div>
+ <div class="tact" id="tAct"></div>
+ <button class="btn p" id="closeTourn" type="button" style="width:100%;margin-top:12px">Back</button>
+</div></div>
 <div class="ov" id="shop"><div class="sheet shop">
  <h2 id="shopT">Market</h2>
  <p class="purse" style="text-align:center">Purse: <b id="shopWallet"></b></p>
@@ -739,7 +762,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.51';
+const VERSION='1.52';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -1111,10 +1134,10 @@ function setFor(p){
 }
 function applySetFor(p){const s=setFor(p);D.forEach((d,i)=>{d.w=s[i].w;applyStyle(d,s[i].style)})}
 /* ================= LOGIKA GRY ================= */
-let S,MODE='ai',LNAMES=['Player 1','Player 2'];
+let S,MODE='ai',LNAMES=['Player 1','Player 2'];let TOURN=null; // mecz turniejowy z botem (k3d_tourn.js)
 const ME=()=>MODE==='online'&&ON?ON.me:0;
 const human=p=>MODE==='local'||(MODE==='online'?!!ON&&p===ON.me:p===0);
-const NM=p=>MODE==='local'?LNAMES[p]:MODE==='online'?((ON&&ON.players[p]&&ON.players[p].nick)||'Player '+(p+1)):(p?'Innkeeper':(NICK||'You'));
+const NM=p=>MODE==='local'?LNAMES[p]:MODE==='online'?((ON&&ON.players[p]&&ON.players[p].nick)||'Player '+(p+1)):(p?(typeof TOURN!=='undefined'&&TOURN?TOURN.bot:'Innkeeper'):(NICK||'You'));
 const active=()=>S.dice.filter(d=>!d.kept);
 const selVals=()=>S.dice.filter(d=>d.sel&&!d.kept).map(d=>d.v);
 function msg(t,bad){const m=$('#msg');m.textContent=t;m.classList.toggle('bad',!!bad)}
@@ -1191,8 +1214,9 @@ async function bank(){
     await wait(900);
     $('#endT').textContent=MODE==='local'?`${NM(p)} wins!`:MODE==='online'?(p===ON.me?'You won!':`${NM(p)} wins`):(p?NM(1)+' wins':'You won!');
     $('#endP').textContent=(MODE!=='ai'?`${S.scores[p]} to ${S.scores[1-p]}. ${NM(1-p)} buys a round.`:(p?`${S.scores[1]} to ${S.scores[0]}. Dice can be spiteful.`:`${S.scores[0]} to ${S.scores[1]}. ${NM(1)} buys a round.`))+money;
-    $('#end').classList.add('show');return;
+    $('#end').classList.add('show');if(typeof tGameOver==='function')tGameOver(p);return;
   }
+  if(typeof tLiveBank==='function')tLiveBank();
   await wait(1300);nextTurn();
 }
 function nextTurn(){
@@ -1305,7 +1329,7 @@ async function aiTurn(){
 function newGame(){
   if(typeof villageHide==='function')villageHide();
   if(S&&S.busy&&S.phase!=='over')return;
-  S={scores:[0,0],cur:0,turn:0,dice:D,phase:'start',target:TUT||MODE==='daily'?Infinity:MODE==='online'&&ON?ON.target:SAVE.target,busy:false,stake:MODE==='ai'&&!TUT?(PENDING.stake||0):0,diff:TUT?'easy':MODE==='ai'?SAVE.diff:'normal'};PENDING.stake=0;if($('#coach').hidden===!!TUT){$('#coach').hidden=!TUT;setTimeout(fit,0)}
+  S={scores:[0,0],cur:0,turn:0,dice:D,phase:'start',target:TUT||MODE==='daily'?Infinity:MODE==='online'&&ON?ON.target:MODE==='ai'&&typeof TOURN!=='undefined'&&TOURN?T_TARGET:SAVE.target,busy:false,stake:MODE==='ai'&&!TUT?(PENDING.stake||0):0,diff:TUT?'easy':MODE==='ai'&&!(typeof TOURN!=='undefined'&&TOURN)?SAVE.diff:'normal'};PENDING.stake=0;if($('#coach').hidden===!!TUT){$('#coach').hidden=!TUT;setTimeout(fit,0)}
   $('#c0 h3').textContent=NM(0);$('#c1 h3').textContent=NM(1);
   $('#d1').textContent=MODE==='ai'?DIFF[S.diff].name.toLowerCase():'';applySetFor(0);
   clearTable();$('#end').classList.remove('show');$('#menu').classList.remove('show');endReset();render();
@@ -1321,7 +1345,7 @@ $('#rollBtn').addEventListener('click',async()=>{
   const ok=await roll();if(ok){S.busy=false;render()}
 });
 $('#bankBtn').addEventListener('click',()=>{if(!human(S.cur)||S.busy||S.phase!=='pick'||scoreOf(selVals())<=0)return;if(MODE==='online'){S.busy=true;render();ON.myAct=Date.now();emit({a:'bank',sel:selIdx()});return}S.busy=true;bank()});
-const replay=()=>{if(MODE==='daily'){startDaily();return}if(MODE==='online'){if(ON&&ON.over){if(ON.stake>SAVE.gr)return;ON.ref.child('rematch/'+ON.me).set(true).catch(e=>rmStatus('Failed: '+errTxt(e)));ON.rm=Object.assign({},ON.rm,{[ON.me]:true});rematchUI();return}onlineLeave();showStart();openRoom();return}if(S&&S.busy&&S.phase!=='over')return;if(MODE==='ai')openPrep();else newGame()};
+const replay=()=>{if((MODE==='ai'&&typeof TOURN!=='undefined'&&TOURN)||(MODE==='online'&&ON&&ON.tourn)){tBackToTourn();return}if(MODE==='daily'){startDaily();return}if(MODE==='online'){if(ON&&ON.over){if(ON.stake>SAVE.gr)return;ON.ref.child('rematch/'+ON.me).set(true).catch(e=>rmStatus('Failed: '+errTxt(e)));ON.rm=Object.assign({},ON.rm,{[ON.me]:true});rematchUI();return}onlineLeave();showStart();openRoom();return}if(S&&S.busy&&S.phase!=='over')return;if(MODE==='ai')openPrep();else newGame()};
 $('#newBtn').addEventListener('click',replay);
 $('#again').addEventListener('click',replay);
 document.addEventListener('click',e=>{if(e.target.closest('.btn,.tabs button,.seg button,.chips button,.xclose,#shoutBtn,#menuBtn'))sfxUI()},true);
@@ -1677,7 +1701,7 @@ function walletRender(){
   const today=new Date().toISOString().slice(0,10),lb=$('#loanBtn');lb.hidden=!(SAVE.gr<10&&SAVE.loanDay!==today);
 }
 $('#loanBtn').addEventListener('click',()=>{SAVE.gr+=50;SAVE.loanDay=new Date().toISOString().slice(0,10);stat('loans');saveGame();checkAch();walletRender()});
-function showStart(){$('#endMenu').textContent='Main menu';walletRender();TUT=false;if(!$('#coach').hidden){$('#coach').hidden=true;setTimeout(fit,0)}D.forEach(d=>d.hint=false);$('#end').classList.remove('show');$('#menu').classList.remove('show');$('#localForm').hidden=true;$('#start .sheet').classList.remove('lf');$('#modes').hidden=false;$('#start').classList.remove('show');villageShow()}
+function showStart(){if(typeof TOURN!=='undefined')TOURN=null;$('#endMenu').textContent='Main menu';walletRender();TUT=false;if(!$('#coach').hidden){$('#coach').hidden=true;setTimeout(fit,0)}D.forEach(d=>d.hint=false);$('#end').classList.remove('show');$('#menu').classList.remove('show');$('#localForm').hidden=true;$('#start .sheet').classList.remove('lf');$('#modes').hidden=false;$('#start').classList.remove('show');villageShow()}
 function startMode(m){if(m!=='tut')TUT=false;else{TUT={};m='ai'}MODE=m;$('#start').classList.remove('show');$('#prep').classList.remove('show');S=null;newGame()}
 /* przygotowanie partii z karczmarzem: poziom i zakład */
 const PENDING={stake:0};
@@ -1838,7 +1862,7 @@ async function applyEv(e){
       const won=winner===ON.me;if(won){SAVE.gr+=ON.stake*2;stat('onlineWins');stat('grEarned',ON.stake)}else{stat('onlineLosses');stat('grLost',ON.stake)}stat('onlineGames');saveGame();checkAch();
       $('#endT').textContent=won?'You won!':`${NM(winner)} wins`;
       $('#endP').textContent=(e.a==='resign'?(won?`${NM(e.by)} resigned the game.`:'You resigned the game.'):(won?'Your opponent didn\'t respond, you win by walkover.':'You lost by walkover.'))+(ON.stake?(won?` You take the pot: ${fmtGr(ON.stake*2)}.`:` You lose ${fmtGr(ON.stake)}.`):'');
-      h2hRec(won);onlineFinish(winner);$('#end').classList.add('show');rematchUI();break}
+      h2hRec(won);onlineFinish(winner);$('#end').classList.add('show');if(typeof tGameOver==='function')tGameOver(winner);rematchUI();break}
   }
 }
 function onlineRoll(){
@@ -1913,7 +1937,7 @@ setInterval(()=>{if($('#questOv').classList.contains('show'))questRender();else 
 function rmStatus(t){const el=$('#rmStatus');el.hidden=!t;el.textContent=t||''}
 function endReset(){const b=$('#again');b.disabled=false;b.textContent='Again';rmStatus('')}
 function rematchUI(){
-  if(MODE!=='online'||!ON||!ON.over)return;const v=ON.rm||{},me=ON.me,opp=1-me,b=$('#again');
+  if(MODE!=='online'||!ON||!ON.over)return;if(ON.tourn){const b=$('#again');b.disabled=false;b.textContent='Back to the tournament';rmStatus('');return}const v=ON.rm||{},me=ON.me,opp=1-me,b=$('#again');
   if(ON.oppLeft){b.disabled=true;b.textContent='Rematch';rmStatus(`${NM(opp)} left the room.`);return}
   if(ON.stake>SAVE.gr){b.disabled=true;b.textContent='Rematch';rmStatus(`For a rematch you need ${fmtGr(ON.stake)}, and you have ${fmtGr(SAVE.gr)}.`);return}
   b.disabled=!!v[me];b.textContent=v[me]?'Waiting for an opponent…':v[opp]?'Accept rematch':'Rematch';
@@ -2068,7 +2092,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
 /* stały przycisk X w oknach z przewijaniem */
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
-const XCLOSE={rankOv:'#closeRank',questOv:'#closeQuest',profOv:'#closeProf',friendsOv:'#closeFriends',achOv:'#closeAch',statOv:'#closeStat',shop:'#closeShop',menu:'#closeMenu',settings:'#closeSettings',prep:'#prepBack'};
+const XCLOSE={tournOv:'#closeTourn',rankOv:'#closeRank',questOv:'#closeQuest',profOv:'#closeProf',friendsOv:'#closeFriends',achOv:'#closeAch',statOv:'#closeStat',shop:'#closeShop',menu:'#closeMenu',settings:'#closeSettings',prep:'#prepBack'};
 for(const [ov,btn] of Object.entries(XCLOSE)){const sh=document.querySelector('#'+ov+' .sheet');if(!sh)continue;
   const bar=document.createElement('div');bar.className='xbar';bar.innerHTML='<button type="button" class="xclose" aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>';
   bar.querySelector('button').onclick=()=>document.querySelector(btn).click();sh.prepend(bar)}
@@ -2152,7 +2176,7 @@ const BLD_INFO={
   bazar:{name:'Market',sub:'Buy dice, boards, tables'},
   tablica:{name:'Notice board',sub:'Daily reward and quests'},
   poczta:{name:'Inn',sub:'Friends and online play',title:'The Wanderer\'s Inn',tag:'Players from all over the realm gather here. Play with friends or see who rules the ranking.'},
-  kronika:{name:'Town hall',sub:'Achievements, stats',title:'Town hall chronicle',tag:'Every win of yours is recorded here.'},
+  kronika:{name:'Town hall',sub:'Tournament, achievements, stats',title:'Town hall chronicle',tag:'Every win of yours is recorded here.'},
   chata:{name:'Your cottage',sub:'Chest, account, settings',title:'Your cottage',tag:'Here you keep your dice, boards and tables. Your account and settings are here too.'}
 };
 function openBuilding(b){
@@ -2407,6 +2431,232 @@ $('#rankBtn').addEventListener('click',async()=>{
     rankShow('Player ranking',`Online games won, all players. Your place: ${pos} z ${rows.length}.`,rows.slice(0,50).concat(pos>50?[rows[pos-1]]:[]));
   }catch(e){rankShow('Player ranking',/permission/i.test(String(e&&(e.code||e.message)))?'The all-players ranking needs one extra line in the Firebase rules (".read" on "pub").':'Couldn\'t load the ranking: '+errTxt(e),[])}
 });
+
+/* ================= TURNIEJ W KARCZMIE + HEROLD =================
+   Co niedzielę o 20:00 (czas polski). 16 miejsc, wpisowe 500 gr.
+   4 grupy po 4 (każdy z każdym, 3 rundy), zwycięzcy grup -> 2 półfinały -> finał.
+   Puste miejsca i nieobecnych zastępują boty. Pula: 1. 60%, 2. 25%, półfinaliści po 7,5%.
+   Rundy mają stały harmonogram (po 10 minut), więc wszystkie telefony wiedzą, co i kiedy się dzieje.
+   Dane: tourn/{tid}/reg/{uid}, here/{uid}, draw, m/{mid}, live/{mid}. */
+const T_FEE=500,T_SEATS=16,T_ROUND=window.__tRound||10*60000,T_TARGET=1500;
+const T_ROUNDS=[{k:'r1',n:'Groups, round 1'},{k:'r2',n:'Groups, round 2'},{k:'r3',n:'Groups, round 3'},{k:'sf',n:'Semi-finals'},{k:'f',n:'Final'}];
+const T_BOTS=['Bartek','Kuno','Wenceslas','Zbyszko','Hanusz','Radek','Jarosz','Bogusz','Ottokar','Mikesz','Wit','Jaszko','Dobek','Sobek','Lutek','Marcin'];
+const T_PAIRS=[[[0,1],[2,3]],[[0,2],[1,3]],[[0,3],[1,2]]];
+const TS_={tid:null,T:0,data:{},ref:null,off:null,beat:0,offset:0,shownRound:null,her:null,herOn:false};
+
+/* ---------- czas (Europa/Warszawa) ---------- */
+function tWawParts(t){const f=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Warsaw',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',weekday:'short',hourCycle:'h23'});
+  const o={};f.formatToParts(new Date(t)).forEach(p=>o[p.type]=p.value);return {y:+o.year,m:+o.month,d:+o.day,h:+o.hour%24,mi:+o.minute,wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(o.weekday)}}
+function tWawTs(y,m,d,h,mi){let t=Date.UTC(y,m-1,d,h,mi);for(let i=0;i<2;i++){const p=tWawParts(t);t-=Date.UTC(p.y,p.m-1,p.d,p.h,p.mi)-Date.UTC(y,m-1,d,h,mi)}return t}
+const tNow=()=>Date.now()+(TS_.offset||0);
+function tCurrent(){
+  if(window.__tOverride)return window.__tOverride;
+  const now=tNow(),p=tWawParts(now);let add=(7-p.wd)%7;
+  let T=tWawTs(p.y,p.m,p.d+add,20,0);if(now>T+60*60000)T=tWawTs(p.y,p.m,p.d+add+7,20,0);
+  const q=tWawParts(T);return {tid:`${q.y}-${String(q.m).padStart(2,'0')}-${String(q.d).padStart(2,'0')}`,T};
+}
+const tWhen=T=>new Date(T).toLocaleString('en-US',{weekday:'long',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
+const tLeft=ms=>{ms=Math.max(0,ms);const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000);return h>=24?`${Math.floor(h/24)} d ${h%24} h`:h?`${h} h ${m} min`:`${m}:${String(s).padStart(2,'0')}`};
+
+/* ---------- losowanie deterministyczne ---------- */
+function tRng(seed){let h=SHA(seed),p=0;return ()=>{if(p>=56){h=SHA(h);p=0}const v=parseInt(h.substr(p,8),16)/4294967296;p+=8;return v}}
+function tSim(seed){ // partia bot kontra bot, ta sama na każdym telefonie
+  const r=tRng('sim:'+seed),sc=[0,0];let cur=0,guard=0;
+  while(sc[0]<T_TARGET&&sc[1]<T_TARGET&&guard++<400){let turn=0,n=6;
+    for(;;){const vals=Array.from({length:n},()=>1+Math.floor(r()*6)),op=options(vals);if(!op.length){turn=0;break}
+      let best=op[0];for(const o of op){const lf=n-o.idx.length;if(o.score+(lf||6)*40>best.score+((n-best.idx.length)||6)*40)best=o}
+      turn+=best.score;n-=best.idx.length;if(!n)n=6;if(sc[cur]+turn>=T_TARGET||turn>=350||(n<=2&&turn>=250))break}
+    sc[cur]+=turn;cur=1-cur}
+  return {w:sc[0]>=sc[1]?0:1,s:sc};
+}
+function tRoomCode(tid,mid){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',h=SHA('room:'+tid+':'+mid);let s='';for(let i=0;i<5;i++)s+=A[parseInt(h.substr(i*2,2),16)%32];return s}
+
+/* ---------- struktura turnieju ---------- */
+function tMatches(draw,M){ // lista meczów z graczami (sloty), o ile znani
+  const out=[];
+  for(let g=0;g<4;g++)T_PAIRS.forEach((pr,ri)=>pr.forEach(([a,b],j)=>out.push({mid:`g${g}r${ri+1}${'ab'[j]}`,round:ri,g,a:g*4+a,b:g*4+b})));
+  const gw=[0,1,2,3].map(g=>tGroupWinner(draw,M,g));
+  out.push({mid:'sf0',round:3,a:gw[0],b:gw[1]},{mid:'sf1',round:3,a:gw[2],b:gw[3]});
+  const w=mid=>{const r=M[mid];if(!r)return null;const m=out.find(x=>x.mid===mid);return r.w===0?m.a:m.b};
+  out.push({mid:'f',round:4,a:w('sf0'),b:w('sf1')});
+  return out;
+}
+function tTable(draw,M,g){
+  const rows=[0,1,2,3].map(i=>({slot:g*4+i,w:0,d:0,p:0}));
+  T_PAIRS.forEach((pr,ri)=>pr.forEach(([a,b],j)=>{const r=M[`g${g}r${ri+1}${'ab'[j]}`];if(!r)return;const A=rows[a],B=rows[b];A.p++;B.p++;
+    if(r.w===0)A.w++;else B.w++;const s=r.s||[0,0];A.d+=s[0]-s[1];B.d+=s[1]-s[0]}));
+  return rows.sort((x,y)=>y.w-x.w||y.d-x.d||(SHA(draw.seed+x.slot)<SHA(draw.seed+y.slot)?-1:1));
+}
+function tGroupWinner(draw,M,g){for(let ri=1;ri<=3;ri++)for(const j of 'ab')if(!M[`g${g}r${ri}${j}`])return null;return tTable(draw,M,g)[0].slot}
+const tSlot=(draw,i)=>i==null?null:draw.slots[i];
+const tName=(draw,i)=>{const s=tSlot(draw,i);return !s?'?':s.bot?s.bot+' (bot)':s.nick};
+const tIsBot=(draw,i)=>{const s=tSlot(draw,i);return !s||!!s.bot};
+const tMySlot=draw=>USER&&draw?draw.slots.findIndex(s=>s&&s.uid===USER.uid):-1;
+const tRoundWin=(T,ri)=>[T+ri*T_ROUND,T+(ri+1)*T_ROUND];
+function tPhase(){const {T}=TS_,now=tNow(),D=TS_.data;if(D.draw&&D.draw.cancelled)return 'cancelled';if(!D.draw)return now<T?'reg':'lock';
+  const ri=Math.floor((now-T)/T_ROUND);if(ri>=5||(D.m&&D.m.f))return 'over';return 'r'+Math.max(0,ri)}
+
+/* ---------- Firebase ---------- */
+function tWatch(){
+  const c=tCurrent();if(!fbDb)return;
+  if(TS_.tid===c.tid&&TS_.ref)return;
+  if(TS_.off)TS_.off();TS_.tid=c.tid;TS_.T=c.T;TS_.data={};TS_.ref=fbDb.ref('tourn/'+c.tid);
+  const on=s=>{TS_.data=s.val()||{};tAfterData()};TS_.ref.on('value',on);TS_.off=()=>TS_.ref.off('value',on);
+  try{fbDb.ref('.info/serverTimeOffset').on('value',s=>{TS_.offset=+s.val()||0})}catch(e){}
+  if(!TS_.herOn){TS_.herOn=true;try{fbDb.ref('herald').on('value',s=>{TS_.her=s.val();heraldRender()},()=>{})}catch(e){}}
+}
+const tReg=()=>USER&&TS_.data.reg&&TS_.data.reg[USER.uid];
+async function tRegister(){
+  if(!USER||!NICK){toast('Sign in and choose a nickname to enter the tournament.');return}
+  if(tNow()>=TS_.T)return;const n=Object.keys(TS_.data.reg||{}).length;
+  if(SAVE.gr<T_FEE){toast(`The entry fee is ${fmtGr(T_FEE)}, and you have ${fmtGr(SAVE.gr)}.`);return}
+  try{await TS_.ref.child('reg/'+USER.uid).set({nick:NICK,t:TS()});SAVE.gr-=T_FEE;SAVE.tourn=SAVE.tourn||{};SAVE.tourn[TS_.tid]={paid:1};stat('grBet',T_FEE);saveGame();walletRender();toast(`You're in the tournament. Entry fee taken: ${fmtGr(T_FEE)}.`);if(n>=T_SEATS)toast('More players than seats. Sign-up order among those present at 8 pm decides.')}
+  catch(e){toast('Couldn\'t sign up: '+errTxt(e))}
+}
+async function tUnregister(){
+  if(!tReg()||tNow()>=TS_.T)return;
+  try{await TS_.ref.child('reg/'+USER.uid).remove();const st=SAVE.tourn&&SAVE.tourn[TS_.tid];if(st&&st.paid&&!st.back){SAVE.gr+=T_FEE;st.back=1;st.paid=0;saveGame();walletRender()}toast('You left the tournament. The entry fee is back in your purse.')}
+  catch(e){toast('Failed: '+errTxt(e))}
+}
+function tBeat(){ // obecność: od 15 min przed startem do końca turnieju
+  if(!tReg()||!TS_.ref)return;const now=tNow();if(now<TS_.T-15*60000||now>TS_.T+5.5*T_ROUND)return;
+  if(now-TS_.beat<20000)return;TS_.beat=now;TS_.ref.child('here/'+USER.uid).set(TS()).catch(()=>{});
+}
+async function tLock(){
+  const D=TS_.data,T=TS_.T;if(D.draw||tNow()<T)return;
+  const reg=Object.entries(D.reg||{}).sort((a,b)=>(a[1].t||0)-(b[1].t||0)),here=D.here||{};
+  const present=reg.filter(([u])=>(here[u]||0)>=T-15*60000);
+  await TS_.ref.child('draw').transaction(cur=>{if(cur)return cur;
+    if(!present.length)return {cancelled:true};
+    const seats=present.slice(0,T_SEATS).map(([uid,v])=>({uid,nick:v.nick})),extra=present.slice(T_SEATS).map(([u])=>u);
+    let b=0;while(seats.length<T_SEATS)seats.push({bot:T_BOTS[b++]});
+    const r=tRng('draw:'+TS_.tid);if(!(window.__tOverride&&window.__tOverride.noShuffle))for(let i=seats.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[seats[i],seats[j]]=[seats[j],seats[i]]}
+    return {slots:seats,seed:SHA('seed:'+TS_.tid),humans:present.length,extra}}).catch(e=>console.warn(e));
+}
+function tReport(mid,res){if(!TS_.ref)return;TS_.ref.child('m/'+mid).transaction(cur=>cur||Object.assign({t:TS()},res)).catch(()=>{})}
+function tLive(mid,s){if(TS_.ref)TS_.ref.child('live/'+mid).set({s,t:TS()}).catch(()=>{})}
+function tResolve(){ // sędzia: każdy telefon rozstrzyga to samo, zapisuje pierwszy
+  const D=TS_.data,draw=D.draw;if(!draw||draw.cancelled)return;const M=D.m||{},now=tNow(),here=D.here||{};
+  for(const m of tMatches(draw,M)){
+    if(M[m.mid]||m.a==null||m.b==null)continue;const [s0,e0]=tRoundWin(TS_.T,m.round);if(now<s0)continue;
+    const ba=tIsBot(draw,m.a),bb=tIsBot(draw,m.b);
+    if(ba&&bb){tReport(m.mid,tSim(TS_.tid+m.mid));continue}
+    if(now<e0+5000)continue; // czas rundy jeszcze trwa
+    if(ba||bb){const r=tSim(TS_.tid+m.mid);tReport(m.mid,{w:ba?0:1,s:ba?[Math.max(r.s[0],r.s[1]),Math.min(r.s[0],r.s[1])]:[Math.min(r.s[0],r.s[1]),Math.max(r.s[0],r.s[1])],auto:1});continue}
+    const L=(D.live||{})[m.mid];
+    if(L&&L.s&&L.s[0]!==L.s[1]){tReport(m.mid,{w:L.s[0]>L.s[1]?0:1,s:L.s,auto:1});continue}
+    const ha=(here[draw.slots[m.a].uid]||0)>=s0,hb=(here[draw.slots[m.b].uid]||0)>=s0;
+    tReport(m.mid,{w:ha!==hb?(ha?0:1):(parseInt(SHA(TS_.tid+m.mid).substr(0,2),16)&1),s:[0,0],auto:1});
+  }
+}
+function tPayout(){ // nagrody i zwroty wypłaca sobie każdy telefon sam, raz
+  if(!USER)return;const D=TS_.data,st=SAVE.tourn&&SAVE.tourn[TS_.tid];if(!st||!st.paid||st.done)return;
+  if(D.draw&&D.draw.cancelled){SAVE.gr+=T_FEE;st.done=1;saveGame();walletRender();toast(`The tournament didn't take place. Entry fee ${fmtGr(T_FEE)} is back in your purse.`);return}
+  const draw=D.draw;if(!draw||draw.cancelled)return;const me=tMySlot(draw);
+  if(me<0){if((draw.extra||[]).includes(USER.uid)){SAVE.gr+=T_FEE;st.done=1;saveGame();walletRender();toast(`No seats left in the tournament. Entry fee ${fmtGr(T_FEE)} is back in your purse.`)}return}
+  const M=D.m||{};if(!M.f)return;
+  const ms=tMatches(draw,M),pot=T_FEE*Object.keys(D.reg||{}).length,f=ms.find(x=>x.mid==='f'),win=M.f.w===0?f.a:f.b,second=M.f.w===0?f.b:f.a;
+  const sfl=['sf0','sf1'].map(k=>{const m=ms.find(x=>x.mid===k);return M[k].w===0?m.b:m.a});
+  const prize=me===win?Math.round(pot*.6):me===second?Math.round(pot*.25):sfl.includes(me)?Math.round(pot*.075):0;
+  st.done=1;st.prize=prize;if(prize){SAVE.gr+=prize;setTimeout(()=>coinSfx(8),300)}if(me===win)stat('tournWins');saveGame();walletRender();
+  toast(me===win?`You won the tournament! Prize: ${fmtGr(prize)}.`:prize?`Tournament over. Your prize: ${fmtGr(prize)}.`:'Tournament over. No prize this time.');
+}
+function tAfterData(){heraldRender();if($('#tournOv').classList.contains('show'))tRender();tPayout()}
+function tTick(){
+  tWatch();if(!TS_.ref)return;tBeat();const now=tNow();
+  if(!TS_.data.draw&&now>=TS_.T&&now<TS_.T+5*T_ROUND)tLock();
+  tResolve();heraldRender();if($('#tournOv').classList.contains('show'))tRender();
+  // przypomnienie, gdy zaczyna się runda z moim meczem
+  const ph=tPhase();if(ph[0]==='r'&&TS_.shownRound!==ph){TS_.shownRound=ph;const m=tMyMatch();if(m&&!m.res&&!inGameNow())toast(`${T_ROUNDS[m.round].n}: your match against ${m.opp}. Go to the Town hall and play!`)}
+}
+const inGameNow=()=>S&&S.phase&&S.phase!=='over'&&!document.body.classList.contains('vil');
+function tMyMatch(){const D=TS_.data,draw=D.draw;if(!draw||draw.cancelled)return null;const me=tMySlot(draw);if(me<0)return null;const M=D.m||{},ph=tPhase();if(ph[0]!=='r')return null;const ri=+ph[1];
+  const m=tMatches(draw,M).find(x=>x.round===ri&&(x.a===me||x.b===me));if(!m)return null;const opp=m.a===me?m.b:m.a;
+  return {mid:m.mid,round:ri,meA:m.a===me,oppSlot:opp,opp:opp==null?'?':tName(draw,opp),bot:opp!=null&&tIsBot(draw,opp),res:M[m.mid],me,a:m.a,b:m.b}}
+
+/* ---------- granie meczu ---------- */
+function tPlay(){
+  const m=tMyMatch();if(!m||m.res||m.oppSlot==null)return;const draw=TS_.data.draw;
+  $('#tournOv').classList.remove('show');$('#start').classList.remove('show');
+  if(m.bot){TOURN={tid:TS_.tid,mid:m.mid,bot:draw.slots[m.oppSlot].bot,meA:m.meA};PENDING.stake=0;startMode('ai');
+    msg(`${T_ROUNDS[m.round].n}. Your opponent: ${TOURN.bot}. Play to ${T_TARGET} pts. Roll the dice.`);return}
+  const code=tRoomCode(TS_.tid,m.mid),host=m.me<m.oppSlot;
+  tRoom(code,host,m).catch(e=>toast('Couldn\'t join the match: '+(e.message||errTxt(e))));
+}
+async function tRoom(code,host,m){
+  if(!USER||!NICK)throw new Error('Sign in and choose a nickname to play online.');
+  const ref=roomRef(code),me={uid:USER.uid,nick:NICK,skin:SAVE.skin||'ivory'};
+  $('#roomOv').classList.add('show');roomView('rmWait');$('#rmWaitT').textContent=`Tournament match against ${m.opp}. Waiting for the opponent…`;
+  if(host){await ref.transaction(cur=>cur&&cur.players?cur:{created:TS(),status:'waiting',stake:0,target:T_TARGET,tourn:{tid:TS_.tid,mid:m.mid},players:{0:me}});enterRoom(code,0)}
+  else{for(let i=0;i<40;i++){const s=await ref.once('value');const v=s.val();if(v&&v.players){const P=v.players,p1=P[1]||P['1'];if(p1&&p1.uid!==USER.uid)throw new Error('This room is already full.');if(!p1)await ref.child('players/1').set(me);enterRoom(code,1);break}await wait(1500)}
+    if(!ON)throw new Error('Your opponent hasn\'t opened the match yet. Try again in a moment.')}
+  ON.tourn={tid:TS_.tid,mid:m.mid,slots:host?[m.me,m.oppSlot]:[m.oppSlot,m.me],meA:m.meA};
+  $('#rmWaitT').textContent=`Tournament match against ${m.opp}. The game starts when you're both in the room.`;
+}
+function tGameOver(p){ // p: indeks gracza, który wygrał (0/1)
+  let mid=null,res=null;
+  if(MODE==='ai'&&TOURN){mid=TOURN.mid;const meWon=p===0;res={w:(meWon===TOURN.meA)?0:1,s:TOURN.meA?[S.scores[0],S.scores[1]]:[S.scores[1],S.scores[0]]}}
+  else if(MODE==='online'&&ON&&ON.tourn){mid=ON.tourn.mid;const ws=ON.tourn.slots[p],m=tMatches(TS_.data.draw||{slots:[]},TS_.data.m||{}).find(x=>x.mid===mid);
+    const aIsP0=m?m.a===ON.tourn.slots[0]:true;res={w:m&&ws===m.a?0:1,s:aIsP0?[S.scores[0],S.scores[1]]:[S.scores[1],S.scores[0]]}}
+  if(!mid)return false;tReport(mid,res);
+  const b=$('#again');b.disabled=false;b.textContent='Back to the tournament';$('#endMenu').textContent='Village';rmStatus('');return true;
+}
+function tLiveBank(){if(MODE==='online'&&ON&&ON.tourn&&S){const m=tMatches(TS_.data.draw||{slots:[]},TS_.data.m||{}).find(x=>x.mid===ON.tourn.mid);const aIsP0=m?m.a===ON.tourn.slots[0]:true;tLive(ON.tourn.mid,aIsP0?[S.scores[0],S.scores[1]]:[S.scores[1],S.scores[0]])}}
+function tBackToTourn(){if(MODE==='online')onlineLeave();showStart();tOpen()}
+
+/* ---------- widok ---------- */
+function tOpen(){tWatch();$('#start').classList.remove('show');$('#tournOv').classList.add('show');tRender()}
+function tRender(){
+  const D=TS_.data,T=TS_.T,now=tNow(),ph=tPhase(),regs=Object.entries(D.reg||{}).sort((a,b)=>(a[1].t||0)-(b[1].t||0)),pot=T_FEE*regs.length,mine=!!tReg();
+  $('#tWhen').textContent=tWhen(T);
+  $('#tPot').innerHTML=`Pot: <b>${fmtGr(pot)}</b> · 1st place ${fmtGr(Math.round(pot*.6))} · 2nd place ${fmtGr(Math.round(pot*.25))} · semi-finals ${fmtGr(Math.round(pot*.075))}`;
+  const body=$('#tBody'),act=$('#tAct');let h='',a='';
+  if(ph==='reg'||ph==='lock'){
+    h+=`<p class="tstat">${ph==='reg'?'Sign-ups open. Starts in <b>'+tLeft(T-now)+'</b>':'Drawing groups…'}</p>`;
+    if(mine&&now>=T-15*60000)h+='<p class="acctmsg ok">You\'re checked in. Keep the game open, it starts on time.</p>';
+    h+=`<p class="lbl">Signed up (${regs.length}/${T_SEATS})</p><div class="tlist">${regs.length?regs.map(([u,v],i)=>`<span class="${USER&&u===USER.uid?'me':''}">${i+1}. ${esc(v.nick)}</span>`).join(''):'<em>Nobody yet. Be the first!</em>'}</div>`;
+    if(ph==='reg')a=mine?`<button type="button" class="btn p" id="tUnreg">Leave (refund ${fmtGr(T_FEE)})</button>`:`<button type="button" class="btn s" id="tReg">Sign up (${fmtGr(T_FEE)})</button>`;
+  }else if(ph==='cancelled'){h+='<p class="tstat">Nobody showed up at the start, so the tournament didn\'t take place. Entry fees were returned.</p>'}
+  else{
+    const draw=D.draw,M=D.m||{},ms=tMatches(draw,M),me=tMySlot(draw);
+    if(ph==='over'&&M.f){const f=ms.find(x=>x.mid==='f'),w=M.f.w===0?f.a:f.b;h+=`<p class="tstat">Tournament winner: <b>${esc(tName(draw,w))}</b></p>`}
+    else if(ph[0]==='r'){const ri=+ph[1],[,e]=tRoundWin(T,ri);h+=`<p class="tstat">${T_ROUNDS[ri].n} · time left <b>${tLeft(e-now)}</b></p>`;
+      const m=tMyMatch();if(m){if(m.res)h+=`<p class="acctmsg">${m.res.w===(m.meA?0:1)?'You won this match.':'You lost this match.'} Wait for the next round.</p>`;
+        else if(m.oppSlot==null)h+='<p class="acctmsg">Waiting for your opponent from the other group.</p>';
+        else a=`<button type="button" class="btn s" id="tPlay">Play: ${esc(m.opp)}</button>`}}
+    // faza pucharowa
+    const ko=k=>{const m=ms.find(x=>x.mid===k),r=M[k];const n=i=>i==null?'?':esc(tName(draw,i));const cls=i=>(r&&((r.w===0?m.a:m.b)===i)?'w':'')+(i===me?' me':'');
+      return `<div class="tko"><span class="${cls(m.a)}">${n(m.a)}</span><i>${r?r.s[0]+' : '+r.s[1]:'vs'}</i><span class="${cls(m.b)}">${n(m.b)}</span></div>`};
+    h+=`<p class="lbl">Semi-finals and final</p>${ko('sf0')}${ko('sf1')}<div class="tfin">${ko('f')}</div>`;
+    h+='<p class="lbl">Grupy</p><div class="tgroups">';
+    for(let g=0;g<4;g++){h+=`<div class="tg"><b>Group ${'ABCD'[g]}</b>`+tTable(draw,M,g).map((r,i)=>`<div class="${r.slot===me?'me':''}${i===0&&tGroupWinner(draw,M,g)!=null?' w':''}"><span>${esc(tName(draw,r.slot))}</span><em>${r.w}/${r.p}</em></div>`).join('')+'</div>'}
+    h+='</div>';
+  }
+  h+=`<details class="trules"><summary>Tournament rules</summary><p>The tournament takes place every Sunday at 8 pm (Polish time). Entry fee ${fmtGr(T_FEE)}. 16 players in 4 groups of 4: everyone plays everyone, games to ${T_TARGET} pts. Group winners play the semi-finals, then the final. Each round lasts 10 minutes. An unfinished match is decided by the score when the round ends, and an unplayed match against a bot goes to the bot.</p><p>Be in the game at 8 pm. Anyone who doesn't show up is replaced by a bot and loses the entry fee. Empty seats are filled with bots too. The pot from entry fees: 1st place 60%, 2nd place 25%, losing semi-finalists 7.5% each.</p></details>`;
+  body.innerHTML=h;act.innerHTML=a;
+  const rb=$('#tReg'),ub=$('#tUnreg'),pb=$('#tPlay');if(rb)rb.onclick=tRegister;if(ub)ub.onclick=tUnregister;if(pb)pb.onclick=tPlay;
+}
+
+/* ---------- herold ---------- */
+let HER_LAST='';
+function heraldText(){
+  const D=TS_.data,T=TS_.T,now=tNow(),ph=TS_.ref?tPhase():null,n=Object.keys(D.reg||{}).length;
+  const HG=TS_.her;if(HG&&HG.t&&(!HG.until||now<HG.until))return HG.t;
+  if(!ph)return '';
+  if(ph==='reg'){if(T-now<=15*60000)return `Tournament in ${tLeft(T-now)}! Signed up: ${n}/${T_SEATS}. Be in the game at 8 pm.`;if(T-now<=2*86400000)return `Tournament on Sunday at 8 pm. Entry fee ${fmtGr(T_FEE)}, pot ${fmtGr(T_FEE*n)}. Sign up at the Town hall!`;return `Sign-ups for Sunday's tournament are open! Pot ${fmtGr(T_FEE*n)}. Details at the Town hall.`}
+  if(ph==='lock')return 'Drawing tournament groups…';
+  if(ph[0]==='r'){const m=tMyMatch();return m&&!m.res&&m.oppSlot!=null?`${T_ROUNDS[+ph[1]].n}: time for your match against ${m.opp}!`:`Tournament in progress: ${T_ROUNDS[+ph[1]].n}.`}
+  if(ph==='over'&&D.draw&&D.m&&D.m.f){const f=tMatches(D.draw,D.m).find(x=>x.mid==='f');return `The tournament winner is ${tName(D.draw,D.m.f.w===0?f.a:f.b)}! Glory to the champion!`}
+  return '';
+}
+function heraldRender(){const el=$('#herald');if(!el)return;const t=heraldText();el.hidden=!t;if(!t)return;
+  $('#heraldT').textContent=t;if(t!==HER_LAST){const first=!HER_LAST;HER_LAST=t;if(!first){el.classList.remove('new');void el.offsetWidth;el.classList.add('new');try{sfxBank(true)}catch(e){}}}}
+
+/* ---------- start ---------- */
+$('#tournBtn').addEventListener('click',tOpen);
+$('#closeTourn').addEventListener('click',()=>$('#tournOv').classList.remove('show'));
+$('#herald').addEventListener('click',tOpen);
+setInterval(()=>{try{tTick()}catch(e){console.warn(e)}},1000);
 
 }
 </script>
