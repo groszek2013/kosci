@@ -774,7 +774,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.45';
+const VERSION='1.46';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -2385,14 +2385,14 @@ function kcdBuild(K,PAL,TOD,R){
 var PAINT=true;
 const PIMG={w:941,h:1672};
 const PSPOTS={
-  karczma:{r:[.36,.345,.70,.475],a:[.52,.345],icon:'mug'},
-  kronika:{r:[.72,.15,.91,.28],a:[.80,.215],icon:'cross',name:'Kościół',sub:'Kronika: osiągnięcia, statystyki'},
-  chata:{r:[.80,.35,1,.49],a:[.90,.41],icon:'house'},
-  poczta:{r:[.70,.575,1,.76],a:[.85,.59],icon:'bed'},
-  bazar:{r:[0,.52,.42,.69],a:[.21,.545],icon:'scales'},
-  tablica:{r:[.46,.475,.60,.572],a:[.53,.505],icon:'scroll'}
+  karczma:{r:[.30,.365,.62,.50],a:[.46,.378],icon:'mug'},
+  kronika:{r:[.55,.235,.83,.44],a:[.69,.30],icon:'hall'},
+  chata:{r:[.80,.425,1,.515],a:[.895,.468],icon:'house'},
+  poczta:{r:[.69,.592,1,.78],a:[.84,.605],icon:'bed'},
+  bazar:{r:[0,.545,.42,.72],a:[.21,.568],icon:'scales'},
+  tablica:{r:[.445,.497,.59,.598],a:[.52,.525],icon:'scroll'}
 };
-const PICON={mug:'<path d="M5 6h10v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM15 9h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 6c0-2 2-3 5-3s5 1 5 3" fill="currentColor"/>',
+const PICON={hall:'<path d="M10 2h4v4h-4zM12 6v2M3 12l9-4 9 4v9H3zM8 21v-5h3v5M13 21v-5h3v5" fill="none" stroke="currentColor" stroke-width="2"/>',mug:'<path d="M5 6h10v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM15 9h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 6c0-2 2-3 5-3s5 1 5 3" fill="currentColor"/>',
   cross:'<path d="M10 2h4v6h6v4h-6v10h-4V12H4V8h6z" fill="currentColor"/>',
   house:'<path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="currentColor"/>',
   bed:'<path d="M2 18V6M2 14h20v4M22 18v-5a3 3 0 0 0-3-3h-8v4M6 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" fill="none" stroke="currentColor" stroke-width="2"/>',
@@ -2404,7 +2404,7 @@ function vPaintInit(){
   const wrap=document.createElement('div');wrap.id='vPaint';wrap.innerHTML=`<div class="vp-bg"></div><div class="vp-img"><img alt="Wioska" src="v/village.jpg"><div class="vp-tint"></div><div class="vp-fx"></div></div>`;box.insertBefore(wrap,box.firstChild);
   const img=wrap.querySelector('img'),fx=wrap.querySelector('.vp-fx');
   // efekty: dym, ogień, latarnie
-  const smoke=[[.138,.356],[.523,.344]],fire=[[.19,.428,1],[.40,.342,.8]],lamps=[[.643,.53],[.696,.53]];
+  const smoke=[[.154,.383],[.462,.362],[.893,.377]],fire=[[.17,.458,1]],lamps=[[.629,.538],[.685,.538]];
   smoke.forEach(([x,y],i)=>{for(let k=0;k<6;k++){const s=document.createElement('i');s.className='vp-smoke';s.style.left=x*100+'%';s.style.top=y*100+'%';s.style.animationDelay=(-k*1.15-i*.5)+'s';fx.appendChild(s)}});
   fire.forEach(([x,y,s])=>{const f=document.createElement('i');f.className='vp-fire';f.style.left=x*100+'%';f.style.top=y*100+'%';f.style.setProperty('--s',s);fx.appendChild(f)});
   const hr=new Date().getHours(),tod=hr>=21||hr<5?'night':(hr>=18||hr<7)?'dusk':'day';wrap.dataset.tod=tod;V.tod=tod;
