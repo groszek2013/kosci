@@ -251,15 +251,21 @@ body.intrail #herald{display:none}
 .tr-fog{position:absolute;inset:0;pointer-events:none}.tr-fog i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(226,216,196,.78),rgba(210,200,182,.55) 60%,rgba(200,190,170,0));filter:blur(6px)}
 #trail.night .tr-fog i{background:radial-gradient(closest-side,rgba(60,70,92,.85),rgba(50,58,80,.6) 60%,rgba(40,48,70,0))}
 #trail .tv-labels .vl.pl.sm b{font-size:15px;padding:4px 9px 5px}#trail .tv-labels .vl.soon b{opacity:.75}#trail .tv-labels .vl.soon small{opacity:.9}
+/* pasek sił */
+.tr-bar{position:relative;display:block;width:160px;height:20px;border-radius:10px;background:#1a0f08cc;border:1.5px solid #c9a04a;overflow:hidden;box-shadow:0 2px 6px #0008}
+.tr-bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7a2a12,#c8602a 60%,#e8a040);transition:width .6s}
+.tr-bar em{position:relative;display:block;text-align:center;font:800 12px/17px "Alegreya Sans",sans-serif;font-style:normal;color:#fff4dc;text-shadow:0 1px 2px #000}
+.tr-sheet>.tr-bar{width:100%;margin:6px 0 4px}
+.tr-sil{padding:6px 8px!important}.tr-sil .tr-bar{width:140px;box-shadow:none}
 .tr-sil{font:700 15px/1 "Alegreya Sans",sans-serif;color:#3a2410;background:linear-gradient(170deg,#f2e2bd,#dcc492 60%,#cfb27a);border:1.5px solid #6a4a22;border-radius:20px;padding:9px 14px;box-shadow:0 4px 10px #0009}
 .tr-sheet .stats td:last-child{text-align:right}.tr-sheet .btn{width:100%;margin-top:10px}.tr-st{margin:12px 0 2px;text-align:center;font-size:15px}
 .tr-food{display:flex;flex-direction:column;gap:8px;margin:10px 0}.tr-fi{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 10px;border-radius:10px;background:#00000033}.tr-fi b{display:block;font-size:15px}.tr-fi small{color:var(--mute);font-size:12px}.tr-fi .btn{width:auto!important;min-width:76px;margin:0!important;min-height:40px}
 .tr-mats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.tr-mat{padding:10px 4px;border-radius:10px;background:#00000033;text-align:center}.tr-mat b{display:block;font-size:22px;color:var(--gold)}.tr-mat small{font-size:12px;color:var(--mute)}
 .tr-tools{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.tr-tool{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:4px 8px;padding:8px 10px;border-radius:10px;background:#00000033}.tr-tool svg{width:26px;height:26px;color:var(--gold);grid-row:span 2}.tr-tool small{font-size:12.5px;line-height:1.1}.tr-tool em{font-style:normal;font-size:12px;color:var(--mute)}.tr-tool i{grid-column:2/4;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--gold) var(--p),#ffffff22 var(--p))}.tr-tool.none{opacity:.55}
 .tr-ico{width:72px;height:72px;display:grid;place-items:center;border-radius:10px;background:#00000040}.tr-ico svg{width:40px;height:40px;color:var(--gold)}
-#trailBtn{position:absolute;left:50%;transform:translateX(-50%);bottom:76px;z-index:3;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+#trailBtn{position:absolute;left:50%;transform:translateX(-50%);bottom:76px;z-index:3;pointer-events:auto;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;cursor:pointer}
 #trailBtn b{display:flex;align-items:center;gap:7px;font:400 21px/1 "Pirata One",serif;color:#3a2410;background:linear-gradient(170deg,rgba(242,226,189,.8),rgba(220,196,146,.76) 60%,rgba(207,178,122,.76));border:1.5px solid rgba(106,74,34,.8);border-radius:6px;padding:7px 12px 8px;box-shadow:0 4px 10px #0007}
-#trailBtn b svg{width:20px;height:20px;color:#4a2e14}#trailBtn small{font:700 11px "Alegreya Sans";color:#fff4dc;text-shadow:0 1px 3px #000,0 0 6px #000;margin-top:3px}
+#trailBtn b svg{width:20px;height:20px;color:#4a2e14}#trailBtn .tr-bar{margin-top:4px;width:150px}#trailBtn small{font:700 11px "Alegreya Sans";color:#fff4dc;text-shadow:0 1px 3px #000,0 0 6px #000;margin-top:3px}
 #trailBtn.hot b{animation:vhot 1.6s ease-in-out infinite}
 body.ininn #herald,body.inhome #herald{display:none}
 #home .vp-bg{position:absolute;inset:-40px;background:#1a0e07 url(v/chata.jpg) center/cover;filter:blur(26px) brightness(.4)}
@@ -947,7 +953,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.90';
+const VERSION='1.91';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -3070,9 +3076,11 @@ const MKT_SPOTS={
   spec:{r:[.53,.455,.69,.575],a:[.66,.612],icon:'ask',name:'Kości specjalne',sub:'Rarytasy spod klosza'},
   board:{r:[0,.47,.27,.79],a:[.14,.785],icon:'two',name:'Plansze',sub:'Rzeźbione i okute'},
   table:{r:[.70,.51,1,.76],a:[.86,.70],icon:'coin',name:'Stoły',sub:'Do gry w kości'},
+  tool:{r:[0,.33,.3,.43],a:[.17,.405],icon:'tool',name:'Narzędzia',sub:'Kramik w głębi targu'},
   door:{r:[.2,.80,.8,1],a:[.5,.875],icon:'door',name:'Wróć do wioski',sub:'Droga przez plac'}
 };
 const MKT_ICON=Object.assign({},TAV_ICON,{
+  tool:'<path d="M14 4l6 6-3 3-6-6zM12 8L4 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
   dice:TAV_ICON.dice,
   ask:'<path d="M5 20h14M8 20c-2-2-3-5-3-8a7 7 0 0 1 14 0c0 3-1 6-3 8" fill="none" stroke="currentColor" stroke-width="2"/><rect x="9.5" y="10" width="5" height="5" rx="1" fill="currentColor"/>',
   two:'<rect x="4" y="3" width="16" height="18" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 7l2 4 2-4 2 4 2-4M8 17l2-4 2 4 2-4 2 4" fill="none" stroke="currentColor" stroke-width="1.5"/>',
@@ -3519,18 +3527,18 @@ const TR_PLACES={
 const TR_MAT={drewno:'Drewno',ruda:'Ruda żelaza',kamien:'Kamień',kosc:'Kość zwierzęca',ryba:'Surowa ryba',miod:'Miód'};
 const TR_RAW=['ryba','miod'],TR_SPOIL=48*3600e3;
 const TR_TOOLS={
-  toporek:{name:'Toporek',price:80,dur:10,desc:'Do lasu.'},
-  kilof:{name:'Kilof',price:80,dur:10,desc:'Do kopalni i kamieniołomu.'},
-  wedka:{name:'Wędka',price:60,dur:10,desc:'Nad jezioro.'},
-  dymiarka:{name:'Dymiarka pszczelarska',price:60,dur:10,desc:'Do pasieki.'}
+  toporek:{name:'Toporek',price:150,dur:10,desc:'Do lasu.'},
+  kilof:{name:'Kilof',price:150,dur:10,desc:'Do kopalni i kamieniołomu.'},
+  wedka:{name:'Wędka',price:120,dur:10,desc:'Nad jezioro.'},
+  dymiarka:{name:'Dymiarka pszczelarska',price:120,dur:10,desc:'Do pasieki.'}
 };
 const TR_FOOD=[
-  {k:'piwo',name:'Kufel piwa',price:15,sily:20},
-  {k:'kapusta',name:'Miska kapuśniaku',price:25,sily:35},
-  {k:'piecz',name:'Pieczeń z chlebem',price:40,sily:60},
-  {k:'ryba',name:'Smażona ryba z twojego połowu',price:10,sily:35,need:'ryba'},
-  {k:'miod',name:'Miód pitny z twojego miodu',price:8,sily:25,need:'miod'},
-  {k:'uczta',name:'Uczta, raz dziennie',price:90,sily:100,daily:1}
+  {k:'piwo',name:'Kufel piwa',price:40,sily:20},
+  {k:'kapusta',name:'Miska kapuśniaku',price:70,sily:35},
+  {k:'piecz',name:'Pieczeń z chlebem',price:110,sily:60},
+  {k:'ryba',name:'Smażona ryba z twojego połowu',price:30,sily:35,need:'ryba'},
+  {k:'miod',name:'Miód pitny z twojego miodu',price:20,sily:25,need:'miod'},
+  {k:'uczta',name:'Uczta, raz dziennie',price:250,sily:100,daily:1}
 ];
 const TR_MAX=100,TR_REGEN=10; // punktów na godzinę
 var TRL={el:null,labels:{},timer:0};
@@ -3546,6 +3554,7 @@ function trLeft(ms){ms=Math.max(0,ms);const m=Math.ceil(ms/60000);return m>=60?`
 function trDur(min){return min>=60?(min%60?`${Math.floor(min/60)} godz. ${min%60} min`:`${min/60} godz.`):`${min} min`}
 function trExp(){return trS().exp||null}
 function trDone(){const e=trExp();return !!(e&&trNow()>=e.t1)}
+function trBar(){const v=trSily();return `<span class="tr-bar" role="img" aria-label="Siły ${v} na ${TR_MAX}"><i style="width:${v/TR_MAX*100}%"></i><em>Siły ${v}/${TR_MAX}</em></span>`}
 function trNight(){const h=new Date().getHours();return h>=19||h<6}
 /* ---------- mapa ---------- */
 function trBuild(){
@@ -3569,7 +3578,7 @@ function trLabels(){
     let st='';if(p.soon)st='Wkrótce';else if(e&&e.p===k)st=trNow()>=e.t1?'Odbierz łup!':'Wraca za '+trLeft(e.t1-trNow());
     b.classList.toggle('hot',!!(e&&e.p===k&&trNow()>=e.t1));
     b.innerHTML=`<b>${p.name}</b>${st?`<small>${st}</small>`:''}`}
-  const s=$('#trSil');if(s)s.innerHTML=`Siły: <b>${trSily()}</b>/${TR_MAX}`;
+  const s=$('#trSil');if(s)s.innerHTML=trBar();
 }
 function trLayout(){
   if(!TRL.el||TRL.el.hidden)return;const W=innerWidth,H=innerHeight,ar=941/1672,box=TRL.el.querySelector('.tv-img');
@@ -3593,19 +3602,19 @@ function trOv(){let o=$('#trOv');if(!o){o=document.createElement('div');o.classN
 function trSheet(k){
   const o=trOv(),sh=o.querySelector('.sheet'),p=TR_PLACES[k],e=trExp(),s=trS(),sil=trSily(),tl=TR_TOOLS[p.tool],dur=s.tools[p.tool]||0;
   const loot=Object.entries(p.loot).map(([m,[a,b]])=>`${TR_MAT[m]} ${a}–${b}`).join(', ');
-  let body=`<h2>${p.name}</h2><p class="acctmsg">${p.desc}</p><table class="stats"><tr><td>Czas wyprawy</td><td>${trDur(p.min)}</td></tr><tr><td>Łup</td><td>${loot}</td></tr><tr><td>Siły</td><td>${p.sily} (masz ${sil})</td></tr><tr><td>Narzędzie</td><td>${dur?`${tl.name}, zostało ${dur} ${dur===1?'wyprawa':dur<5?'wyprawy':'wypraw'}`:`brak: ${tl.name.toLowerCase()} kupisz na Targu`}</td></tr></table>`;
+  let body=`<h2>${p.name}</h2><p class="acctmsg">${p.desc}</p><table class="stats"><tr><td>Czas wyprawy</td><td>${trDur(p.min)}</td></tr><tr><td>Łup</td><td>${loot}</td></tr><tr><td>Siły</td><td>${p.sily} (masz ${sil})</td></tr><tr><td>Narzędzie</td><td>${dur?`${tl.name}, zostało ${dur} ${dur===1?'wyprawa':dur<5?'wyprawy':'wypraw'}`:`brak (${tl.name.toLowerCase()} kupisz na Targu w wiosce)`}</td></tr></table>`;
   let act='';
   if(e&&e.p===k){if(trNow()>=e.t1)act=`<p class="tr-st">Wyprawa wróciła!</p><button type="button" class="btn p" data-a="claim">Odbierz łup</button>`;
     else act=`<p class="tr-st">Wyprawa trwa. Wraca za <b>${trLeft(e.t1-trNow())}</b>. Możesz wyjść z gry.</p><button type="button" class="btn" data-a="stop">Przerwij (bez łupu)</button>`}
   else if(e){const q=TR_PLACES[e.p];act=`<p class="tr-st">Trwa już wyprawa: ${q.name}. Naraz może trwać tylko jedna.</p>`}
   else if(sil<p.sily)act=`<p class="tr-st">Za mało sił. Odpoczywasz 10 punktów na godzinę albo posil się w karczmie.</p><button type="button" class="btn p" data-a="food">Idź do karczmarza</button>`;
-  else act=`${dur?'':'<p class="tr-st">Bez narzędzia pójdziesz gołymi rękami i przyniesiesz połowę łupu.</p>'}<button type="button" class="btn p" data-a="go">Wyrusz</button>${dur?'':'<button type="button" class="btn s" data-a="shop">Kup narzędzie na Targu</button>'}`;
+  else act=`${dur?'':'<p class="tr-st">Bez narzędzia pójdziesz gołymi rękami i przyniesiesz połowę łupu.</p>'}<button type="button" class="btn p" data-a="go">Wyrusz</button>`;
   sh.innerHTML=body+act+'<button type="button" class="btn" data-a="close">Wróć do mapy</button>';
   sh.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
     if(a==='close'){o.classList.remove('show');return}
     if(a==='go')return trGo(k);if(a==='claim')return trClaim();if(a==='stop')return trStop();
     if(a==='food'){o.classList.remove('show');return trFood()}
-    if(a==='shop'){o.classList.remove('show');trHide();try{shopMode='buy';shopTab='tool'}catch(e){}$('#shopBtn').click();try{shopTab='tool';shopRender()}catch(e){}}
+    
   });
   o.classList.add('show');
 }
@@ -3623,7 +3632,7 @@ function trClaim(){const s=trS(),e=s.exp;if(!e||trNow()<e.t1)return;const p=TR_P
 /* ---------- strawa u karczmarza ---------- */
 function trFood(){
   const o=trOv(),sh=o.querySelector('.sheet'),sil=trSily(),today=new Date().toISOString().slice(0,10),s=trS();
-  sh.innerHTML=`<h2>Strawa u karczmarza</h2><p class="acctmsg">Siły: <b>${sil}</b>/${TR_MAX}. Wracają same, 10 na godzinę, ale strawa stawia na nogi od razu.</p><div class="tr-food">${TR_FOOD.map(f=>{
+  sh.innerHTML=`<h2>Strawa u karczmarza</h2>${trBar()}<p class="acctmsg">Siły wracają same, 10 na godzinę, ale strawa stawia na nogi od razu.</p><div class="tr-food">${TR_FOOD.map(f=>{
     const lack=f.need&&!trHave(f.need),used=f.daily&&s.feast===today,dis=lack||used||SAVE.gr<f.price||sil>=TR_MAX;
     return `<div class="tr-fi"><div><b>${f.name}</b><small>+${f.sily>=100?'do pełna':f.sily+' sił'}${f.need?` · masz: ${trHave(f.need)}`:''}${used?' · dziś już była':''}</small></div><button type="button" class="btn s" data-f="${f.k}" ${dis?'disabled':''}>${fmtGr(f.price)}</button></div>`}).join('')}</div><button type="button" class="btn" data-a="close">Wróć</button>`;
   sh.querySelector('[data-a="close"]').onclick=()=>o.classList.remove('show');
@@ -3660,9 +3669,9 @@ function trToolIco(k){const P={
 /* ---------- przycisk Szlak w wiosce i odznaka ---------- */
 (function(){
   const b=document.createElement('button');b.type='button';b.id='trailBtn';b.className='vl pl tr-go';
-  b.innerHTML='<b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Szlak</b><small>Wyprawy po materiały</small>';
+  const ico='<b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Szlak</b>';const draw=()=>{b.innerHTML=ico+trBar()};draw();
   b.onclick=()=>{try{sfxUI()}catch(e){}trOpen()};($('#village')||document.body).appendChild(b);
-  setInterval(()=>{b.classList.toggle('hot',trDone())},3000);
+  setInterval(()=>{b.classList.toggle('hot',trDone());if(!$('#village').hidden)draw()},3000);
 })();
 
 }
