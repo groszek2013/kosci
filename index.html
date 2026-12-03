@@ -931,7 +931,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.87';
+const VERSION='1.88';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -3463,7 +3463,7 @@ function trophyWin(T){
   shopRender=function(note){_r(note);if(shopMode!=='chest'||shopTab!=='trophy')return;
     $('#shopHint').textContent='Trofea zdobywasz w turniejach i na wyjątkowych wydarzeniach. Widać je też w Twoim profilu.';
     $('#shopList').innerHTML='<div class="tr-shelf">'+Object.entries(TROPHIES).map(([id,t])=>{const n=trophyHave(id);
-      return `<div class="tr-slot${n?'':' empty'}">${trophyArt(t.art,!n)}<b>${n?t.name:'Puste miejsce'}</b><small>${n?t.sub:(id==='xmas2026'?'Wygraj turniej mikołajkowy 6 grudnia o 20:00.':'Wygraj niedzielny turniej.')}</small>${n&&t.count?`<em>× ${n}</em>`:''}</div>`}).join('')+'</div>'};
+      return n?`<div class="tr-slot">${trophyArt(t.art)}<b>${t.name}</b><small>${t.sub}</small>${t.count?`<em>× ${n}</em>`:''}</div>`:`<div class="tr-slot empty">${trophyArt('cup',1)}<b>Miejsce na trofeum</b></div>`}).join('')+'</div>'};
   const _p=pubData;
   pubData=function(){const d=_p();d.troph=Object.keys(SAVE.trophies||{}).join(',');d.tw=trophyHave('tourn');return d};
 })();
