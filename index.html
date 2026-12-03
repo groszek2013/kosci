@@ -225,7 +225,9 @@ body.inboard #herald{display:none}
 .emf{margin:10px 0 4px;border:1px solid #efe4cc26;border-radius:10px;padding:0 10px;background:#00000030}.emf summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--gold)}.emf[open]{padding-bottom:10px}
 .emf input{width:100%;min-height:44px;margin:6px 0;padding:8px 12px;border-radius:10px;border:1px solid #efe4cc40;background:#1a110b;color:var(--ink);font:500 16px "Alegreya Sans",sans-serif}.emf .two{display:flex;gap:8px;margin-top:6px}.emf .btn{min-height:46px;flex:1;width:auto}
 .emf-r{display:block;margin:8px auto 0;background:none;border:0;color:var(--mute);text-decoration:underline;font:500 14px "Alegreya Sans";cursor:pointer;min-height:36px}
-#tavern,#market{position:fixed;inset:0;z-index:3;overflow:hidden;background:#0c0705}
+#tavern,#market,#hall{position:fixed;inset:0;z-index:3;overflow:hidden;background:#0c0705}
+#hall .vp-bg{position:absolute;inset:-40px;background:#1a0e07 url(v/ratusz.jpg) center/cover;filter:blur(26px) brightness(.4)}
+body.inhall #herald{display:none}
 #market .vp-bg{position:absolute;inset:-40px;background:#2a1a0e url(v/targ.jpg) center/cover;filter:blur(26px) brightness(.5)}
 .mk-glint{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;background:radial-gradient(circle,#fff 0 20%,#fff8 30%,transparent 70%);opacity:0;animation:mkgl 3s ease-in-out infinite}.mk-glint::before,.mk-glint::after{content:'';position:absolute;left:50%;top:50%;width:16px;height:1.5px;margin:-.75px 0 0 -8px;background:linear-gradient(90deg,transparent,#fff,transparent)}.mk-glint::after{transform:rotate(90deg)}
 @keyframes mkgl{0%,70%,100%{opacity:0;transform:scale(.4)}80%{opacity:1;transform:scale(1) rotate(20deg)}90%{opacity:.4}}
@@ -906,7 +908,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.69';
+const VERSION='1.70';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -1893,8 +1895,8 @@ function walletRender(){
   const today=new Date().toISOString().slice(0,10),lb=$('#loanBtn');lb.hidden=!(SAVE.gr<10&&SAVE.loanDay!==today);
 }
 $('#loanBtn').addEventListener('click',()=>{SAVE.gr+=50;SAVE.loanDay=new Date().toISOString().slice(0,10);stat('loans');saveGame();checkAch();walletRender()});
-function showStart(){if(typeof TOURN!=='undefined')TOURN=null;if(typeof tavHide==='function')tavHide();if(typeof mktHide==='function')mktHide();$('#endMenu').textContent='Menu główne';walletRender();TUT=false;if(!$('#coach').hidden){$('#coach').hidden=true;setTimeout(fit,0)}D.forEach(d=>d.hint=false);$('#end').classList.remove('show');$('#menu').classList.remove('show');$('#localForm').hidden=true;$('#start .sheet').classList.remove('lf');$('#modes').hidden=false;$('#start').classList.remove('show');villageShow()}
-function startMode(m){if(typeof tavHide==='function')tavHide();if(typeof mktHide==='function')mktHide();if(m!=='tut')TUT=false;else{TUT={};m='ai'}MODE=m;$('#start').classList.remove('show');$('#prep').classList.remove('show');S=null;newGame()}
+function showStart(){if(typeof TOURN!=='undefined')TOURN=null;if(typeof tavHide==='function')tavHide();if(typeof mktHide==='function')mktHide();if(typeof halHide==='function')halHide();$('#endMenu').textContent='Menu główne';walletRender();TUT=false;if(!$('#coach').hidden){$('#coach').hidden=true;setTimeout(fit,0)}D.forEach(d=>d.hint=false);$('#end').classList.remove('show');$('#menu').classList.remove('show');$('#localForm').hidden=true;$('#start .sheet').classList.remove('lf');$('#modes').hidden=false;$('#start').classList.remove('show');villageShow()}
+function startMode(m){if(typeof tavHide==='function')tavHide();if(typeof mktHide==='function')mktHide();if(typeof halHide==='function')halHide();if(m!=='tut')TUT=false;else{TUT={};m='ai'}MODE=m;$('#start').classList.remove('show');$('#prep').classList.remove('show');S=null;newGame()}
 /* przygotowanie partii z karczmarzem: poziom i zakład */
 const PENDING={stake:0};
 const stakeCap=()=>Math.max(0,Math.min(SAVE.gr,DIFF[SAVE.diff].cap));
@@ -2372,6 +2374,7 @@ const BLD_INFO={
 };
 function openBuilding(b){
   if(b==='karczma'&&typeof tavOpen==='function'){tavOpen();return}
+  if(b==='kronika'&&typeof halOpen==='function'){halOpen();return}
   openBuildingSheet(b)}
 function openBuildingSheet(b){
   sfxUI&&sfxUI();
@@ -3072,6 +3075,64 @@ function mktOpen(){mktBuild();MKT.el.hidden=false;document.body.classList.add('i
 function mktHide(){if(!MKT||!MKT.el)return;clearTimeout(MKT.T.timer);MKT.el.hidden=true;document.body.classList.remove('inmkt')}
 function mktTap(k){try{sfxUI()}catch(e){}if(k==='door'){mktHide();return}shopTab=k;shopMode='buy';shopRender();$('#shop').classList.add('show')}
 setInterval(()=>{if(MKT.el&&!MKT.el.hidden)$('#mktPurse').textContent=fmtGr(SAVE.gr)},1000);
+
+/* ================= RATUSZ: malowany ekran z drabinką turniejową i pisarzem ================= */
+const HAL_SPOTS={
+  tourn:{r:[.34,.28,.68,.53],a:[.51,.292],icon:'board',name:'Turniej',sub:'Drabinka i zapisy'},
+  ach:{r:[0,.41,.33,.61],a:[.16,.6],icon:'book',name:'Osiągnięcia',sub:'Księga chwały'},
+  stat:{r:[.68,.47,.96,.62],a:[.82,.6],icon:'quill',name:'Statystyki',sub:'Pisarz liczy wszystko'},
+  prof:{r:[.43,.5,.59,.61],a:[.51,.675],icon:'cup',name:'Twój profil',sub:'Wyniki i medale'},
+  door:{r:[.9,.3,1,1],a:[.86,.8],icon:'door',name:'Wróć do wioski',sub:'Drzwi na plac'}
+};
+const HAL_ICON={
+  board:'<rect x="4" y="3" width="16" height="18" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 7h8M8 11h8M8 15h8" stroke="currentColor" stroke-width="2"/>',
+  book:'<path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z M12 6v14" fill="none" stroke="currentColor" stroke-width="2"/>',
+  quill:'<path d="M20 3C12 4 7 10 5 19l2 1c1-3 3-6 5-8 3-1 6-4 8-9z M5 21h8" fill="none" stroke="currentColor" stroke-width="2"/>',
+  cup:'<path d="M7 3h10v5a5 5 0 0 1-10 0zM7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6" fill="none" stroke="currentColor" stroke-width="2"/>',
+  door:'<path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4"/>'};
+const HAL_TALK={
+  hello:['Witaj w ratuszu. Każda wygrana trafia do mojej księgi.','Ach, gość! Zapisać cię na turniej?','Pióro gotowe, atrament świeży. Czym mogę służyć?'],
+  broke:['Na wpisowe trzeba mieć 500 groszy. Najpierw wygraj coś w karczmie.'],
+  rich:['Z taką sakiewką wpisowe to drobnostka. Zapisujesz się?'],
+  idle:['W niedzielę o ósmej wieczorem turniej. Kto wygra, dostanie najwięcej.','Ten puchar czeka na mistrza. Może na ciebie?','Spisałem już tyle partii, że ręka mi drętwieje.','Księga chwały pamięta każdego mistrza.','Karczmarz twierdzi, że nigdy nie przegrywa. Moje zapiski mówią co innego.'],
+  poke:['Ostrożnie, rozlejesz atrament!','Nie przeszkadzaj, liczę punkty.','Hm? Chcesz zobaczyć swoje wyniki? Stuknij w moje zwoje.','Cierpliwości, wszystko zapiszę.']
+};
+var HAL={el:null,labels:{},T:{timer:0,hide:0,last:''}};
+function halBuild(){
+  if(HAL.el)return;
+  const el=document.createElement('div');el.id='hall';el.hidden=true;
+  el.innerHTML=`<div class="vp-bg"></div><div class="tv-img"><img alt="Ratusz"><div class="tv-fx"></div></div><div class="tv-labels"></div>
+   <div class="tv-top"><button type="button" class="tv-back" id="halBack">← Wioska</button><span class="tv-purse" id="halPurse"></span></div><div class="tv-name">Ratusz</div>`;
+  document.body.appendChild(el);HAL.el=el;
+  const fx=el.querySelector('.tv-fx');
+  [[.364,.555,.07],[.627,.555,.07],[.743,.498,.06],[.19,.335,.08],[.226,.335,.08],[.871,.29,.06],[.897,.29,.06],[.512,.115,.06],[.36,.13,.06],[.63,.13,.06]].forEach(([x,y,s],i)=>{const g=document.createElement('i');g.className='tv-glow';Object.assign(g.style,{left:x*100+'%',top:y*100+'%',width:s*100+'%'});g.style.animationDuration=(1.6+i%4*.4)+'s';g.style.animationDelay=(-i*.3)+'s';fx.appendChild(g)});
+  [[.505,.525,1],[.47,.515,2.1],[.535,.53,3.3]].forEach(([x,y,d],i)=>{const g=document.createElement('i');g.className='mk-glint';g.style.left=x*100+'%';g.style.top=y*100+'%';g.style.animationDelay=(-d)+'s';fx.appendChild(g)});
+  const img=el.querySelector('.tv-img');
+  for(const [k,sp] of Object.entries(HAL_SPOTS)){const h=document.createElement('button');h.type='button';h.className='vp-hit';h.dataset.k=k;h.setAttribute('aria-label',sp.name);
+    const [x0,y0,x1,y1]=sp.r;Object.assign(h.style,{left:x0*100+'%',top:y0*100+'%',width:(x1-x0)*100+'%',height:(y1-y0)*100+'%'});h.onclick=()=>halTap(k);img.appendChild(h);
+    const b=document.createElement('button');b.type='button';b.className='vl pl';b.dataset.k=k;b.innerHTML=`<b><svg viewBox="0 0 24 24" aria-hidden="true">${HAL_ICON[sp.icon]}</svg>${sp.name}</b><small>${sp.sub}</small>`;b.onclick=()=>halTap(k);el.querySelector('.tv-labels').appendChild(b);HAL.labels[k]=b}
+  const poke=document.createElement('button');poke.type='button';poke.className='vp-hit';poke.setAttribute('aria-label','Zagadaj do pisarza');Object.assign(poke.style,{left:'77%',top:'42%',width:'10%',height:'6%',zIndex:2});poke.onclick=()=>{halSay(halPick(HAL_TALK.poke));halIdle()};img.appendChild(poke);
+  $('#halBack').onclick=halHide;
+  const im=el.querySelector('img');im.onload=halLayout;im.src='v/ratusz.jpg';addEventListener('resize',()=>setTimeout(halLayout,120));
+}
+function halLayout(){
+  if(!HAL.el||HAL.el.hidden)return;const W=innerWidth,H=innerHeight,ar=941/1672,box=HAL.el.querySelector('.tv-img');
+  let w,h;if(W/H<ar*1.35){h=Math.max(H,W/ar);w=h*ar;if(w<W){w=W;h=w/ar}}else{h=H;w=h*ar}
+  const x=(W-w)/2,y=Math.min(0,(H-h)*.5);Object.assign(box.style,{width:w+'px',height:h+'px',left:x+'px',top:y+'px'});
+  for(const [k,b] of Object.entries(HAL.labels)){const [ax,ay]=HAL_SPOTS[k].a;let lx=x+ax*w,ly=y+ay*h;const bw=(b.offsetWidth||150)/2+6;lx=Math.max(bw,Math.min(W-bw,lx));ly=Math.max(70,Math.min(H-60,ly));b.style.left=lx+'px';b.style.top=ly+'px'}
+  $('#halPurse').textContent=fmtGr(SAVE.gr);halSayPos();
+}
+function halPick(l){let t;do{t=l[Math.floor(Math.random()*l.length)]}while(l.length>1&&t===HAL.T.last);HAL.T.last=t;return t}
+function halSay(t,ms){if(!HAL.el||HAL.el.hidden)return;let b=HAL.el.querySelector('.tv-say');if(!b){b=document.createElement('div');b.className='tv-say';b.setAttribute('role','status');HAL.el.querySelector('.tv-labels').appendChild(b)}
+  b.textContent=t;b.classList.remove('show');void b.offsetWidth;b.classList.add('show');halSayPos();try{if(sfxOk()){const t0=ac.currentTime;[0,.07,.14].forEach((d,i)=>pluck(65+[0,4,-1][i],t0+d,.12,1700,sfxG))}}catch(e){}
+  clearTimeout(HAL.T.hide);HAL.T.hide=setTimeout(()=>b.classList.remove('show'),ms||4200)}
+function halSayPos(){const b=HAL.el&&HAL.el.querySelector('.tv-say'),box=HAL.el&&HAL.el.querySelector('.tv-img');if(!b||!box)return;const r=box.getBoundingClientRect(),W=innerWidth,x=r.left+r.width*.82,y=r.top+r.height*.42,bw=Math.min(200,W-24);b.style.maxWidth=bw+'px';const half=(b.offsetWidth||bw)/2,cx=Math.max(half+10,Math.min(W-half-10,x));b.style.left=cx+'px';b.style.top=y+'px';b.style.setProperty('--tail',(x-cx)+'px')}
+function halIdle(){clearTimeout(HAL.T.timer);HAL.T.timer=setTimeout(()=>{if(HAL.el&&!HAL.el.hidden&&!document.querySelector('.ov.show'))halSay(halPick(HAL_TALK.idle));if(HAL.el&&!HAL.el.hidden)halIdle()},11000+Math.random()*9000)}
+function halOpen(){halBuild();HAL.el.hidden=false;document.body.classList.add('inhalll');halLayout();requestAnimationFrame(halLayout);try{sfxUI()}catch(e){}
+  const l=SAVE.gr<500&&Math.random()<.5?HAL_TALK.broke:SAVE.gr>=1500&&Math.random()<.5?HAL_TALK.rich:HAL_TALK.hello;setTimeout(()=>halSay(halPick(l)),700);halIdle()}
+function halHide(){if(!HAL||!HAL.el)return;clearTimeout(HAL.T.timer);HAL.el.hidden=true;document.body.classList.remove('inhalll')}
+function halTap(k){try{sfxUI()}catch(e){}if(k==='door'){halHide();return}({tourn:'#tournBtn',ach:'#achBtn',stat:'#statBtn',prof:'#kronProf'})[k]&&$(({tourn:'#tournBtn',ach:'#achBtn',stat:'#statBtn',prof:'#kronProf'})[k]).click()}
+setInterval(()=>{if(HAL.el&&!HAL.el.hidden)$('#halPurse').textContent=fmtGr(SAVE.gr)},1000);
 
 /* ================= TABLICA OGŁOSZEŃ: drewniana tablica z przypiętymi kartkami =================
    Kartki: wieści herolda, nagroda dnia, pojedynek dnia, zadania, turniej. Każdą da się stuknąć osobno.
