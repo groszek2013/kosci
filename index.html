@@ -76,7 +76,7 @@ td{padding:7px 4px;border-bottom:1px solid #efe4cc1a}td:last-child{text-align:ri
 .fr{display:grid;grid-template-columns:12px minmax(0,1fr);grid-template-areas:"d n" "d s" "a a";column-gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #efe4cc14}
 .fr .dot{grid-area:d;width:10px;height:10px;border-radius:50%;background:#5a4a3c}.fr .dot.on{background:#5ee08a;box-shadow:0 0 8px #5ee08a}
 .fr b{grid-area:n;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fr small{grid-area:s;color:var(--mute);font-size:13px}
-.fr .act{grid-area:a;display:flex;gap:6px;margin-top:8px}.fr .act .btn{flex:1}.fr .act .btn.xs{flex:0 0 auto}.fr .btn{min-height:40px;font-size:14px;padding:4px 10px}.fr .btn:not(.s){background:#2b1e14;color:var(--ink)}.fr .btn.xs{font-size:13px;color:var(--mute)}
+.fr .act{grid-area:a;display:flex;gap:6px;margin-top:8px}.fr .act .btn{flex:1}.fr .act .btn.xs{flex:0 0 auto}.fr .btn{min-height:40px;font-size:14px;padding:4px 10px}.fr .btn.xs{font-size:13px;background:linear-gradient(#a8443a,#7a2a22);color:#fff3e6;box-shadow:0 3px 0 #4a1812}
 #inviteBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:10;width:min(94vw,480px);display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;background:linear-gradient(160deg,#3a2614f8,#1e140bf8);border:1.5px solid var(--me);border-radius:16px;padding:10px 10px 10px 14px;box-shadow:0 12px 30px #000c}
 #inviteBar[hidden]{display:none}#inviteBar b{display:block;font:400 20px/1.1 "Pirata One",serif}#inviteBar small{display:block;color:var(--mute);font-size:13px}
 #inviteBar .btn{min-height:44px;padding:4px 12px;font-size:15px}#inviteBar #invNo{background:#2b1e14;color:var(--ink)}
@@ -749,7 +749,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.40';
+const VERSION='1.41';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -2103,7 +2103,9 @@ function kMerge(list){
   list.forEach(({g,m,uvs})=>{const p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv;nm.getNormalMatrix(m);
     for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m);P.set([v.x,v.y,v.z],(vo+i)*3);v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize();N.set([v.x,v.y,v.z],(vo+i)*3);U[(vo+i)*2]=u.getX(i)*uvs[0];U[(vo+i)*2+1]=u.getY(i)*uvs[1]}
     if(g.index)for(let i=0;i<g.index.count;i++)I[io++]=g.index.getX(i)+vo;else for(let i=0;i<p.count;i++)I[io++]=i+vo;vo+=p.count});
-  const G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(P,3));G.setAttribute('normal',new T.BufferAttribute(N,3));G.setAttribute('uv',new T.BufferAttribute(U,2));G.setIndex(new T.BufferAttribute(I,1));return G;
+  const G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(P,3));G.setAttribute('normal',new T.BufferAttribute(N,3));G.setAttribute('uv',new T.BufferAttribute(U,2));G.setIndex(new T.BufferAttribute(I,1));
+  if(list.every(x=>x.g.attributes.color)){const C=new Float32Array(nv*3);let o=0;list.forEach(({g})=>{C.set(g.attributes.color.array,o);o+=g.attributes.color.array.length});G.setAttribute('color',new T.BufferAttribute(C,3))}
+  return G;
 }
 function kcdBuild(K,PAL,TOD,R){
   const V=VIL,S3=V.scene,night=TOD==='night';
@@ -2257,23 +2259,48 @@ function kcdBuild(K,PAL,TOD,R){
     [dm.map,dm.normalMap,dm.roughnessMap].forEach(t=>{t.needsUpdate=true;t.repeat.set(2.5,2.5)});
     const spots=Object.values(V.bld).map(b=>[b.anchor.x,b.anchor.z+1.5,7.5]).concat(extras.map(e=>[e[0],e[1]+1,6.5]),[[0,0,11]]);
     spots.forEach(([x,z,r])=>{const m=new T.Mesh(new T.CircleGeometry(r,32),dm);m.rotation.x=-Math.PI/2;m.rotation.z=R()*6;m.position.set(x,.02,z);m.receiveShadow=true;m.renderOrder=0;S3.add(m)})}
-  // --- drzewa i krzaki z liściastych płatów
-  {const leafC=(hue)=>cvs(512,512,(g,w,h)=>{g.scale(2,2);const r=rng(hue);for(let i=0;i<1800;i++){const a=r()*6.283,d=Math.sqrt(r())*112,x=128+Math.cos(a)*d,y=128+Math.sin(a)*d*.9,l=16+r()*30-(d/110)*6+((y<128)?8:0);
-      g.fillStyle=`hsl(${hue+r()*16},${20+r()*16}%,${l*.85}%)`;g.save();g.translate(x,y);g.rotate(r()*6.283);g.beginPath();g.ellipse(0,0,4+r()*5,2+r()*2.5,0,0,7);g.fill();g.restore()}});
-    const mkLeaf=hue=>{const t=new T.CanvasTexture(leafC(hue));t.encoding=T.sRGBEncoding;return new T.MeshStandardMaterial({map:t,alphaTest:.5,side:T.DoubleSide,roughness:.9,metalness:0,envMapIntensity:envI*.8})};
-    const leafMs=[mkLeaf(78),mkLeaf(92),mkLeaf(68)],barkM=MAT('planks',.4,2,'#5a4a3a');
-    const card=new T.PlaneGeometry(1,1),trunk=new T.CylinderGeometry(.6,1,1,7);
-    const L=[[],[],[]],B=[];
-    const tree=(x,z,s,kind=0)=>{const ht=(kind?1.2:4.2)*s;if(!kind)B.push({g:trunk,m:new T.Matrix4().compose(new T.Vector3(x,ht*.45,z),new T.Quaternion(),new T.Vector3(.22*s,ht*.9,.22*s)),uvs:[1,1]});
-      const li=Math.floor(R()*3),n=kind?6:16,cr=(kind?1.1:2.2)*s,cy=kind?.7*s:ht+.6*s;
-      for(let i=0;i<n;i++){const a=R()*6.283,rr=R()*cr*.55,y=cy+(R()-.4)*cr*.9,q=new T.Quaternion().setFromEuler(new T.Euler(-Math.PI/2+(R()-.5)*1.3,(R()-.5)*1.3,R()*6.283,'XZY')),sc=cr*(1.1+R()*.5);
-        L[li].push({g:card,m:new T.Matrix4().compose(new T.Vector3(x+Math.cos(a)*rr,y,z+Math.sin(a)*rr),q,new T.Vector3(sc,sc,sc)),uvs:[1,1]})}};
+  // --- drzewa 3D: korony z nieregularnych brył liści + strzępiaste brzegi, świerki z pięter igliwia
+  {const hsh=(x,y,z)=>{const v=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return v-Math.floor(v)};
+    const vnoise=(x,y,z)=>{const xi=Math.floor(x),yi=Math.floor(y),zi=Math.floor(z),xf=x-xi,yf=y-yi,zf=z-zi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),w=zf*zf*(3-2*zf);let r=0;
+      for(let a=0;a<2;a++)for(let b=0;b<2;b++)for(let c=0;c<2;c++)r+=hsh(xi+a,yi+b,zi+c)*(a?u:1-u)*(b?v:1-v)*(c?w:1-w);return r};
+    const leafFull=(hue,dark)=>cvs(512,512,(g,w,h)=>{const r=rng(hue+7);g.fillStyle=`hsl(${hue},28%,${dark?12:16}%)`;g.fillRect(0,0,w,h);
+      for(let i=0;i<5200;i++){const x=r()*w,y=r()*h,l=(dark?12:16)+r()*24;g.fillStyle=`hsl(${hue+(r()-.5)*18},${22+r()*20}%,${l}%)`;for(const ox of [-w,0,w])for(const oy of [-h,0,h]){if(x+ox<-12||x+ox>w+12||y+oy<-12||y+oy>h+12)continue;g.save();g.translate(x+ox,y+oy);g.rotate(r()*6.283);g.beginPath();g.ellipse(0,0,5+r()*6,2.4+r()*2.6,0,0,7);g.fill();g.restore()}}});
+    const texOf=c=>{const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.encoding=T.sRGBEncoding;t.anisotropy=Math.min(8,maxAniso);return t};
+    const nrmOf=c=>{const n=document.createElement('canvas');n.width=n.height=256;const sc=cvs(256,256,g=>g.drawImage(c,0,0,256,256)).getContext('2d').getImageData(0,0,256,256).data,ctx=n.getContext('2d'),o=ctx.createImageData(256,256),L=(x,y)=>{x=(x+256)%256;y=(y+256)%256;const i=(y*256+x)*4;return (sc[i]+sc[i+1]+sc[i+2])/765};
+      for(let y=0;y<256;y++)for(let x=0;x<256;x++){const dx=(L(x+1,y)-L(x-1,y))*4,dy=(L(x,y+1)-L(x,y-1))*4,l=Math.hypot(dx,dy,1),i=(y*256+x)*4;o.data[i]=(-dx/l*.5+.5)*255;o.data[i+1]=(dy/l*.5+.5)*255;o.data[i+2]=(1/l*.5+.5)*255;o.data[i+3]=255}ctx.putImageData(o,0,0);const t=new T.CanvasTexture(n);t.wrapS=t.wrapT=T.RepeatWrapping;return t};
+    const lfC=leafFull(86,0),pnC=leafFull(118,1);
+    const crownM=new T.MeshStandardMaterial({map:texOf(lfC),normalMap:nrmOf(lfC),normalScale:new T.Vector2(1.2,1.2),vertexColors:true,roughness:.9,metalness:0,envMapIntensity:envI*.7});crownM.map.repeat.set(3,3);crownM.normalMap.repeat.set(3,3);
+    const pineM=new T.MeshStandardMaterial({map:texOf(pnC),normalMap:nrmOf(pnC),normalScale:new T.Vector2(1.2,1.2),vertexColors:true,roughness:.92,metalness:0,envMapIntensity:envI*.6});pineM.map.repeat.set(4,2);pineM.normalMap.repeat.set(4,2);
+    const fringeC=cvs(256,256,(g)=>{const r=rng(5);for(let i=0;i<260;i++){const a=r()*6.283,d=Math.sqrt(r())*100,x=128+Math.cos(a)*d,y=128+Math.sin(a)*d;g.fillStyle=`hsl(${80+r()*16},${24+r()*16}%,${16+r()*22}%)`;g.save();g.translate(x,y);g.rotate(r()*6.283);g.beginPath();g.ellipse(0,0,7+r()*6,3+r()*3,0,0,7);g.fill();g.restore()}});
+    const fringeM=new T.MeshStandardMaterial({map:texOf(fringeC),alphaTest:.5,side:T.DoubleSide,roughness:.9,metalness:0,envMapIntensity:envI*.7});
+    const barkM=MAT('planks',.5,2,'#5e4c3c');
+    const blob=(rad,seed,flat=.82)=>{const g=new T.IcosahedronGeometry(1,3),p=g.attributes.position,c=new Float32Array(p.count*3),v=new T.Vector3();
+      for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=vnoise(v.x*1.8+seed,v.y*1.8+seed*.7,v.z*1.8)*.55+vnoise(v.x*4+seed,v.y*4,v.z*4+seed)*.25;const k=rad*(.72+n*.6);v.multiplyScalar(k);v.y*=flat;p.setXYZ(i,v.x,v.y,v.z);
+        const ao=.45+.55*Math.min(1,Math.max(0,(v.y/rad+.7)/1.4));c[i*3]=c[i*3+1]=c[i*3+2]=ao*(.85+n*.3)}
+      g.computeVertexNormals();g.setAttribute('color',new T.BufferAttribute(c,3));
+      const uv=g.attributes.uv;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);uv.setXY(i,Math.atan2(v.z,v.x)/6.283+.5,v.y/rad*.5+.5)}return g};
+    const blobs=[0,1,2,3,4,5].map(i=>blob(1,i*3.7));
+    const cone=(seed)=>{const g=new T.ConeGeometry(1,1,14,4,true),p=g.attributes.position,c=new Float32Array(p.count*3),v=new T.Vector3();
+      for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const a=Math.atan2(v.z,v.x),n=vnoise(Math.cos(a)*2+seed,v.y*3,Math.sin(a)*2);const sc=.8+n*.45+(v.y<-.45?.12*Math.sin(a*7+seed):0);v.x*=sc;v.z*=sc;v.y+=(v.y<-.45?(n-.5)*.2:0);p.setXYZ(i,v.x,v.y,v.z);
+        const ao=.5+.5*(v.y+.5);c[i*3]=c[i*3+1]=c[i*3+2]=Math.min(1,ao)*(.85+n*.3)}g.computeVertexNormals();g.setAttribute('color',new T.BufferAttribute(c,3));return g};
+    const cones=[0,1,2,3].map(i=>cone(i*5.1));
+    const card=new T.PlaneGeometry(1,1),trunk=new T.CylinderGeometry(.55,1,1,8);
+    const CR=[],PN=[],FR=[],BK=[];const Q=new T.Quaternion(),E=new T.Euler(),Vv=new T.Vector3(),M4=()=>new T.Matrix4();
+    const leafy=(x,z,s)=>{const ht=3.4*s;BK.push({g:trunk,m:M4().compose(new T.Vector3(x,ht*.5,z),Q.clone(),new T.Vector3(.2*s,ht,.2*s)),uvs:[1,1]});
+      for(let b=0;b<3;b++){const a=R()*6.283;BK.push({g:trunk,m:M4().compose(new T.Vector3(x+Math.cos(a)*.45*s,ht*.82,z+Math.sin(a)*.45*s),new T.Quaternion().setFromEuler(new T.Euler(Math.sin(a)*.8,0,-Math.cos(a)*.8)),new T.Vector3(.08*s,1.3*s,.08*s)),uvs:[1,1]})}
+      const nb=3+Math.floor(R()*3);for(let i=0;i<nb;i++){const a=R()*6.283,rr=i?(.7+R()*.6)*s:0,r0=(i?1.1+R()*.5:1.6+R()*.3)*s,cy=ht+.4*s+(i?(R()-.3)*1.2*s:.5*s);const cx=x+Math.cos(a)*rr,cz=z+Math.sin(a)*rr;
+        CR.push({g:blobs[Math.floor(R()*blobs.length)],m:M4().compose(new T.Vector3(cx,cy,cz),new T.Quaternion().setFromEuler(new T.Euler(0,R()*6.283,0)),new T.Vector3(r0,r0,r0)),uvs:[1,1]});
+        for(let f=0;f<7;f++){const u=R()*6.283,w=(R()-.25)*1.6;Vv.set(Math.cos(u)*Math.cos(w),Math.sin(w)*.82,Math.sin(u)*Math.cos(w));const fs=r0*(.55+R()*.3);
+          FR.push({g:card,m:M4().compose(new T.Vector3(cx+Vv.x*r0*.92,cy+Vv.y*r0*.92,cz+Vv.z*r0*.92),new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,1),Vv.clone().normalize()),new T.Vector3(fs,fs,fs)),uvs:[1,1]})}}};
+    const spruce=(x,z,s)=>{const ht=6*s;BK.push({g:trunk,m:M4().compose(new T.Vector3(x,ht*.4,z),Q.clone(),new T.Vector3(.16*s,ht*.8,.16*s)),uvs:[1,1]});
+      const lv=5;for(let i=0;i<lv;i++){const t=i/lv,rad=(1.9-t*1.5)*s,h=(1.9-t*.5)*s,y=1.2*s+t*(ht-1.6*s)+h/2;PN.push({g:cones[Math.floor(R()*cones.length)],m:M4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(0,R()*6.283,0)),new T.Vector3(rad,h,rad)),uvs:[1,1]})}};
+    const bush=(x,z,s)=>{for(let i=0;i<2;i++){const r0=(.6+R()*.3)*s;CR.push({g:blobs[Math.floor(R()*blobs.length)],m:M4().compose(new T.Vector3(x+(R()-.5)*.6*s,r0*.55,z+(R()-.5)*.6*s),new T.Quaternion().setFromEuler(new T.Euler(0,R()*6.283,0)),new T.Vector3(r0,r0*.8,r0)),uvs:[1,1]})}};
     const ok=(x,z)=>!(Math.hypot(x,z)<9||Math.abs(x)<3&&z>3||(z>7&&Math.abs(x)<12)||Object.values(V.bld).some(b=>Math.hypot(b.anchor.x-x,b.anchor.z-z)<6)||extras.some(e=>Math.hypot(e[0]-x,e[1]-z)<5.2));
-    let n=0;for(let i=0;i<400&&n<46;i++){const a=R()*6.283,r=13+R()*20,x=Math.cos(a)*r,z=Math.sin(a)*r-2;if(!ok(x,z))continue;tree(x,z,.8+R()*.5);n++}
-    [[-14.5,-7],[14.5,-8],[-4,-17],[5,-17.5]].forEach(([x,z])=>tree(x,z,1+R()*.3));
-    n=0;for(let i=0;i<300&&n<40;i++){const a=R()*6.283,r=8+R()*16,x=Math.cos(a)*r,z=Math.sin(a)*r-1;if(!ok(x,z))continue;tree(x,z,.7+R()*.6,1);n++}
-    L.forEach((list,i)=>{if(!list.length)return;const m=new T.Mesh(kMerge(list),leafMs[i]);m.castShadow=true;m.receiveShadow=true;S3.add(m)});
-    const tm=new T.Mesh(kMerge(B),barkM);tm.castShadow=true;S3.add(tm)}
+    let n=0;for(let i=0;i<500&&n<44;i++){const a=R()*6.283,r=13+R()*22,x=Math.cos(a)*r,z=Math.sin(a)*r-2;if(!ok(x,z))continue;(z<-12&&R()<.6||R()<.3?spruce:leafy)(x,z,.8+R()*.45);n++}
+    [[-14.5,-7],[14.5,-8],[-4,-17],[5,-17.5]].forEach(([x,z])=>leafy(x,z,1+R()*.25));
+    n=0;for(let i=0;i<300&&n<30;i++){const a=R()*6.283,r=8+R()*16,x=Math.cos(a)*r,z=Math.sin(a)*r-1;if(!ok(x,z))continue;bush(x,z,.8+R()*.6);n++}
+    const add=(list,mat,shadow=true)=>{if(!list.length)return;const m=new T.Mesh(kMerge(list),mat);m.castShadow=shadow;m.receiveShadow=true;S3.add(m)};
+    add(CR,crownM);add(PN,pineM);add(FR,fringeM);add(BK,barkM)}
   // --- ogródki, sągi drewna, wóz
   {const h=H('deco');const soil=MAT('mud',1,1,'#8a7660');
     const cabM=[0,1,2].map(j=>new T.MeshStandardMaterial({color:new T.Color(`hsl(${92+j*10},34%,${16+j*4}%)`),roughness:1,envMapIntensity:envI*.4,flatShading:true}));const garden=(x,z,ry,w,d)=>{const c=Math.cos(ry),s=Math.sin(ry);for(let i=0;i<4;i++){const lz=-d/2+d*(i+.5)/4;put(h,soil,BOX,x+lz*s,.08,z+lz*c,w,.16,d/5,0,ry,0,[w/2,.3]);
@@ -2288,8 +2315,8 @@ function kcdBuild(K,PAL,TOD,R){
     cart(4.6,4.8,.5);cart(-12,4,-1.1);
     const sack=(x,z)=>put(h,new T.MeshStandardMaterial({color:'#b8a07a',roughness:1}),new T.SphereGeometry(.32,10,8),x,.3,z,1,1.2,.9);
     finish(h,0,0,0)}
-  // --- kępy trawy (instancje)
-  {const bc=cvs(128,128,(g)=>{const r=rng(3);for(let i=0;i<46;i++){const x=10+r()*108,hh=50+r()*74,bend=(r()-.5)*30;const gr=g.createLinearGradient(0,128,0,128-hh);gr.addColorStop(0,`hsl(${66+r()*15},28%,20%)`);gr.addColorStop(1,`hsl(${58+r()*28},${26+r()*18}%,${38+r()*16}%)`);g.strokeStyle=gr;g.lineWidth=1.5+r()*2;g.beginPath();g.moveTo(x,128);g.quadraticCurveTo(x+bend*.3,128-hh*.5,x+bend,128-hh);g.stroke()}});
+  // --- kępy trawy (instancje) - wyłączone, tekstura trawy wystarcza
+  if(0){const bc=cvs(128,128,(g)=>{const r=rng(3);for(let i=0;i<46;i++){const x=10+r()*108,hh=50+r()*74,bend=(r()-.5)*30;const gr=g.createLinearGradient(0,128,0,128-hh);gr.addColorStop(0,`hsl(${66+r()*15},28%,20%)`);gr.addColorStop(1,`hsl(${58+r()*28},${26+r()*18}%,${38+r()*16}%)`);g.strokeStyle=gr;g.lineWidth=1.5+r()*2;g.beginPath();g.moveTo(x,128);g.quadraticCurveTo(x+bend*.3,128-hh*.5,x+bend,128-hh);g.stroke()}});
     const bt=new T.CanvasTexture(bc);bt.encoding=T.sRGBEncoding;const bm=new T.MeshStandardMaterial({map:bt,alphaTest:.45,side:T.DoubleSide,roughness:.95,envMapIntensity:envI*.8});
     const q1=new T.PlaneGeometry(1,.6);q1.translate(0,.3,0);const q2=q1.clone();q2.rotateY(Math.PI/2);const tuft=kMerge([{g:q1,m:new T.Matrix4(),uvs:[1,1]},{g:q2,m:new T.Matrix4(),uvs:[1,1]}]);
     const N=night?4000:6500,im=new T.InstancedMesh(tuft,bm,N),m4=new T.Matrix4(),q=new T.Quaternion();let k=0;
