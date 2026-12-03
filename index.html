@@ -276,6 +276,7 @@ body.vil .hud,body.vil .msgrow,body.vil .acts,body.vil #coach,body.vil #claimBtn
   <button data-in="kronika" class="btn p" id="achBtn" type="button">Osiągnięcia</button>
   <button data-in="kronika" class="btn p" id="statBtn" type="button">Statystyki</button>
   <button data-in="kronika" class="btn p" id="kronProf" type="button">Mój profil<small>Twoje wyniki i medale</small></button>
+  <button data-in="chata" class="btn s" id="chestBtn" type="button">Skrzynia<small>Załóż kupione kości, plansze i stoły</small></button>
   <button data-in="chata" class="btn p" id="setBtnStart" type="button">Ustawienia</button>
   <button data-in="bazar" class="btn p" id="shopBtn" type="button">Sklep</button>
  </div>
@@ -332,7 +333,7 @@ body.vil .hud,body.vil .msgrow,body.vil .acts,body.vil #coach,body.vil #claimBtn
 </div></div>
 
 <div class="ov" id="shop"><div class="sheet shop">
- <h2>Sklep</h2>
+ <h2 id="shopT">Jarmark</h2>
  <p class="purse" style="text-align:center">Sakiewka: <b id="shopWallet"></b></p>
  <div class="tabs" id="shopTabs"></div>
  <p class="acctmsg" id="shopHint"></p>
@@ -749,7 +750,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.37';
+const VERSION='1.38';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -1598,17 +1599,20 @@ function preview(kind,id){
 function owned(kind,id){return !!(SAVE.owned[kind]&&SAVE.owned[kind][id])}
 function equipped(kind,id){return kind==='skin'?SAVE.skin===id:kind==='board'?SAVE.board===id:kind==='table'?SAVE.table===id:(SAVE.set||[]).includes(id)}
 function probBars(w){return '<div class="bars">'+w.map((p,i)=>`<span title="${i+1}: ${(p*100).toFixed(0)}%"><i style="height:${Math.round(p/0.4*100)}%"></i><em>${i+1}</em></span>`).join('')+'</div>'}
+let shopMode='buy';
 function shopRender(note){
+  const chest=shopMode==='chest';$('#shopT').textContent=chest?'Skrzynia':'Jarmark';
   $('#shopWallet').textContent=fmtGr(SAVE.gr);
   $('#shopTabs').innerHTML=Object.entries(SHOP_TABS).map(([k,t])=>`<button type="button" data-t="${k}" aria-pressed="${k===shopTab}">${t.label}</button>`).join('');
   $('#shopTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{shopTab=b.dataset.t;shopRender()});
-  const list=SHOP_TABS[shopTab].list();
-  $('#shopHint').textContent=shopTab==='spec'?`Kości specjalne działają w grze z karczmarzem. W zestawie możesz mieć najwyżej 3 (teraz: ${(SAVE.set||[]).length}/3).`:shopTab==='skin'?'Wzór dotyczy wszystkich Twoich zwykłych kości.':'';
+  const all=SHOP_TABS[shopTab].list(),list=chest?Object.fromEntries(Object.entries(all).filter(([id,it])=>owned(shopTab,id)||it.price===0)):all;
+  $('#shopHint').textContent=!chest?'Tu tylko kupujesz. Kupione rzeczy założysz w skrzyni w swojej chacie.':shopTab==='spec'?`Kości specjalne działają w grze z karczmarzem. W zestawie możesz mieć najwyżej 3 (teraz: ${(SAVE.set||[]).length}/3).`:shopTab==='skin'?'Wzór dotyczy wszystkich Twoich zwykłych kości.':'';
   $('#shopNote').textContent=note||'';
   $('#shopList').innerHTML=Object.entries(list).map(([id,it])=>{
     const own=owned(shopTab,id)||it.price===0,eq=equipped(shopTab,id);
     let btn;
-    if(!own)btn=`<button type="button" class="btn s" data-buy="${id}" ${SAVE.gr<it.price?'disabled':''}>Kup za ${fmtGr(it.price)}</button>`;
+    if(!chest){btn=own?`<button type="button" class="btn" disabled>${eq?'Masz, założone':'Masz w skrzyni'}</button>`:`<button type="button" class="btn s" data-buy="${id}" ${SAVE.gr<it.price?'disabled':''}>Kup za ${fmtGr(it.price)}</button>`}
+    else if(!own)btn=`<button type="button" class="btn s" data-buy="${id}" ${SAVE.gr<it.price?'disabled':''}>Kup za ${fmtGr(it.price)}</button>`;
     else if(shopTab==='spec')btn=`<button type="button" class="btn ${eq?'p':''}" data-eq="${id}">${eq?'W zestawie (zdejmij)':'Dodaj do zestawu'}</button>`;
     else btn=eq?`<button type="button" class="btn" disabled>Założone</button>`:`<button type="button" class="btn p" data-eq="${id}">Załóż</button>`;
     return `<div class="item"><img src="${preview(shopTab,id)}" alt=""><div class="info"><b>${it.name}</b>${it.desc?`<small>${it.desc}</small>`:''}${shopTab==='spec'?probBars(it.w):''}${btn}</div></div>`;
@@ -1620,7 +1624,7 @@ function buy(kind,id){
   const it=SHOP_TABS[kind].list()[id];if(owned(kind,id)||SAVE.gr<it.price)return;
   SAVE.gr-=it.price;SAVE.owned[kind]=SAVE.owned[kind]||{};SAVE.owned[kind][id]=1;stat('grSpent',it.price);stat('bought');saveGame();coinSfx(3);vibe(25);
   if(typeof checkAch==='function')checkAch();
-  equip(kind,id,`Kupione: ${it.name}.`);
+  shopRender(`Kupione: ${it.name}. Załóż je w skrzyni w swojej chacie.`);
 }
 function equip(kind,id,note){
   if(kind==='skin')SAVE.skin=id;
@@ -1630,7 +1634,8 @@ function equip(kind,id,note){
   saveGame();if(kind==='skin'||kind==='spec')applyIdleDice();shopRender(note);
 }
 function applyIdleDice(){if(!S||S.phase==='start'||S.phase==='over')applySetFor(0)}
-$('#shopBtn').addEventListener('click',()=>{shopRender();$('#shop').classList.add('show')});
+$('#chestBtn').addEventListener('click',()=>{shopMode='chest';shopRender();$('#shop').classList.add('show')});
+$('#shopBtn').addEventListener('click',()=>{shopMode='buy';shopRender();$('#shop').classList.add('show')});
 $('#closeShop').addEventListener('click',()=>{$('#shop').classList.remove('show');walletRender()});
 
 /* ================= ZAPIS NA KONCIE ================= */
@@ -2287,11 +2292,11 @@ function villageHide(){if(!VIL)VIL={on:false};VIL.on=false;document.body.classLi
 function vAcctRender(){const b=document.getElementById('vAcct');if(!b)return;b.textContent=(typeof NICK!=='undefined'&&NICK)?NICK:(typeof USER!=='undefined'&&USER)?'Wybierz nick':'Zaloguj się'}
 const BLD_INFO={
   karczma:{name:'Karczma',sub:'Gra w kości',title:'Karczma „Pod Wesołym Kubkiem”',tag:'Siadaj do stołu. Z kim grasz?'},
-  bazar:{name:'Bazar',sub:'Kości, plansze, stoły'},
+  bazar:{name:'Jarmark',sub:'Kupisz kości, plansze, stoły'},
   tablica:{name:'Tablica',sub:'Nagroda dnia i zadania'},
-  poczta:{name:'Gołębnik',sub:'Znajomi i gra online',title:'Gołębnik',tag:'Wyślij gołębia do znajomych i zagrajcie razem.'},
+  poczta:{name:'Zajazd',sub:'Znajomi i gra online',title:'Zajazd „Pod Wędrowcem”',tag:'Tu zjeżdżają gracze z całego królestwa. Zagraj ze znajomymi albo sprawdź, kto rządzi w rankingu.'},
   kronika:{name:'Ratusz',sub:'Osiągnięcia, statystyki',title:'Kronika w ratuszu',tag:'Tu zapisuje się każdą Twoją wygraną.'},
-  chata:{name:'Twoja chata',sub:'Konto, ustawienia',title:'Twoja chata',tag:'Konto, zapis postępu i ustawienia gry.'}
+  chata:{name:'Twoja chata',sub:'Skrzynia, konto, ustawienia',title:'Twoja chata',tag:'Tu trzymasz swoje kości, plansze i stoły. Tu też jest konto i ustawienia.'}
 };
 function openBuilding(b){
   sfxUI&&sfxUI();
