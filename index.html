@@ -459,7 +459,7 @@ body.painted .vhint{color:#3a2410;background:linear-gradient(170deg,#f2e2bdee,#d
  <button class="btn p" id="closeTourn" type="button" style="width:100%;margin-top:12px">Wróć</button>
 </div></div>
 <div class="ov" id="shop"><div class="sheet shop">
- <h2 id="shopT">Jarmark</h2>
+ <h2 id="shopT">Targ</h2>
  <p class="purse" style="text-align:center">Sakiewka: <b id="shopWallet"></b></p>
  <div class="tabs" id="shopTabs"></div>
  <p class="acctmsg" id="shopHint"></p>
@@ -895,7 +895,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.66';
+const VERSION='1.67';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -1793,7 +1793,7 @@ function equipped(kind,id){return kind==='skin'?SAVE.skin===id:kind==='board'?SA
 function probBars(w){return '<div class="bars">'+w.map((p,i)=>`<span title="${i+1}: ${(p*100).toFixed(0)}%"><i style="height:${Math.round(p/0.4*100)}%"></i><em>${i+1}</em></span>`).join('')+'</div>'}
 let shopMode='buy';
 function shopRender(note){
-  const chest=shopMode==='chest';$('#shopT').textContent=chest?'Skrzynia':'Jarmark';
+  const chest=shopMode==='chest';$('#shopT').textContent=chest?'Skrzynia':'Targ';
   $('#shopWallet').textContent=fmtGr(SAVE.gr);
   $('#shopTabs').innerHTML=Object.entries(SHOP_TABS).map(([k,t])=>`<button type="button" data-t="${k}" aria-pressed="${k===shopTab}">${t.label}</button>`).join('');
   $('#shopTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{shopTab=b.dataset.t;shopRender()});
@@ -2353,7 +2353,7 @@ function villageHide(){if(!VIL)VIL={on:false};VIL.on=false;document.body.classLi
 function vAcctRender(){const b=document.getElementById('vAcct');if(!b)return;b.textContent=(typeof NICK!=='undefined'&&NICK)?NICK:(typeof USER!=='undefined'&&USER)?'Wybierz nick':'Zaloguj się'}
 const BLD_INFO={
   karczma:{name:'Karczma',sub:'Gra w kości',title:'Karczma „Pod Wesołym Kubkiem”',tag:'Siadaj do stołu. Z kim grasz?'},
-  bazar:{name:'Jarmark',sub:'Kupisz kości, plansze, stoły'},
+  bazar:{name:'Targ',sub:'Kupisz kości, plansze, stoły'},
   tablica:{name:'Tablica',sub:'Wieści, nagrody, zadania'},
   poczta:{name:'Zajazd',sub:'Znajomi i gra online',title:'Zajazd „Pod Wędrowcem”',tag:'Tu zjeżdżają gracze z całego królestwa. Zagraj ze znajomymi albo sprawdź, kto rządzi w rankingu.'},
   kronika:{name:'Ratusz',sub:'Turniej, osiągnięcia, statystyki',title:'Kronika w ratuszu',tag:'Tu zapisuje się każdą Twoją wygraną.'},
