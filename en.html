@@ -136,6 +136,32 @@ table.stats td{font-size:15px}
 
 #start .sheet:not([data-b="karczma"]) [data-in="karczma"],#start .sheet:not([data-b="poczta"]) [data-in="poczta"],#start .sheet:not([data-b="kronika"]) [data-in="kronika"],#start .sheet:not([data-b="chata"]) [data-in="chata"],#start .sheet [data-in="bazar"],#start .sheet [data-in="tablica"]{display:none!important}
 #start{background:#0008}
+#herald{transition:transform .5s ease,opacity .5s ease;opacity:0;transform:translate(-50%,-24px)}#herald.show{opacity:1;transform:translate(-50%,0)}
+#boardOv{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;padding:max(16px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));overflow:hidden}
+#boardOv[hidden]{display:none}#tournOv,#questOv{z-index:6!important}
+.bd-bg{position:absolute;inset:-40px;background:#0c0806 url(v/wioska-ratusz.jpg) center/cover;filter:blur(16px) brightness(.32)}
+.bd-wrap{position:relative;width:min(100%,460px);flex:1;min-height:0;display:flex;flex-direction:column}
+.bd-roof{position:relative;height:62px;margin:0 -6%;flex:none;z-index:1}
+.bd-roof::before{content:"";position:absolute;inset:0;clip-path:polygon(0 100%,50% 0,100% 100%);background:repeating-linear-gradient(0deg,#4a2c14 0 10px,#2a170a 10px 12px),linear-gradient(#5a3618,#2a170a);filter:drop-shadow(0 4px 4px #000)}
+.bd-roof span{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);padding:7px 20px 6px;white-space:nowrap;z-index:2;font:400 23px/1 "Pirata One",serif;color:#f6dfa0;text-shadow:0 -1px 0 #1a0b03,0 1px 0 #00000088;background:linear-gradient(#7c5432,#56361b);border:2px solid #24130a;border-radius:4px;box-shadow:inset 0 1px 0 #ffffff22,0 5px 10px #000b}
+.bd-board{position:relative;flex:1;min-height:0;border:12px solid #3a2210;border-radius:6px;box-shadow:0 14px 30px #000d,inset 0 0 34px #000b;
+ background-color:#7a5232;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='600'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.35' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.22 0 0 0 0 0.12 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),repeating-linear-gradient(90deg,#8d613a 0 19%,#6e4628 19% 19.5%,#1c0f06 19.5% 20%),radial-gradient(120% 80% at 50% 40%,#0000,#0007);background-size:300px 600px,100% 100%,100% 100%;background-blend-mode:multiply,normal,normal}
+.bd-board::before{content:"";position:absolute;inset:-12px;border-radius:6px;pointer-events:none;box-shadow:inset 0 0 0 2px #1a0d05,inset 0 0 0 4px #5a3a1e66}
+.bd-notes{position:absolute;inset:0;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;align-content:start;padding:26px 12px 18px;-webkit-overflow-scrolling:touch}
+.bd-note{position:relative;text-align:left;border:0;cursor:pointer;padding:24px 12px 16px;color:#3a2410;font:500 14px/1.3 "Alegreya Sans",sans-serif;min-height:124px;display:flex;flex-direction:column;gap:7px;
+ background:linear-gradient(172deg,#f6e9c8,#e6cf9c 65%,#d6b87e);border-radius:2px 4px 3px 5px;box-shadow:0 7px 12px #000a,inset 0 0 22px #9a702a50;transform:rotate(var(--r));transition:transform .15s}
+.bd-note::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,#0000 70%,#7a5a2a30),radial-gradient(60% 40% at 80% 90%,#7a4a1a22,#0000)}
+.bd-note:active{transform:rotate(var(--r)) scale(.96)}
+.bd-note.wide{grid-column:1/-1;min-height:92px}
+.bd-note b{font:400 21px/1 "Pirata One",serif;color:#5a2410}
+.bd-note span{color:#3a2a1a}
+.bd-pin{position:absolute;top:7px;left:50%;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8e2d8,#6a645c 55%,#2a2622);box-shadow:0 2px 3px #000a}
+.bd-seal{position:absolute;right:-8px;bottom:-10px;min-width:48px;height:48px;padding:0 7px;border-radius:50%;display:grid;place-items:center;font:400 14px/1 "Pirata One",serif;color:#ffe9d0;font-style:normal;background:radial-gradient(circle at 40% 35%,#d4473e,#8a1a14 65%,#5a0c08);box-shadow:0 3px 6px #000a,inset 0 0 0 3px #00000030;transform:rotate(-12deg);z-index:1}
+.bd-legs{height:22px;flex:none;background:linear-gradient(90deg,#0000 14%,#3a2210 14% 19%,#0000 19% 81%,#3a2210 81% 86%,#0000 86%)}
+.bd-back{position:relative;margin-top:8px;width:min(100%,460px);flex:none}
+body.inboard #herald{display:none}
+#questOv[data-sec=duel] .qs-rew,#questOv[data-sec=duel] .qs-q,#questOv[data-sec=rew] .qs-duel,#questOv[data-sec=rew] .qs-q,#questOv[data-sec=q] .qs-duel,#questOv[data-sec=q] .qs-rew{display:none!important}
+
 .emf{margin:10px 0 4px;border:1px solid #efe4cc26;border-radius:10px;padding:0 10px;background:#00000030}.emf summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--gold)}.emf[open]{padding-bottom:10px}
 .emf input{width:100%;min-height:44px;margin:6px 0;padding:8px 12px;border-radius:10px;border:1px solid #efe4cc40;background:#1a110b;color:var(--ink);font:500 16px "Alegreya Sans",sans-serif}.emf .two{display:flex;gap:8px;margin-top:6px}.emf .btn{min-height:46px;flex:1;width:auto}
 .emf-r{display:block;margin:8px auto 0;background:none;border:0;color:var(--mute);text-decoration:underline;font:500 14px "Alegreya Sans";cursor:pointer;min-height:36px}
@@ -815,7 +841,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.56';
+const VERSION='1.57';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -2243,7 +2269,7 @@ function vAcctRender(){const b=document.getElementById('vAcct');if(!b)return;b.t
 const BLD_INFO={
   karczma:{name:'Tavern',sub:'Dice game',title:'The Merry Tankard Tavern',tag:'Take a seat. Who are you playing?'},
   bazar:{name:'Market',sub:'Buy dice, boards, tables'},
-  tablica:{name:'Notice board',sub:'Daily reward and quests'},
+  tablica:{name:'Notice board',sub:'News, rewards, quests'},
   poczta:{name:'Inn',sub:'Friends and online play',title:'The Wanderer\'s Inn',tag:'Players from all over the realm gather here. Play with friends or see who rules the ranking.'},
   kronika:{name:'Town hall',sub:'Tournament, achievements, stats',title:'Town hall chronicle',tag:'Every win of yours is recorded here.'},
   chata:{name:'Your cottage',sub:'Chest, account, settings',title:'Your cottage',tag:'Here you keep your dice, boards and tables. Your account and settings are here too.'}
@@ -2254,7 +2280,7 @@ function openBuilding(b){
 function openBuildingSheet(b){
   sfxUI&&sfxUI();
   if(b==='bazar'){$('#shopBtn').click();return}
-  if(b==='tablica'){$('#questBtn').click();return}
+  if(b==='tablica'){if(typeof boardOpen==='function')boardOpen();else $('#questBtn').click();return}
   const sh=$('#start .sheet'),I=BLD_INFO[b];sh.dataset.b=b;sh.classList.remove('lf');$('#localForm').hidden=true;$('#modes').hidden=false;
   $('#bTitle').textContent=I.title;$('#bTag').textContent=I.tag;sh.scrollTop=0;$('#start').classList.add('show');
 }
@@ -2266,7 +2292,7 @@ function vBadges(){
   const n=k=>{const e=$(k);return e&&!e.hidden?(+e.textContent||1):0};
   const q=typeof questCount==='function'?questCount():0,fr=n('#frBadge');
   const set=(b,c)=>{const el=VIL.labels[b];if(!el)return;const i=el.querySelector('i');i.hidden=!c;i.textContent=c;el.classList.toggle('hot',!!c)};
-  set('tablica',q);set('poczta',fr);set('chata',(typeof USER!=='undefined'&&!USER)?0:0);
+  set('tablica',q+(typeof heraldUnread==='function'&&heraldUnread()?1:0));set('poczta',fr);set('chata',(typeof USER!=='undefined'&&!USER)?0:0);
 }
 setInterval(()=>{if(VIL.on)vBadges()},2000);
 
@@ -2712,24 +2738,36 @@ function tRender(){
 }
 
 /* ---------- herold ---------- */
-let HER_LAST='';
+let HER_KEY='';
 function heraldText(){
-  const D=TS_.data,T=TS_.T,now=tNow(),ph=TS_.ref?tPhase():null,n=Object.keys(D.reg||{}).length;
-  const HG=TS_.her;if(HG&&HG.t&&(!HG.until||now<HG.until))return HG.t;
+  const D=TS_.data,T=TS_.T,now=tNow(),ph=TS_.ref?tPhase():null,n=Object.keys(D.reg||{}).length,id=TS_.tid||'';HER_KEY='';
+  const HG=TS_.her;if(HG&&HG.t&&(!HG.until||now<HG.until)){HER_KEY='c:'+HG.t;return HG.t}
   if(!ph)return '';
-  if(ph==='reg'){if(T-now<=15*60000)return `Tournament in ${tLeft(T-now)}! Signed up: ${n}/${T_SEATS}. Be in the game at 8 pm.`;if(T-now<=2*86400000)return `Tournament on Sunday at 8 pm. Entry fee ${fmtGr(T_FEE)}, pot ${fmtGr(tPot(D))}. Sign up at the Town hall!`;return `Sign-ups for Sunday's tournament are open! Pot ${fmtGr(tPot(D))}. Details at the Town hall.`}
-  if(ph==='lock')return 'Drawing tournament groups…';
-  if(ph[0]==='r'){const m=tMyMatch();return m&&!m.res&&m.oppSlot!=null?`${T_ROUNDS[+ph[1]].n}: time for your match against ${m.opp}!`:`Tournament in progress: ${T_ROUNDS[+ph[1]].n}.`}
-  if(ph==='over'&&D.draw&&D.m&&D.m.f){const f=tMatches(D.draw,D.m).find(x=>x.mid==='f');return `The tournament winner is ${tName(D.draw,D.m.f.w===0?f.a:f.b)}! Glory to the champion!`}
+  if(ph==='reg'){if(T-now<=15*60000){HER_KEY='soon:'+id;return `Tournament in ${tLeft(T-now)}! Signed up: ${n}/${T_SEATS}. Be in the game at 8 pm.`}
+    if(T-now<=2*86400000){HER_KEY='reg2:'+id;return `Tournament on Sunday at 8 pm. Entry fee ${fmtGr(T_FEE)}, pot ${fmtGr(tPot(D))}. Sign up at the Town hall!`}
+    HER_KEY='reg:'+id;return `Sign-ups for Sunday's tournament are open! Pot ${fmtGr(tPot(D))}. Details at the Town hall.`}
+  if(ph==='lock'){HER_KEY='lock:'+id;return 'Drawing tournament groups…'}
+  if(ph[0]==='r'){const m=tMyMatch();if(m&&!m.res&&m.oppSlot!=null){HER_KEY='m:'+id+ph;return `${T_ROUNDS[+ph[1]].n}: time for your match against ${m.opp}!`}HER_KEY='r:'+id+ph;return `Tournament in progress: ${T_ROUNDS[+ph[1]].n}.`}
+  if(ph==='over'&&D.draw&&D.m&&D.m.f){const f=tMatches(D.draw,D.m).find(x=>x.mid==='f');HER_KEY='over:'+id;return `The tournament winner is ${tName(D.draw,D.m.f.w===0?f.a:f.b)}! Glory to the champion!`}
   return '';
 }
-function heraldRender(){const el=$('#herald');if(!el)return;const t=heraldText();el.hidden=!t;if(!t)return;
-  $('#heraldT').textContent=t;if(t!==HER_LAST){const first=!HER_LAST;HER_LAST=t;if(!first){el.classList.remove('new');void el.offsetWidth;el.classList.add('new');try{sfxBank(true)}catch(e){}}}}
+const herLS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return ''}};
+function heraldUnread(){try{heraldText()}catch(e){}return !!HER_KEY&&HER_KEY!==herLS('herRead')}
+function heraldMarkRead(){try{heraldText()}catch(e){}if(HER_KEY)herLS('herRead',HER_KEY)}
+let HER_TIMER=0;
+function heraldRender(){const el=$('#herald');if(!el)return;const t=heraldText();
+  if(el.classList.contains('show'))$('#heraldT').textContent=t||$('#heraldT').textContent;
+  try{vBadges()}catch(e){}
+  if(!t||!HER_KEY||HER_KEY===herLS('herToast'))return;
+  const b=document.body.classList;const vl=document.getElementById('vLoad');if(!b.contains('vil')||b.contains('intav')||b.contains('inboard')||document.querySelector('.ov.show')||(vl&&vl.offsetParent!==null))return;
+  herLS('herToast',HER_KEY);$('#heraldT').textContent=t;el.hidden=false;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');try{sfxBank(true)}catch(e){}
+  clearTimeout(HER_TIMER);HER_TIMER=setTimeout(()=>{el.classList.remove('show');setTimeout(()=>{if(!el.classList.contains('show'))el.hidden=true},600)},7000);
+}
 
 /* ---------- start ---------- */
 $('#tournBtn').addEventListener('click',tOpen);
 $('#closeTourn').addEventListener('click',()=>$('#tournOv').classList.remove('show'));
-$('#herald').addEventListener('click',tOpen);
+$('#herald').addEventListener('click',()=>{const el=$('#herald');el.classList.remove('show');el.hidden=true;if(typeof boardOpen==='function')boardOpen();else tOpen()});
 setInterval(()=>{try{tTick()}catch(e){console.warn(e)}},1000);
 
 /* ================= WNĘTRZE KARCZMY: malowany ekran ze strefami dotyku ================= */
@@ -2843,6 +2881,59 @@ function tavGL(img){
     requestAnimationFrame(frame);return true;
   }catch(e){console.warn('tavern GL',e);return false}
 }
+
+/* ================= TABLICA OGŁOSZEŃ: drewniana tablica z przypiętymi kartkami =================
+   Kartki: wieści herolda, nagroda dnia, pojedynek dnia, zadania, turniej. Każdą da się stuknąć osobno.
+   Herold nie wisi już na górze wioski: nowa wieść pokazuje się na chwilę i ląduje na tablicy. */
+const BOARD={el:null};
+function boardBuild(){
+  if(BOARD.el)return;
+  const el=document.createElement('div');el.id='boardOv';el.hidden=true;
+  el.innerHTML=`<div class="bd-bg"></div><div class="bd-wrap"><div class="bd-roof"><span>Notice board</span></div>
+    <div class="bd-board"><div class="bd-notes" id="bdNotes"></div></div><div class="bd-legs"></div></div>
+    <button type="button" class="btn bd-back" id="bdBack">Back to the village</button>`;
+  document.body.appendChild(el);BOARD.el=el;
+  $('#bdBack').onclick=boardClose;
+}
+const bdEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function boardNotes(){
+  const out=[];
+  // wieści herolda
+  let her='';try{her=heraldText()}catch(e){}
+  out.push({k:'her',wide:1,pin:'r',t:'Herald\'s news',b:her||'The herald has no news today.',seal:heraldUnread()?'New':'',tilt:-1});
+  // nagroda dnia
+  const ds=dailyState();out.push({k:'rew',pin:'g',t:'Daily reward',b:ds.can?`Day ${ds.next}: reward ${fmtGr(DAILY_REW[ds.next-1])}. Claim it!`:'Claimed. Come back tomorrow for the next one.',seal:ds.can?'Claim':'',tilt:2});
+  // pojedynek dnia
+  const dd=duelDone();out.push({k:'duel',pin:'b',t:'Daily duel',b:dd?`Your score today: ${SAVE.duel.score} pts. See how the others did.`:'Everyone gets the same rolls today. Who will score the most?',seal:dd?'':'Play',tilt:-2});
+  // zadania
+  const Q=questFresh(),all=[...Q.tasks,...Q.wtasks],ready=all.filter(q=>q.p>=q.g&&!q.c).length,left=all.filter(q=>q.p<q.g).length;
+  out.push({k:'q',pin:'r',t:'Quests',b:ready?`Completed quests waiting for a reward: ${ready}.`:left?`To do: ${left}. Each one pays coins.`:'All done. New quests tomorrow.',seal:ready?String(ready):'',tilt:1.5});
+  // turniej
+  let tb='Every Sunday at 8 pm. Entry 500 gr.';try{tWatch();if(TS_.T){tb=`${tWhen(TS_.T)}. Pot ${fmtGr(tPot(TS_.data))}.`+(tReg()?' You\'re signed up.':' Sign up at the Town hall.')}}catch(e){}
+  out.push({k:'tourn',pin:'g',t:'Tavern Tournament',b:tb,seal:'',tilt:-.8});
+  return out;
+}
+function boardRender(){
+  const box=$('#bdNotes');if(!box)return;
+  box.innerHTML=boardNotes().map(n=>`<button type="button" class="bd-note${n.wide?' wide':''}" data-k="${n.k}" style="--r:${n.tilt}deg"><i class="bd-pin ${n.pin}"></i><b>${bdEsc(n.t)}</b><span>${bdEsc(n.b)}</span>${n.seal?`<em class="bd-seal">${bdEsc(n.seal)}</em>`:''}</button>`).join('');
+  box.querySelectorAll('.bd-note').forEach(b=>b.onclick=()=>boardTap(b.dataset.k));
+}
+function boardOpen(){boardBuild();BOARD.el.hidden=false;document.body.classList.add('inboard');boardRender();heraldMarkRead();try{sfxUI()}catch(e){}try{vBadges()}catch(e){}}
+function boardClose(){if(!BOARD.el)return;BOARD.el.hidden=true;document.body.classList.remove('inboard');try{vBadges()}catch(e){}}
+function questSection(sec){questRender();try{duelCard()}catch(e){}const o=$('#questOv');o.dataset.sec=sec;o.classList.add('show');o.querySelector('.sheet').scrollTop=0}
+function boardTap(k){
+  try{sfxUI()}catch(e){}
+  if(k==='rew')questSection('rew');
+  else if(k==='duel')questSection('duel');
+  else if(k==='q')questSection('q');
+  else if(k==='tourn'||k==='her')tOpen();
+}
+/* sekcje okna zadań, żeby kartka otwierała tylko swoją część */
+(function(){const sh=$('#questOv .sheet');if(!sh)return;let cur='qs-duel';
+  [...sh.children].forEach(c=>{if(c.id==='closeQuest'||c.classList.contains('xbar'))return;if(c.tagName==='H2')cur='qs-rew';if(c.classList.contains('qh'))cur='qs-q';if(c.classList.contains('duel'))cur='qs-duel';c.classList.add(cur)})})();
+$('#questBtn').addEventListener('click',()=>{delete $('#questOv').dataset.sec});
+$('#closeQuest').addEventListener('click',()=>{if(BOARD.el&&!BOARD.el.hidden)setTimeout(boardRender,50)});
+setInterval(()=>{if(BOARD.el&&!BOARD.el.hidden)boardRender()},5000);
 
 }
 </script>
