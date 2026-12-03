@@ -136,6 +136,12 @@ table.stats td{font-size:15px}
 
 #start .sheet:not([data-b="karczma"]) [data-in="karczma"],#start .sheet:not([data-b="poczta"]) [data-in="poczta"],#start .sheet:not([data-b="kronika"]) [data-in="kronika"],#start .sheet:not([data-b="chata"]) [data-in="chata"],#start .sheet [data-in="bazar"],#start .sheet [data-in="tablica"]{display:none!important}
 #start{background:#0008}
+.tv-say.below{transform:translate(-50%,14px) scale(.6)}.tv-say.below.show{transform:translate(-50%,14px) scale(1)}
+.tv-say.below::after{top:-10px;bottom:auto;border:9px solid transparent;border-bottom-color:#6a4a22;border-top:0}.tv-say.below::before{top:-7.5px;bottom:auto;border:7.5px solid transparent;border-bottom-color:#fbf0d6;border-top:0}
+.hl-sheets{position:absolute;inset:0;pointer-events:none}
+.hl-p{position:absolute;left:43.5%;width:14.4%;height:2.3%;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ font:400 max(8px,calc(var(--u,4px)*1.85))/1 "Pirata One",serif;color:#2a1204;text-shadow:0 0 .5px #2a1204;opacity:.95}
+
 .tv-say{position:absolute;z-index:4;transform:translate(-50%,calc(-100% - 14px)) scale(.6);opacity:0;pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.2,1.4,.4,1);
  background:linear-gradient(172deg,#fbf0d6,#ecd7a8);color:#3a2410;border:1.5px solid #6a4a22;border-radius:14px;padding:9px 13px;font:600 14.5px/1.3 "Alegreya Sans",sans-serif;text-align:center;box-shadow:0 6px 14px #000b;width:max-content}
 .tv-say::after{content:"";position:absolute;left:calc(50% + var(--tail,0px));bottom:-10px;margin-left:-9px;border:9px solid transparent;border-top-color:#6a4a22;border-bottom:0}
@@ -908,7 +914,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.70';
+const VERSION='1.71';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -3081,7 +3087,7 @@ setInterval(()=>{if(MKT.el&&!MKT.el.hidden)$('#mktPurse').textContent=fmtGr(SAVE
 const HAL_SPOTS={
   tourn:{r:[.34,.28,.68,.53],a:[.51,.292],icon:'board',name:'Tournament',sub:'Bracket and sign-ups'},
   ach:{r:[0,.41,.33,.61],a:[.16,.6],icon:'book',name:'Achievements',sub:'Book of glory'},
-  stat:{r:[.68,.47,.96,.62],a:[.82,.6],icon:'quill',name:'Statistics',sub:'The scribe counts everything'},
+  stat:{r:[.68,.47,.96,.62],a:[.82,.7],icon:'quill',name:'Statistics',sub:'The scribe counts everything'},
   prof:{r:[.43,.5,.59,.61],a:[.51,.675],icon:'cup',name:'Your profile',sub:'Results and medals'},
   door:{r:[.9,.3,1,1],a:[.86,.8],icon:'door',name:'Back to the village',sub:'Door to the square'}
 };
@@ -3113,6 +3119,7 @@ function halBuild(){
     const [x0,y0,x1,y1]=sp.r;Object.assign(h.style,{left:x0*100+'%',top:y0*100+'%',width:(x1-x0)*100+'%',height:(y1-y0)*100+'%'});h.onclick=()=>halTap(k);img.appendChild(h);
     const b=document.createElement('button');b.type='button';b.className='vl pl';b.dataset.k=k;b.innerHTML=`<b><svg viewBox="0 0 24 24" aria-hidden="true">${HAL_ICON[sp.icon]}</svg>${sp.name}</b><small>${sp.sub}</small>`;b.onclick=()=>halTap(k);el.querySelector('.tv-labels').appendChild(b);HAL.labels[k]=b}
   const poke=document.createElement('button');poke.type='button';poke.className='vp-hit';poke.setAttribute('aria-label','Talk to the scribe');Object.assign(poke.style,{left:'77%',top:'42%',width:'10%',height:'6%',zIndex:2});poke.onclick=()=>{halSay(halPick(HAL_TALK.poke));halIdle()};img.appendChild(poke);
+  const pg=document.createElement('div');pg.className='hl-sheets';pg.innerHTML=[0,1,2,3,4].map(i=>`<span class="hl-p" style="top:${[31.85,35.05,38.35,41.45,44.75][i]}%"></span>`).join('');img.appendChild(pg);
   $('#halBack').onclick=halHide;
   const im=el.querySelector('img');im.onload=halLayout;im.src='v/ratusz.jpg';addEventListener('resize',()=>setTimeout(halLayout,120));
 }
@@ -3127,13 +3134,29 @@ function halPick(l){let t;do{t=l[Math.floor(Math.random()*l.length)]}while(l.len
 function halSay(t,ms){if(!HAL.el||HAL.el.hidden)return;let b=HAL.el.querySelector('.tv-say');if(!b){b=document.createElement('div');b.className='tv-say';b.setAttribute('role','status');HAL.el.querySelector('.tv-labels').appendChild(b)}
   b.textContent=t;b.classList.remove('show');void b.offsetWidth;b.classList.add('show');halSayPos();try{if(sfxOk()){const t0=ac.currentTime;[0,.07,.14].forEach((d,i)=>pluck(65+[0,4,-1][i],t0+d,.12,1700,sfxG))}}catch(e){}
   clearTimeout(HAL.T.hide);HAL.T.hide=setTimeout(()=>b.classList.remove('show'),ms||4200)}
-function halSayPos(){const b=HAL.el&&HAL.el.querySelector('.tv-say'),box=HAL.el&&HAL.el.querySelector('.tv-img');if(!b||!box)return;const r=box.getBoundingClientRect(),W=innerWidth,x=r.left+r.width*.82,y=r.top+r.height*.42,bw=Math.min(200,W-24);b.style.maxWidth=bw+'px';const half=(b.offsetWidth||bw)/2,cx=Math.max(half+10,Math.min(W-half-10,x));b.style.left=cx+'px';b.style.top=y+'px';b.style.setProperty('--tail',(x-cx)+'px')}
+function halSayPos(){const b=HAL.el&&HAL.el.querySelector('.tv-say'),box=HAL.el&&HAL.el.querySelector('.tv-img');if(!b||!box)return;b.classList.add('below');const r=box.getBoundingClientRect(),W=innerWidth,x=r.left+r.width*.8,y=r.top+r.height*.505,bw=Math.min(190,W-24);b.style.maxWidth=bw+'px';const half=(b.offsetWidth||bw)/2,cx=Math.max(half+10,Math.min(W-half-10,x));b.style.left=cx+'px';b.style.top=y+'px';b.style.setProperty('--tail',(x-cx)+'px')}
 function halIdle(){clearTimeout(HAL.T.timer);HAL.T.timer=setTimeout(()=>{if(HAL.el&&!HAL.el.hidden&&!document.querySelector('.ov.show'))halSay(halPick(HAL_TALK.idle));if(HAL.el&&!HAL.el.hidden)halIdle()},11000+Math.random()*9000)}
 function halOpen(){halBuild();HAL.el.hidden=false;document.body.classList.add('inhalll');halLayout();requestAnimationFrame(halLayout);try{sfxUI()}catch(e){}
   const l=SAVE.gr<500&&Math.random()<.5?HAL_TALK.broke:SAVE.gr>=1500&&Math.random()<.5?HAL_TALK.rich:HAL_TALK.hello;setTimeout(()=>halSay(halPick(l)),700);halIdle()}
 function halHide(){if(!HAL||!HAL.el)return;clearTimeout(HAL.T.timer);HAL.el.hidden=true;document.body.classList.remove('inhalll')}
 function halTap(k){try{sfxUI()}catch(e){}if(k==='door'){halHide();return}({tourn:'#tournBtn',ach:'#achBtn',stat:'#statBtn',prof:'#kronProf'})[k]&&$(({tourn:'#tournBtn',ach:'#achBtn',stat:'#statBtn',prof:'#kronProf'})[k]).click()}
 setInterval(()=>{if(HAL.el&&!HAL.el.hidden)$('#halPurse').textContent=fmtGr(SAVE.gr)},1000);
+
+/* napisy na pergaminach tablicy turniejowej */
+function halSheetLines(){
+  try{tWatch()}catch(e){}
+  if(typeof TS_==='undefined'||!TS_.T)return ['Tournament','every Sunday','at 8 pm','','Sign up with the scribe'];
+  const D=TS_.data||{},ph=tPhase(),n=Object.keys(D.reg||{}).length,day=new Date(TS_.T).toLocaleDateString('en-US',{day:'numeric',month:'numeric'});
+  const nm=i=>i==null?'?':String(tName(D.draw,i)).replace(' (bot)','');
+  if(ph==='reg'||ph==='lock')return ['Tournament '+day,'8 pm','Pot '+fmtGr(tPot(D)),'Signed up '+n+'/'+T_SEATS,ph==='lock'?'Drawing…':tReg()?'You\'re signed up':'Sign-ups open'];
+  if(ph==='cancelled')return ['Tournament '+day,'cancelled','','No players','at the start'];
+  const M=D.m||{},ms=tMatches(D.draw,M),f=ms.find(x=>x.mid==='f'),s0=ms.find(x=>x.mid==='sf0'),s1=ms.find(x=>x.mid==='sf1');
+  if(ph==='over'&&M.f){const w=M.f.w===0?f.a:f.b,sec=M.f.w===0?f.b:f.a;return ['Champion',nm(w),'2nd place',nm(sec),'Glory to the winner!']}
+  const ri=+ph.slice(1);return [T_ROUNDS[ri]?T_ROUNDS[ri].n:'Tournament',nm(s0.a)+' – '+nm(s0.b),nm(s1.a)+' – '+nm(s1.b),'Final',nm(f.a)+' – '+nm(f.b)];
+}
+function halSheets(){if(!HAL.el||HAL.el.hidden)return;const L=halSheetLines();HAL.el.querySelectorAll('.hl-p').forEach((e,i)=>{e.textContent=L[i]||''})}
+setInterval(halSheets,3000);
+(function(){const _o=halOpen,_l=halLayout;halOpen=function(){_o();halSheets()};halLayout=function(){_l();const box=HAL.el&&HAL.el.querySelector('.tv-img');if(box)box.style.setProperty('--u',(box.offsetWidth/100)+'px')}})();
 
 /* ================= TABLICA OGŁOSZEŃ: drewniana tablica z przypiętymi kartkami =================
    Kartki: wieści herolda, nagroda dnia, pojedynek dnia, zadania, turniej. Każdą da się stuknąć osobno.
