@@ -142,6 +142,7 @@ body:not(.vil) #snow,body.intav #snow{display:none}body.inboard #snow{display:bl
 @keyframes snowf{0%{transform:translate(0,-12px)}50%{transform:translate(calc(var(--x)*.5),50vh)}100%{transform:translate(var(--x),104vh)}}
 .bd-note.gift{background:linear-gradient(172deg,#fbeedd,#eed7b0 65%,#e0bf88);padding-left:calc(var(--u,4px)*12)!important}
 .bd-note.gift::before{content:"";position:absolute;top:0;bottom:0;left:calc(var(--u,4px)*3.6);width:calc(var(--u,4px)*3.4);background:linear-gradient(90deg,#9a1818,#d8413a 45%,#9a1818);box-shadow:1px 0 2px #0004,-1px 0 2px #0004;pointer-events:none}
+.bd-note.shake{animation:bdshake .5s}@keyframes bdshake{20%{transform:rotate(calc(var(--r) - 4deg))}40%{transform:rotate(calc(var(--r) + 4deg))}60%{transform:rotate(calc(var(--r) - 2deg))}80%{transform:rotate(calc(var(--r) + 2deg))}}
 .bd-note.gift .bd-pin{left:calc(var(--u,4px)*5.3)}
 .bd-note.gift::after{background:radial-gradient(circle at calc(var(--u,4px)*5.3) 52%,#e8bb4e 0 calc(var(--u,4px)*1.5),#0000 calc(var(--u,4px)*1.6)),linear-gradient(135deg,#0000 70%,#7a5a2a30)}
 
@@ -894,7 +895,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.65';
+const VERSION='1.66';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -3029,21 +3030,23 @@ setInterval(()=>{if(BOARD.el&&!BOARD.el.hidden)boardRender()},5000);
    6 grudnia: prezent na tablicy (300 gr + wzór kości „Mikołajkowy”, którego nie ma w sklepie).
    5–7 grudnia: śnieg w wiosce i przy tablicy, herold ogłasza prezenty.
    Podgląd tylko pod linkiem z ?mikolaj=podglad: wszystko widać i prezent da się otworzyć, ale nic się nie zapisuje. */
-const XMAS={day:'2026-12-06',from:'2026-12-05',to:'2026-12-07',gift:300,skin:'xmas',flag:'xmas2026'};
+const XMAS={eve:'2026-12-05',eveHour:18,open:['2026-12-06','2026-12-07'],from:'2026-12-05',to:'2026-12-07',gift:300,skin:'xmas',flag:'xmas2026'};
 const XPREV=/[?&]mikolaj=podglad\b/.test(location.search);
 let XPREV_OPENED=false;
 function xmasToday(){const p=tWawParts(tNow());return `${p.y}-${String(p.m).padStart(2,'0')}-${String(p.d).padStart(2,'0')}`}
 const xmasSnow=()=>XPREV||(xmasToday()>=XMAS.from&&xmasToday()<=XMAS.to);
 const xmasClaimed=()=>!!(SAVE.gifts&&SAVE.gifts[XMAS.flag]);
-function xmasGiftAvail(){if(XPREV)return !XPREV_OPENED;return xmasToday()===XMAS.day&&!xmasClaimed()}
+function xmasPhase(){if(XPREV)return 'open';const d=xmasToday();if(XMAS.open.includes(d))return 'open';if(d===XMAS.eve&&tWawParts(tNow()).h>=XMAS.eveHour)return 'eve';return ''}
+function xmasGiftAvail(){if(XPREV)return !XPREV_OPENED;return xmasPhase()==='open'&&!xmasClaimed()}
+const xmasEve=()=>!XPREV&&xmasPhase()==='eve'&&!xmasClaimed();
 
 /* --- herold i tablica --- */
 const _xHeraldText=heraldText;
-heraldText=function(){if(xmasGiftAvail()){HER_KEY=XMAS.flag+(XPREV?'-podglad':'');return 'St. Nicholas left presents on the notice board! Take a look before the day is over.'}return _xHeraldText()};
+heraldText=function(){if(xmasEve()){HER_KEY=XMAS.flag+'-wigilia';return 'News from the tavern: St. Nicholas arrives tonight! Tomorrow presents will be waiting on the notice board.'}if(xmasGiftAvail()){HER_KEY=XMAS.flag+(XPREV?'-podglad':'');return 'St. Nicholas left presents on the notice board! Go and get yours.'}return _xHeraldText()};
 const _xBoardNotes=boardNotes;
-boardNotes=function(){let a=_xBoardNotes();if(xmasGiftAvail()){a=a.filter(n=>n.k!=='her');a.unshift({k:'gift',wide:1,t:'A present from St. Nicholas',b:XPREV?'Preview: open it and see what players will get.':'Something is waiting for you. Open it!',seal:'Open',tilt:1.2,gift:1})}return a};
+boardNotes=function(){let a=_xBoardNotes();if(xmasEve()){a=a.filter(n=>n.k!=='her');a.unshift({k:'giftlock',wide:1,t:'A present from St. Nicholas',b:'St. Nicholas has been here! You can open the present tomorrow, 6 December.',seal:'Tomorrow',tilt:1.2,gift:1})}if(xmasGiftAvail()){a=a.filter(n=>n.k!=='her');a.unshift({k:'gift',wide:1,t:'A present from St. Nicholas',b:XPREV?'Preview: open it and see what players will get.':'Something is waiting for you. Open it!',seal:'Open',tilt:1.2,gift:1})}return a};
 const _xBoardTap=boardTap;
-boardTap=function(k){if(k==='gift'){giftOpen();return}_xBoardTap(k)};
+boardTap=function(k){if(k==='gift'){giftOpen();return}if(k==='giftlock'){toast('Patience! You can open the present on 6 December.');const n=document.querySelector('.bd-note[data-k=giftlock]');if(n){n.classList.remove('shake');void n.offsetWidth;n.classList.add('shake')}return}_xBoardTap(k)};
 
 /* --- śnieg --- */
 function xmasSnowBuild(){
