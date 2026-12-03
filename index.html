@@ -225,7 +225,12 @@ body.inboard #herald{display:none}
 .emf{margin:10px 0 4px;border:1px solid #efe4cc26;border-radius:10px;padding:0 10px;background:#00000030}.emf summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--gold)}.emf[open]{padding-bottom:10px}
 .emf input{width:100%;min-height:44px;margin:6px 0;padding:8px 12px;border-radius:10px;border:1px solid #efe4cc40;background:#1a110b;color:var(--ink);font:500 16px "Alegreya Sans",sans-serif}.emf .two{display:flex;gap:8px;margin-top:6px}.emf .btn{min-height:46px;flex:1;width:auto}
 .emf-r{display:block;margin:8px auto 0;background:none;border:0;color:var(--mute);text-decoration:underline;font:500 14px "Alegreya Sans";cursor:pointer;min-height:36px}
-#tavern{position:fixed;inset:0;z-index:3;overflow:hidden;background:#0c0705}
+#tavern,#market{position:fixed;inset:0;z-index:3;overflow:hidden;background:#0c0705}
+#market .vp-bg{position:absolute;inset:-40px;background:#2a1a0e url(v/targ.jpg) center/cover;filter:blur(26px) brightness(.5)}
+.mk-glint{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;background:radial-gradient(circle,#fff 0 20%,#fff8 30%,transparent 70%);opacity:0;animation:mkgl 3s ease-in-out infinite}.mk-glint::before,.mk-glint::after{content:'';position:absolute;left:50%;top:50%;width:16px;height:1.5px;margin:-.75px 0 0 -8px;background:linear-gradient(90deg,transparent,#fff,transparent)}.mk-glint::after{transform:rotate(90deg)}
+@keyframes mkgl{0%,70%,100%{opacity:0;transform:scale(.4)}80%{opacity:1;transform:scale(1) rotate(20deg)}90%{opacity:.4}}
+.mk-mote{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff3c8;opacity:0;box-shadow:0 0 4px #ffe9a0;animation:mkmo 10s linear infinite}@keyframes mkmo{0%{opacity:0;transform:translate(0,0)}20%{opacity:.7}100%{opacity:0;transform:translate(30px,-60px)}}
+body.inmkt #herald{display:none}
 #tavern .vp-bg{position:absolute;inset:-40px;background:#0c0705 url(v/karczma.jpg) center/cover;filter:blur(26px) brightness(.4)}
 .tv-img{position:absolute}.tv-img img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
 .tv-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -901,7 +906,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.68';
+const VERSION='1.69';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -1888,8 +1893,8 @@ function walletRender(){
   const today=new Date().toISOString().slice(0,10),lb=$('#loanBtn');lb.hidden=!(SAVE.gr<10&&SAVE.loanDay!==today);
 }
 $('#loanBtn').addEventListener('click',()=>{SAVE.gr+=50;SAVE.loanDay=new Date().toISOString().slice(0,10);stat('loans');saveGame();checkAch();walletRender()});
-function showStart(){if(typeof TOURN!=='undefined')TOURN=null;if(typeof tavHide==='function')tavHide();$('#endMenu').textContent='Menu główne';walletRender();TUT=false;if(!$('#coach').hidden){$('#coach').hidden=true;setTimeout(fit,0)}D.forEach(d=>d.hint=false);$('#end').classList.remove('show');$('#menu').classList.remove('show');$('#localForm').hidden=true;$('#start .sheet').classList.remove('lf');$('#modes').hidden=false;$('#start').classList.remove('show');villageShow()}
-function startMode(m){if(typeof tavHide==='function')tavHide();if(m!=='tut')TUT=false;else{TUT={};m='ai'}MODE=m;$('#start').classList.remove('show');$('#prep').classList.remove('show');S=null;newGame()}
+function showStart(){if(typeof TOURN!=='undefined')TOURN=null;if(typeof tavHide==='function')tavHide();if(typeof mktHide==='function')mktHide();$('#endMenu').textContent='Menu główne';walletRender();TUT=false;if(!$('#coach').hidden){$('#coach').hidden=true;setTimeout(fit,0)}D.forEach(d=>d.hint=false);$('#end').classList.remove('show');$('#menu').classList.remove('show');$('#localForm').hidden=true;$('#start .sheet').classList.remove('lf');$('#modes').hidden=false;$('#start').classList.remove('show');villageShow()}
+function startMode(m){if(typeof tavHide==='function')tavHide();if(typeof mktHide==='function')mktHide();if(m!=='tut')TUT=false;else{TUT={};m='ai'}MODE=m;$('#start').classList.remove('show');$('#prep').classList.remove('show');S=null;newGame()}
 /* przygotowanie partii z karczmarzem: poziom i zakład */
 const PENDING={stake:0};
 const stakeCap=()=>Math.max(0,Math.min(SAVE.gr,DIFF[SAVE.diff].cap));
@@ -2370,7 +2375,7 @@ function openBuilding(b){
   openBuildingSheet(b)}
 function openBuildingSheet(b){
   sfxUI&&sfxUI();
-  if(b==='bazar'){$('#shopBtn').click();return}
+  if(b==='bazar'){if(typeof mktOpen==='function')mktOpen();else $('#shopBtn').click();return}
   if(b==='tablica'){if(typeof boardOpen==='function')boardOpen();else $('#questBtn').click();return}
   const sh=$('#start .sheet'),I=BLD_INFO[b];sh.dataset.b=b;sh.classList.remove('lf');$('#localForm').hidden=true;$('#modes').hidden=false;
   $('#bTitle').textContent=I.title;$('#bTag').textContent=I.tag;sh.scrollTop=0;$('#start').classList.add('show');
@@ -3009,6 +3014,64 @@ function tavIdleLoop(){clearTimeout(TAV_T.timer);TAV_T.timer=setTimeout(()=>{if(
   tavHide=function(){clearTimeout(TAV_T.timer);const b=TAV.el&&TAV.el.querySelector('.tv-say');if(b)b.classList.remove('show');_hide()};
   tavLayout=function(){_lay();tavSayPos()};
 })();
+
+/* ================= TARG: malowany ekran ze straganem i kupcem ================= */
+const MKT_SPOTS={
+  skin:{r:[.17,.43,.54,.58],a:[.27,.612],icon:'dice',name:'Wzory kości',sub:'Szkatułki z kośćmi'},
+  spec:{r:[.53,.455,.69,.575],a:[.66,.612],icon:'ask',name:'Kości specjalne',sub:'Rarytasy spod klosza'},
+  board:{r:[0,.47,.27,.79],a:[.14,.785],icon:'two',name:'Plansze',sub:'Rzeźbione i okute'},
+  table:{r:[.70,.51,1,.76],a:[.86,.70],icon:'coin',name:'Stoły',sub:'Do gry w kości'},
+  door:{r:[.2,.80,.8,1],a:[.5,.875],icon:'door',name:'Wróć do wioski',sub:'Droga przez plac'}
+};
+const MKT_ICON=Object.assign({},TAV_ICON,{
+  dice:TAV_ICON.dice,
+  ask:'<path d="M5 20h14M8 20c-2-2-3-5-3-8a7 7 0 0 1 14 0c0 3-1 6-3 8" fill="none" stroke="currentColor" stroke-width="2"/><rect x="9.5" y="10" width="5" height="5" rx="1" fill="currentColor"/>',
+  two:'<rect x="4" y="3" width="16" height="18" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 7l2 4 2-4 2 4 2-4M8 17l2-4 2 4 2-4 2 4" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+  coin:'<path d="M3 9h18v3H3zM5 12v8M19 12v8M7 9V6h10v3" fill="none" stroke="currentColor" stroke-width="2"/>',
+  door:'<path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4"/>'});
+const MKT_TALK={
+  hello:['Witaj na targu! Takich kości nie znajdziesz nigdzie indziej.','Podejdź, podejdź! Dziś towar prosto z Pragi.','Oho, klient! Czym mogę służyć?','Kości, plansze, stoły! Wszystko dla gracza!'],
+  broke:['Pusta sakiewka? Wróć, jak wygrasz w karczmie.','Oglądać można za darmo, waćpanie.'],
+  rich:['Ho, ho, z taką sakiewką kupisz pół straganu!','Dla zamożnego gościa mam coś spod klosza…'],
+  idle:['Te spod klosza to prawdziwe rarytasy. Ale drogie!','Złote kości przynoszą szczęście. Albo przynajmniej ładnie błyszczą.','Plansze rzeźbił mój szwagier. Najlepszy stolarz w okolicy!','Karczmarz kupuje u mnie od lat. Ale ciii…','Targujesz się? Nie targuję się. No, prawie nigdy.','Ten stół z zielonym suknem widział niejedną fortunę.'],
+  poke:['Nie dotykaj, chyba że kupujesz!','Hehe, szukasz okazji? Wszystko tu jest okazją!','Spokojnie, nie uciekam. Wybieraj śmiało.','Co, za drogo? Jakość kosztuje, waćpanie!','Mów, czego szukasz, a znajdę.']
+};
+var MKT={el:null,labels:{},T:{timer:0,hide:0,last:''}};
+function mktBuild(){
+  if(MKT.el)return;
+  const el=document.createElement('div');el.id='market';el.hidden=true;
+  el.innerHTML=`<div class="vp-bg"></div><div class="tv-img"><img alt="Targ"><div class="tv-fx"></div></div><div class="tv-labels"></div>
+   <div class="tv-top"><button type="button" class="tv-back" id="mktBack">← Wioska</button><span class="tv-purse" id="mktPurse"></span></div><div class="tv-name">Targ</div>`;
+  document.body.appendChild(el);MKT.el=el;
+  const fx=el.querySelector('.tv-fx');
+  [[.575,.515,1],[.60,.49,1.6],[.555,.505,2.2],[.25,.52,1.3],[.37,.52,2.6],[.31,.505,1.9],[.43,.515,2.9],[.80,.53,2.1]].forEach(([x,y,d],i)=>{const g=document.createElement('i');g.className='mk-glint';g.style.left=x*100+'%';g.style.top=y*100+'%';g.style.animationDelay=(-d)+'s';g.style.animationDuration=(2.4+i%3*.7)+'s';fx.appendChild(g)});
+  for(let k=0;k<14;k++){const m=document.createElement('i');m.className='mk-mote';m.style.left=(10+((k*53)%80))+'%';m.style.top=(30+((k*37)%40))+'%';m.style.animationDelay=(-k*1.3)+'s';m.style.animationDuration=(9+k%5*2)+'s';fx.appendChild(m)}
+  const img=el.querySelector('.tv-img');
+  for(const [k,sp] of Object.entries(MKT_SPOTS)){const h=document.createElement('button');h.type='button';h.className='vp-hit';h.dataset.k=k;h.setAttribute('aria-label',sp.name);
+    const [x0,y0,x1,y1]=sp.r;Object.assign(h.style,{left:x0*100+'%',top:y0*100+'%',width:(x1-x0)*100+'%',height:(y1-y0)*100+'%'});h.onclick=()=>mktTap(k);img.appendChild(h);
+    const b=document.createElement('button');b.type='button';b.className='vl pl';b.dataset.k=k;b.innerHTML=`<b><svg viewBox="0 0 24 24" aria-hidden="true">${MKT_ICON[sp.icon]}</svg>${sp.name}</b><small>${sp.sub}</small>`;b.onclick=()=>mktTap(k);el.querySelector('.tv-labels').appendChild(b);MKT.labels[k]=b}
+  const poke=document.createElement('button');poke.type='button';poke.className='vp-hit';poke.setAttribute('aria-label','Zagadaj do kupca');Object.assign(poke.style,{left:'40%',top:'34%',width:'18%',height:'10.5%',zIndex:2});poke.onclick=()=>{mktSay(mktPick(MKT_TALK.poke));mktIdle()};img.appendChild(poke);
+  $('#mktBack').onclick=mktHide;
+  const im=el.querySelector('img');im.onload=mktLayout;im.src='v/targ.jpg';addEventListener('resize',()=>setTimeout(mktLayout,120));
+}
+function mktLayout(){
+  if(!MKT.el||MKT.el.hidden)return;const W=innerWidth,H=innerHeight,ar=941/1672,box=MKT.el.querySelector('.tv-img');
+  let w,h;if(W/H<ar*1.35){h=Math.max(H,W/ar);w=h*ar;if(w<W){w=W;h=w/ar}}else{h=H;w=h*ar}
+  const x=(W-w)/2,y=Math.min(0,(H-h)*.5);Object.assign(box.style,{width:w+'px',height:h+'px',left:x+'px',top:y+'px'});
+  for(const [k,b] of Object.entries(MKT.labels)){const [ax,ay]=MKT_SPOTS[k].a;let lx=x+ax*w,ly=y+ay*h;const bw=(b.offsetWidth||150)/2+6;lx=Math.max(bw,Math.min(W-bw,lx));ly=Math.max(70,Math.min(H-60,ly));b.style.left=lx+'px';b.style.top=ly+'px'}
+  $('#mktPurse').textContent=fmtGr(SAVE.gr);mktSayPos();
+}
+function mktPick(l){let t;do{t=l[Math.floor(Math.random()*l.length)]}while(l.length>1&&t===MKT.T.last);MKT.T.last=t;return t}
+function mktSay(t,ms){if(!MKT.el||MKT.el.hidden)return;let b=MKT.el.querySelector('.tv-say');if(!b){b=document.createElement('div');b.className='tv-say';b.setAttribute('role','status');MKT.el.querySelector('.tv-labels').appendChild(b)}
+  b.textContent=t;b.classList.remove('show');void b.offsetWidth;b.classList.add('show');mktSayPos();try{if(sfxOk()){const t0=ac.currentTime;[0,.07,.14].forEach((d,i)=>pluck(65+[0,4,-1][i],t0+d,.12,1700,sfxG))}}catch(e){}
+  clearTimeout(MKT.T.hide);MKT.T.hide=setTimeout(()=>b.classList.remove('show'),ms||4200)}
+function mktSayPos(){const b=MKT.el&&MKT.el.querySelector('.tv-say'),box=MKT.el&&MKT.el.querySelector('.tv-img');if(!b||!box)return;const r=box.getBoundingClientRect(),W=innerWidth,x=r.left+r.width*.49,y=r.top+r.height*.345,bw=Math.min(260,W-24);b.style.maxWidth=bw+'px';const half=(b.offsetWidth||bw)/2,cx=Math.max(half+10,Math.min(W-half-10,x));b.style.left=cx+'px';b.style.top=y+'px';b.style.setProperty('--tail',(x-cx)+'px')}
+function mktIdle(){clearTimeout(MKT.T.timer);MKT.T.timer=setTimeout(()=>{if(MKT.el&&!MKT.el.hidden&&!document.querySelector('.ov.show'))mktSay(mktPick(MKT_TALK.idle));if(MKT.el&&!MKT.el.hidden)mktIdle()},11000+Math.random()*9000)}
+function mktOpen(){mktBuild();MKT.el.hidden=false;document.body.classList.add('inmkt');mktLayout();requestAnimationFrame(mktLayout);try{sfxUI()}catch(e){}
+  const l=SAVE.gr<60?MKT_TALK.broke:SAVE.gr>=1500&&Math.random()<.5?MKT_TALK.rich:MKT_TALK.hello;setTimeout(()=>mktSay(mktPick(l)),700);mktIdle()}
+function mktHide(){if(!MKT||!MKT.el)return;clearTimeout(MKT.T.timer);MKT.el.hidden=true;document.body.classList.remove('inmkt')}
+function mktTap(k){try{sfxUI()}catch(e){}if(k==='door'){mktHide();return}shopTab=k;shopMode='buy';shopRender();$('#shop').classList.add('show')}
+setInterval(()=>{if(MKT.el&&!MKT.el.hidden)$('#mktPurse').textContent=fmtGr(SAVE.gr)},1000);
 
 /* ================= TABLICA OGŁOSZEŃ: drewniana tablica z przypiętymi kartkami =================
    Kartki: wieści herolda, nagroda dnia, pojedynek dnia, zadania, turniej. Każdą da się stuknąć osobno.
