@@ -137,7 +137,7 @@ table.stats td{font-size:15px}
 #start .sheet:not([data-b="karczma"]) [data-in="karczma"],#start .sheet:not([data-b="poczta"]) [data-in="poczta"],#start .sheet:not([data-b="kronika"]) [data-in="kronika"],#start .sheet:not([data-b="chata"]) [data-in="chata"],#start .sheet [data-in="bazar"],#start .sheet [data-in="tablica"]{display:none!important}
 #start{background:#0008}
 .bd-img{position:absolute}.bd-img>img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
-.bd-img .bd-sign{position:absolute;left:25.5%;width:50%;top:22.6%;height:5.9%;display:flex;align-items:center;justify-content:center;font:400 calc(var(--u)*5.2)/1 "Pirata One",serif;color:#f3d38a;text-shadow:0 -1px 0 #1a0b03,0 2px 3px #000c,0 0 10px #000a;letter-spacing:.02em}
+.bd-img .bd-sign{position:absolute;left:25.5%;width:50%;top:22.6%;height:5.9%;display:flex;align-items:center;justify-content:center;font:400 calc(var(--u)*5.4)/1 "Pirata One",serif;letter-spacing:.03em;color:rgba(34,16,5,.88);text-shadow:0 calc(var(--u)*.22) 0 rgba(255,214,160,.32),0 calc(var(--u)*-.18) calc(var(--u)*.12) rgba(0,0,0,.75),0 0 calc(var(--u)*.5) rgba(0,0,0,.35)}
 .bd-img .bd-notes{align-items:start;position:absolute;inset:auto;left:13.6%;width:73.4%;top:32.2%;height:36.6%;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.8) calc(var(--u)*2.2);align-content:start;padding:calc(var(--u)*1.6) calc(var(--u)*1.4) calc(var(--u)*2)}
 .bd-img .bd-note{padding:calc(var(--u)*4) calc(var(--u)*2.2) calc(var(--u)*2);min-height:calc(var(--u)*17);font-size:max(11.5px,calc(var(--u)*2.55));gap:calc(var(--u)*1.1)}
 .bd-img .bd-note.wide{min-height:0}
@@ -854,7 +854,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.58';
+const VERSION='1.59';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
