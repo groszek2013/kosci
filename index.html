@@ -136,6 +136,12 @@ table.stats td{font-size:15px}
 
 #start .sheet:not([data-b="karczma"]) [data-in="karczma"],#start .sheet:not([data-b="poczta"]) [data-in="poczta"],#start .sheet:not([data-b="kronika"]) [data-in="kronika"],#start .sheet:not([data-b="chata"]) [data-in="chata"],#start .sheet [data-in="bazar"],#start .sheet [data-in="tablica"]{display:none!important}
 #start{background:#0008}
+.tv-say{position:absolute;z-index:4;transform:translate(-50%,calc(-100% - 14px)) scale(.6);opacity:0;pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.2,1.4,.4,1);
+ background:linear-gradient(172deg,#fbf0d6,#ecd7a8);color:#3a2410;border:1.5px solid #6a4a22;border-radius:14px;padding:9px 13px;font:600 14.5px/1.3 "Alegreya Sans",sans-serif;text-align:center;box-shadow:0 6px 14px #000b;width:max-content}
+.tv-say::after{content:"";position:absolute;left:calc(50% + var(--tail,0px));bottom:-10px;margin-left:-9px;border:9px solid transparent;border-top-color:#6a4a22;border-bottom:0}
+.tv-say::before{content:"";position:absolute;left:calc(50% + var(--tail,0px));bottom:-7.5px;margin-left:-7.5px;border:7.5px solid transparent;border-top-color:#ecd7a8;border-bottom:0;z-index:1}
+.tv-say.show{opacity:1;transform:translate(-50%,calc(-100% - 14px)) scale(1)}
+
 #snow{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
 body:not(.vil) #snow,body.intav #snow{display:none}body.inboard #snow{display:block}
 #snow i{position:absolute;top:-12px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;filter:blur(.6px);box-shadow:0 0 4px #fff8;animation:snowf var(--d) linear infinite}
@@ -895,7 +901,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.67';
+const VERSION='1.68';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -2966,6 +2972,43 @@ function tavGL(img){
     requestAnimationFrame(frame);return true;
   }catch(e){console.warn('tavern GL',e);return false}
 }
+
+/* ---------- karczmarz zagaduje: dymki nad głową ---------- */
+const TAV_TALK={
+  hello:['Witaj w karczmie „Pod Wesołym Kubkiem”!','O, znowu ty! Siadaj, waćpanie, zagramy.','Wejdź, wejdź, przy ogniu cieplej.','Kości już grzeją się na stole.'],
+  evening:['Dobry wieczór! O tej porze kości toczą się najlepiej.','Wieczór, piwo i kości. Czego chcieć więcej?'],
+  broke:['Pusta sakiewka? Mogę ci pożyczyć 50 groszy.','Bez groszy nie zagrasz… ale od czego jest kredyt?'],
+  rich:['Pełna sakiewka, widzę! Może wyższa stawka?','Ho, ho, bogacz w progach! Zagramy o coś więcej?'],
+  idle:['No co tak stoisz? Kości same się nie rzucą.','Słyszałem, że w niedzielę będzie turniej.','Szynkarz mówi, że uczy zasad lepiej niż ja. Kłamie!','Zagrasz partyjkę, czy tylko grzejesz się przy ogniu?','Ostatni gracz wyszedł stąd bez portek. Hehe.','Ja nie oszukuję. Kości oszukują same.','Trzy jedynki to tysiąc punktów. Ja zawsze je wyrzucam.','Stoły w tej karczmie pamiętają niejedną fortunę.'],
+  poke:['Ej, nie szturchaj! Lepiej siadaj do gry.','Co? Chcesz zagrać? To siadaj do stołu!','Hehe, łaskocze! Rzucisz kośćmi czy nie?','Uważaj, bo ci rozleję piwo.','Masz szczęście, że jestem w dobrym humorze.','Siadaj, siadaj. Nie gryzę… zazwyczaj.']
+};
+const TAV_T={timer:0,hide:0,last:''};
+function tavPick(list){let t;do{t=list[Math.floor(Math.random()*list.length)]}while(list.length>1&&t===TAV_T.last);TAV_T.last=t;return t}
+function tavSay(t,ms){
+  if(!TAV.el||TAV.el.hidden)return;let b=TAV.el.querySelector('.tv-say');
+  if(!b){b=document.createElement('div');b.className='tv-say';b.setAttribute('role','status');TAV.el.querySelector('.tv-labels').appendChild(b)}
+  b.textContent=t;b.classList.remove('show');void b.offsetWidth;b.classList.add('show');tavSayPos();
+  try{if(sfxOk()){const t0=ac.currentTime;[0,.07,.14].forEach((d,i)=>pluck(62+[0,3,-2][i],t0+d,.12,1600,sfxG))}}catch(e){}
+  clearTimeout(TAV_T.hide);TAV_T.hide=setTimeout(()=>b.classList.remove('show'),ms||4200);
+}
+function tavSayPos(){const b=TAV.el&&TAV.el.querySelector('.tv-say'),box=TAV.el&&TAV.el.querySelector('.tv-img');if(!b||!box)return;
+  const r=box.getBoundingClientRect(),W=innerWidth;let x=r.left+r.width*.515,y=r.top+r.height*.335;const bw=Math.min(260,W-24);b.style.maxWidth=bw+'px';
+  const half=(b.offsetWidth||bw)/2;const cx=Math.max(half+10,Math.min(W-half-10,x));b.style.left=cx+'px';b.style.top=y+'px';b.style.setProperty('--tail',(x-cx)+'px')}
+function tavGreet(){
+  const h=new Date().getHours();let list=TAV_TALK.hello;
+  if(SAVE.gr<10&&SAVE.loanDay!==new Date().toISOString().slice(0,10))list=TAV_TALK.broke;else if(SAVE.gr>=1500&&Math.random()<.5)list=TAV_TALK.rich;else if(h>=18&&Math.random()<.5)list=TAV_TALK.evening;
+  setTimeout(()=>tavSay(tavPick(list)),700);tavIdleLoop();
+}
+function tavIdleLoop(){clearTimeout(TAV_T.timer);TAV_T.timer=setTimeout(()=>{if(TAV.el&&!TAV.el.hidden&&!document.querySelector('.ov.show')){tavSay(tavPick(TAV_TALK.idle))}if(TAV.el&&!TAV.el.hidden)tavIdleLoop()},11000+Math.random()*9000)}
+(function(){
+  const _open=tavOpen,_hide=tavHide,_lay=tavLayout;
+  tavOpen=function(){_open();
+    if(!TAV.el.querySelector('.vp-hit[data-k="poke"]')){const h=document.createElement('button');h.type='button';h.className='vp-hit';h.dataset.k='poke';h.setAttribute('aria-label','Zagadaj do karczmarza');
+      Object.assign(h.style,{left:'43%',top:'33.5%',width:'18%',height:'12%',zIndex:2});h.onclick=e=>{e.stopPropagation();tavSay(tavPick(TAV_TALK.poke));tavIdleLoop()};TAV.el.querySelector('.tv-img').appendChild(h)}
+    tavGreet()};
+  tavHide=function(){clearTimeout(TAV_T.timer);const b=TAV.el&&TAV.el.querySelector('.tv-say');if(b)b.classList.remove('show');_hide()};
+  tavLayout=function(){_lay();tavSayPos()};
+})();
 
 /* ================= TABLICA OGŁOSZEŃ: drewniana tablica z przypiętymi kartkami =================
    Kartki: wieści herolda, nagroda dnia, pojedynek dnia, zadania, turniej. Każdą da się stuknąć osobno.
