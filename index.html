@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Kości w karczmie 3D</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b0603">
@@ -24,7 +24,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:#0b0603;color:var(--ink);font:16px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+html,body{touch-action:pan-x pan-y;overscroll-behavior:none}button,.btn,a{touch-action:manipulation}#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .wrap{position:fixed;inset:0;max-width:520px;margin:0 auto;padding:12px 12px 20px;display:flex;flex-direction:column;pointer-events:none}
 .hud,.msg,.acts,.menu{pointer-events:auto}
 .hud{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:10px}
@@ -749,7 +749,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.42';
+const VERSION='1.43';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -2051,6 +2051,8 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
 }
 
 /* stały przycisk X w oknach z przewijaniem */
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 const XCLOSE={rankOv:'#closeRank',campOv:'#campBack',questOv:'#closeQuest',profOv:'#closeProf',friendsOv:'#closeFriends',achOv:'#closeAch',statOv:'#closeStat',shop:'#closeShop',menu:'#closeMenu',settings:'#closeSettings',prep:'#prepBack'};
 for(const [ov,btn] of Object.entries(XCLOSE)){const sh=document.querySelector('#'+ov+' .sheet');if(!sh)continue;
   const bar=document.createElement('div');bar.className='xbar';bar.innerHTML='<button type="button" class="xclose" aria-label="Zamknij"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>';
@@ -2342,7 +2344,12 @@ function kcdBuild(K,PAL,TOD,R){
     const onRoad=(x,z)=>Math.abs(x)<2.2&&z>1||Math.abs(z+x*.17-1)<1.6&&x>2&&x<40||Math.abs(z-x*.22-1)<1.6&&x<-2&&x>-40||Math.abs(x+z*.1)<1.8&&z<-1&&z>-60;
     const blocked=(x,z)=>Math.hypot(x,z)<7.6||onRoad(x,z)||Object.values(V.bld).some(b=>Math.hypot(b.anchor.x-x,b.anchor.z-z)<5)||extras.some(e=>Math.hypot(e[0]-x,e[1]-z)<4.2);
     for(let i=0;i<N*3&&k<N;i++){const x=(R()*2-1)*34,z=-30+R()*48;if(blocked(x,z))continue;const s=.45+R()*.55;q.setFromAxisAngle(new T.Vector3(0,1,0),R()*6.283);m4.compose(new T.Vector3(x,0,z),q,new T.Vector3(s,s*(.7+R()*.6),s));im.setMatrixAt(k++,m4)}
-    im.count=k;im.receiveShadow=true;S3.add(im)}
+    im.count=k;im.receiveShadow=true;S3.add(im);
+    // trawa w lesie: rzadsza, wyższa
+    const N2=SAVE.lowgfx?1500:night?4500:7000,im2=new T.InstancedMesh(tuft,bm,N2);k=0;
+    for(let i=0;i<N2*4&&k<N2;i++){const x=(R()*2-1)*62,z=-62+R()*80;if(!(z<-19||Math.abs(x)>21||(z>12&&Math.abs(x)>14))||blocked(x,z))continue;if(Math.abs(x)<34&&z>-30&&z<18&&R()<.7)continue;
+      const s=.6+R()*.7;q.setFromAxisAngle(new T.Vector3(0,1,0),R()*6.283);m4.compose(new T.Vector3(x,0,z),q,new T.Vector3(s,s*(.8+R()*.7),s));im2.setMatrixAt(k++,m4)}
+    im2.count=k;im2.receiveShadow=true;S3.add(im2)}
   // --- dym z kominów
   const smM=()=>new T.SpriteMaterial({map:glowTex(),color:night?'#7a7a88':'#cfcac0',transparent:true,depthWrite:false,opacity:0});
   V.smoke=[];V.smokeSrc.forEach(base=>{for(let i=0;i<7;i++){const sp=new T.Sprite(smM());S3.add(sp);V.smoke.push({sp,base,ph:i/7})}});
