@@ -140,9 +140,11 @@ table.stats td{font-size:15px}
 body:not(.vil) #snow,body.intav #snow{display:none}body.inboard #snow{display:block}
 #snow i{position:absolute;top:-12px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;filter:blur(.6px);box-shadow:0 0 4px #fff8;animation:snowf var(--d) linear infinite}
 @keyframes snowf{0%{transform:translate(0,-12px)}50%{transform:translate(calc(var(--x)*.5),50vh)}100%{transform:translate(var(--x),104vh)}}
-.bd-note.gift{background:linear-gradient(172deg,#fbeedd,#eed7b0 65%,#e0bf88)}
-.bd-note.gift::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0000 calc(50% - 7px),#b8202a calc(50% - 7px) calc(50% + 7px),#0000 calc(50% + 7px)),linear-gradient(#0000 calc(55% - 6px),#b8202a calc(55% - 6px) calc(55% + 6px),#0000 calc(55% + 6px));opacity:.85;border-radius:inherit}
-.bd-note.gift b,.bd-note.gift span{position:relative;z-index:1;background:#f8ead2e6;padding:0 6px;border-radius:4px;width:fit-content}
+.bd-note.gift{background:linear-gradient(172deg,#fbeedd,#eed7b0 65%,#e0bf88);padding-left:calc(var(--u,4px)*12)!important}
+.bd-note.gift::before{content:"";position:absolute;top:0;bottom:0;left:calc(var(--u,4px)*3.6);width:calc(var(--u,4px)*3.4);background:linear-gradient(90deg,#9a1818,#d8413a 45%,#9a1818);box-shadow:1px 0 2px #0004,-1px 0 2px #0004;pointer-events:none}
+.bd-note.gift .bd-pin{left:calc(var(--u,4px)*5.3)}
+.bd-note.gift::after{background:radial-gradient(circle at calc(var(--u,4px)*5.3) 52%,#e8bb4e 0 calc(var(--u,4px)*1.5),#0000 calc(var(--u,4px)*1.6)),linear-gradient(135deg,#0000 70%,#7a5a2a30)}
+
 #giftOv{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#3a1a10ee,#0b0504f5 70%);overflow:hidden;padding:16px}
 .gf-stage{display:flex;flex-direction:column;align-items:center;gap:22px;transition:opacity .5s,transform .5s}.gf-stage.done{opacity:0;transform:scale(.8);pointer-events:none;position:absolute}
 .gf-box{position:relative;width:190px;height:190px;border:0;background:none;cursor:pointer;animation:gfwig 2.2s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
@@ -166,8 +168,8 @@ body:not(.vil) #snow,body.intav #snow{display:none}body.inboard #snow{display:bl
 .gf-item{display:flex;align-items:center;gap:14px;background:#6a4a2218;border:1px solid #6a4a2244;border-radius:12px;padding:10px 12px;margin-bottom:8px;text-align:left}.gf-item b{font-size:17px}
 .gf-coin{flex:none;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1a8,#e0b03a 55%,#8a6014);box-shadow:inset 0 0 0 3px #b8862a,0 3px 6px #0005}
 .gf-dice{flex:none;display:flex;gap:4px}
-.gf-die{width:30px;height:30px;border-radius:7px;background:linear-gradient(150deg,#ff6a5e,#c4262a 60%,#6e0d10);box-shadow:inset 0 0 0 1px #ffffff40,0 2px 4px #0006;position:relative;display:block}
-.gf-die u{position:absolute;width:6px;height:6px;border-radius:50%;background:#fffaf0;box-shadow:inset 0 1px 1px #0004}
+.gf-die{width:30px;height:30px;border-radius:7px;background:linear-gradient(150deg,#fff,#f1ece3 60%,#d2c9ba);box-shadow:inset 0 0 0 3px #c4262a,inset 0 0 0 4px #e8bb4e,0 2px 4px #0006;position:relative;display:block}
+.gf-die u{position:absolute;width:6px;height:6px;border-radius:50%;background:#d83a30;box-shadow:0 0 0 1px #e8bb4e}
 .gf-die[data-v="1"] u{left:12px;top:12px}
 .gf-die[data-v="3"] u:nth-child(1){left:5px;top:5px}.gf-die[data-v="3"] u:nth-child(2){left:12px;top:12px}.gf-die[data-v="3"] u:nth-child(3){left:19px;top:19px}
 .gf-die[data-v="5"] u:nth-child(1){left:5px;top:5px}.gf-die[data-v="5"] u:nth-child(2){left:19px;top:5px}.gf-die[data-v="5"] u:nth-child(3){left:12px;top:12px}.gf-die[data-v="5"] u:nth-child(4){left:5px;top:19px}.gf-die[data-v="5"] u:nth-child(5){left:19px;top:19px}
@@ -892,7 +894,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.62';
+const VERSION='1.63';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -949,7 +951,7 @@ const SKINS={
   jade:{name:'Jade',c:['#b4e2c4','#5e9e78','#2c5a40'],p:['#f7f3e2','#b9b39a'],price:600},
   iron:{name:'Wrought iron',c:['#c4c4ca','#7c7c84','#3c3c42'],p:['#1a1a1c','#000000'],price:500},
   gold:{name:'Gold',c:['#fff3b8','#e0b84a','#8a6418'],p:['#3a2208','#120800'],price:1500},
-  xmas:{name:'St. Nicholas',c:['#ff6a5e','#c4262a','#6e0d10'],p:['#fffaf0','#e6dccb'],price:0,gift:1}
+  xmas:{name:'St. Nicholas',c:['#ffffff','#f4f0e8','#d2c9ba'],p:['#f0473c','#8f1515'],price:0,gift:1}
 };
 const W6=w=>{const s=w.reduce((a,b)=>a+b,0);return w.map(x=>x/s)},UNI=W6([1,1,1,1,1,1]);
 const SPECIAL={
@@ -973,8 +975,12 @@ function faceTex(v,id){
       for(let i=0;i<500;i++){g.fillStyle=R()<.6?'rgba(70,40,10,.18)':'rgba(255,245,220,.12)';g.fillRect(R()*128,R()*128,1+R()*2,1)}
       g.strokeStyle='rgba(60,35,10,.55)';g.lineWidth=1.2;for(let i=0;i<3;i++){let x=R()*128,y=R()*128;g.beginPath();g.moveTo(x,y);for(let k=0;k<5;k++){x+=(R()-.5)*30;y+=(R()-.5)*30;g.lineTo(x,y)}g.stroke()}}
     if(id==='jade'){const R=rng(v*3);for(let i=0;i<14;i++){g.strokeStyle=`rgba(255,255,255,${.06+R()*.1})`;g.lineWidth=1+R()*3;g.beginPath();g.moveTo(R()*128,R()*128);g.quadraticCurveTo(R()*128,R()*128,R()*128,R()*128);g.stroke()}}
-    g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=5;g.strokeRect(2.5,2.5,123,123);
-    for(const [x,y] of PIPS[v]){const r=v===1?15:10,pg=g.createRadialGradient(x-3,y-3,1,x,y,r);pg.addColorStop(0,st.p[0]);pg.addColorStop(1,st.p[1]);g.fillStyle=pg;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+    if(id==='xmas'){const R=rng(v*13+2);for(let i=0;i<260;i++){g.fillStyle=`rgba(170,190,215,${.08+R()*.12})`;g.beginPath();g.arc(R()*128,R()*128,.6+R()*1.4,0,7);g.fill()}
+      const rb=g.createLinearGradient(0,0,128,128);rb.addColorStop(0,'#e0453b');rb.addColorStop(1,'#9a1818');g.fillStyle=rb;g.fillRect(0,0,128,11);g.fillRect(0,117,128,11);g.fillRect(0,0,11,128);g.fillRect(117,0,11,128);
+      g.strokeStyle='#e8bb4e';g.lineWidth=2;g.strokeRect(12,12,104,104);
+      if(v===1){const leaf=(a)=>{g.save();g.translate(64,64);g.rotate(a);g.fillStyle='#2f7a3a';g.beginPath();g.ellipse(0,-30,9,18,0,0,7);g.fill();g.strokeStyle='#1d5226';g.lineWidth=1.5;g.beginPath();g.moveTo(0,-14);g.lineTo(0,-46);g.stroke();g.restore()};leaf(-.6);leaf(.6);leaf(Math.PI)}}
+    else{g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=5;g.strokeRect(2.5,2.5,123,123)}
+    for(const [x,y] of PIPS[v]){const r=v===1?15:10,pg=g.createRadialGradient(x-3,y-3,1,x,y,r);pg.addColorStop(0,st.p[0]);pg.addColorStop(1,st.p[1]);g.fillStyle=pg;g.beginPath();g.arc(x,y,r,0,7);g.fill();if(id==='xmas'){g.strokeStyle='#e8bb4e';g.lineWidth=2;g.beginPath();g.arc(x,y,r+1.5,0,7);g.stroke()}}
     if(SPECIAL[id]&&v===1){g.strokeStyle=st.p[0];g.lineWidth=3;g.beginPath();g.arc(64,64,24,0,7);g.stroke()}
   }));
 }
@@ -1260,12 +1266,12 @@ function setFor(p){
   let skin='ivory',spec=[];
   if(MODE==='online'){skin=(ON&&ON.players[p]&&SKINS[ON.players[p].skin])?ON.players[p].skin:'ivory'}
   else if(MODE==='ai'&&p===1){skin='bone';if(S&&S.diff==='hard')spec=['szczesc','szczesc','szczesc']}
-  else{skin=SAVE.skin||'ivory';if(MODE==='ai')spec=(SAVE.set||[]).filter(id=>SPECIAL[id]&&SAVE.owned.spec[id]).slice(0,3)}
+  else{skin=(typeof XSKIN_TRY!=='undefined'&&XSKIN_TRY)||SAVE.skin||'ivory';if(MODE==='ai')spec=(SAVE.set||[]).filter(id=>SPECIAL[id]&&SAVE.owned.spec[id]).slice(0,3)}
   return [0,1,2,3,4,5].map(i=>i<spec.length?{style:spec[i],w:SPECIAL[spec[i]].w}:{style:skin,w:UNI});
 }
 function applySetFor(p){const s=setFor(p);D.forEach((d,i)=>{d.w=s[i].w;applyStyle(d,s[i].style)})}
 /* ================= LOGIKA GRY ================= */
-let S,MODE='ai',LNAMES=['Player 1','Player 2'];let TOURN=null; // mecz turniejowy z botem (k3d_tourn.js)
+let S,MODE='ai',LNAMES=['Player 1','Player 2'];let TOURN=null;var XSKIN_TRY=null; // mecz turniejowy z botem (k3d_tourn.js)
 const ME=()=>MODE==='online'&&ON?ON.me:0;
 const human=p=>MODE==='local'||(MODE==='online'?!!ON&&p===ON.me:p===0);
 const NM=p=>MODE==='local'?LNAMES[p]:MODE==='online'?((ON&&ON.players[p]&&ON.players[p].nick)||'Player '+(p+1)):(p?(typeof TOURN!=='undefined'&&TOURN?TOURN.bot:'Innkeeper'):(NICK||'You'));
@@ -3033,7 +3039,7 @@ function giftOpen(){
       <div class="gf-item"><span class="gf-coin"></span><b>+${fmtGr(XMAS.gift)}</b></div>
       <div class="gf-item"><span class="gf-dice">${[5,3,1].map(v=>`<i class="gf-die" data-v="${v}">${Array.from({length:v},()=>'<u></u>').join('')}</i>`).join('')}</span><b>“St. Nicholas” dice design</b></div>
       <p class="gf-note">${XPREV?'This is only a preview: nothing was saved. Players will get the real present on 6 December.':'You can\'t buy this design in the shop. Equip it from the chest in your cottage.'}</p>
-      <div class="gf-btns">${XPREV?'':'<button type="button" class="btn s gf-wear">Equip now</button>'}<button type="button" class="btn p gf-close">Thanks, St. Nicholas!</button></div></div>`;
+      <div class="gf-btns">${XPREV?'<button type="button" class="btn s gf-try">Try the dice in a game</button>':'<button type="button" class="btn s gf-wear">Equip now</button>'}<button type="button" class="btn p gf-close">Thanks, St. Nicholas!</button></div></div>`;
   document.body.appendChild(ov);
   const box=ov.querySelector('.gf-box');let opened=false;
   box.onclick=()=>{if(opened)return;opened=true;box.classList.add('open');ov.querySelector('.gf-hint').hidden=true;try{sfxHot()}catch(e){}try{vibe(40)}catch(e){}
@@ -3043,6 +3049,7 @@ function giftOpen(){
     setTimeout(()=>{ov.querySelector('.gf-stage').classList.add('done');ov.querySelector('.gf-card').hidden=false;try{sfxWin()}catch(e){}},1100)};
   const close=()=>{ov.remove();try{boardRender();vBadges()}catch(e){}};
   ov.querySelector('.gf-close').onclick=close;
+  const tr=ov.querySelector('.gf-try');if(tr)tr.onclick=()=>{XSKIN_TRY=XMAS.skin;ov.remove();try{boardClose()}catch(e){}PENDING.stake=0;startMode('ai');toast('Preview: you\'re playing with the “St. Nicholas” dice. Nothing is saved.')};
   const w=ov.querySelector('.gf-wear');if(w)w.onclick=()=>{SAVE.skin=XMAS.skin;saveGame();try{applySetFor(0)}catch(e){}toast('“St. Nicholas” design equipped.');close()};
 }
 function giftBurst(fx){
