@@ -774,7 +774,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.48';
+const VERSION='1.49';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -2128,7 +2128,7 @@ function vPaintInit(){
   const smoke=[[.154,.383],[.462,.362],[.893,.377]],fire=[[.17,.458,1]],lamps=[[.629,.538],[.685,.538]];
   smoke.forEach(([x,y],i)=>{for(let k=0;k<6;k++){const s=document.createElement('i');s.className='vp-smoke';s.style.left=x*100+'%';s.style.top=y*100+'%';s.style.animationDelay=(-k*1.15-i*.5)+'s';fx.appendChild(s)}});
   fire.forEach(([x,y,s])=>{const f=document.createElement('i');f.className='vp-fire';f.style.left=x*100+'%';f.style.top=y*100+'%';f.style.setProperty('--s',s);fx.appendChild(f)});
-  const hr=new Date().getHours(),qt=(location.search.match(/tod=(\w+)/)||[])[1],tod=qt||(hr>=21||hr<5?'night':(hr>=18||hr<7)?'dusk':'day');wrap.dataset.tod=tod;V.tod=tod;
+  const hr=new Date().getHours(),qt=(location.search.match(/tod=(\w+)/)||[])[1],tod=qt||(hr>=19||hr<6?'night':(hr>=17||hr<7)?'dusk':'day');wrap.dataset.tod=tod;V.tod=tod;
   img.src=tod==='night'?'v/wioska-noc.jpg':'v/wioska-ratusz.jpg';
   if(tod==='dusk')lamps.forEach(([x,y])=>{const l=document.createElement('i');l.className='vp-lamp';l.style.left=x*100+'%';l.style.top=y*100+'%';fx.appendChild(l)});
   // strefy dotyku
