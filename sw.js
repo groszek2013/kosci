@@ -1,5 +1,5 @@
 /* Kości w karczmie: praca offline. Strona zawsze najpierw z sieci (żeby aktualizacje docierały od razu), biblioteki z pamięci. */
-const V='kosci-v1.35';
+const V='kosci-v1.36';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -11,6 +11,6 @@ self.addEventListener('fetch',e=>{
   if(u.hostname==='cdnjs.cloudflare.com'||u.hostname==='fonts.gstatic.com'||u.hostname==='fonts.googleapis.com'){
     e.respondWith(caches.match(req).then(m=>m||fetch(req).then(r=>{const cp=r.clone();caches.open(V).then(c=>c.put(req,cp));return r})));return;
   }
-  if(u.origin===location.origin&&u.pathname.includes('/v/')){e.respondWith(caches.match(req).then(m=>m||fetch(req).then(r=>{if(r.ok){const cp=r.clone();caches.open(V).then(c=>c.put(req,cp))}return r})));return}
+  if(u.origin===location.origin&&(u.pathname.includes('/v/')||u.pathname.includes('/k/'))){e.respondWith(caches.match(req).then(m=>m||fetch(req).then(r=>{if(r.ok){const cp=r.clone();caches.open(V).then(c=>c.put(req,cp))}return r})));return}
   if(u.origin===location.origin)e.respondWith(caches.match(req).then(m=>m||fetch(req)));
 });
