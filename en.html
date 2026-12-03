@@ -44,6 +44,8 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}button,.btn,a{touch-
 .btn{min-height:56px;border-radius:12px;border:0;font:800 17px "Alegreya Sans";cursor:pointer;padding:6px 10px;line-height:1.15}
 .btn.p{background:var(--bone);color:var(--pip);box-shadow:0 4px 0 #b39e7a}
 .btn.s{background:var(--me);color:#0b201c;box-shadow:0 4px 0 #2f7a6c}
+.btn:not(.p):not(.s):not(.xs){background:linear-gradient(170deg,#6a4523,#3a2311);color:#fff1cf;border:1.5px solid #c9a04a;box-shadow:0 4px 0 #1a0e06,inset 0 1px 0 #ffffff22}
+.btn:not(.p):not(.s):not(.xs):active{transform:translateY(2px);box-shadow:0 2px 0 #1a0e06}
 .btn:disabled{background:#2b1e14;color:#7f6c55;cursor:default;box-shadow:inset 0 0 0 1px #efe4cc1a}
 .btn:not(:disabled):active{transform:translateY(3px);box-shadow:none}
 .btn:focus-visible,.menu:focus-visible,select:focus-visible{outline:3px solid var(--me);outline-offset:2px}
@@ -134,6 +136,9 @@ table.stats td{font-size:15px}
 
 #start .sheet:not([data-b="karczma"]) [data-in="karczma"],#start .sheet:not([data-b="poczta"]) [data-in="poczta"],#start .sheet:not([data-b="kronika"]) [data-in="kronika"],#start .sheet:not([data-b="chata"]) [data-in="chata"],#start .sheet [data-in="bazar"],#start .sheet [data-in="tablica"]{display:none!important}
 #start{background:#0008}
+.emf{margin:10px 0 4px;border:1px solid #efe4cc26;border-radius:10px;padding:0 10px;background:#00000030}.emf summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--gold)}.emf[open]{padding-bottom:10px}
+.emf input{width:100%;min-height:44px;margin:6px 0;padding:8px 12px;border-radius:10px;border:1px solid #efe4cc40;background:#1a110b;color:var(--ink);font:500 16px "Alegreya Sans",sans-serif}.emf .two{display:flex;gap:8px;margin-top:6px}.emf .btn{min-height:46px;flex:1;width:auto}
+.emf-r{display:block;margin:8px auto 0;background:none;border:0;color:var(--mute);text-decoration:underline;font:500 14px "Alegreya Sans";cursor:pointer;min-height:36px}
 #tavern{position:fixed;inset:0;z-index:3;overflow:hidden;background:#0c0705}
 #tavern .vp-bg{position:absolute;inset:-40px;background:#0c0705 url(v/karczma.jpg) center/cover;filter:blur(26px) brightness(.4)}
 .tv-img{position:absolute}.tv-img img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
@@ -286,8 +291,8 @@ body.painted .vhint{color:#3a2410;background:linear-gradient(170deg,#f2e2bdee,#d
  </table>
  <p>Example: four fours give 800, five fours 1600.</p>
  <button class="btn p" id="closeMenu" style="width:100%;margin-top:6px">To the table</button>
- <button class="btn" id="setBtnMenu" style="width:100%;margin-top:10px;background:#2b1e14;color:var(--ink)">Settings (sound, account)</button>
- <button class="btn" id="toStart" style="width:100%;margin-top:10px;background:#2b1e14;color:var(--ink)">Main menu (change mode)</button>
+ <button class="btn" id="setBtnMenu" style="width:100%;margin-top:10px">Settings (sound, account)</button>
+ <button class="btn" id="toStart" style="width:100%;margin-top:10px">Main menu (change mode)</button>
 </div></div>
 
 <div class="ov" id="start"><div class="sheet" data-b="karczma">
@@ -318,9 +323,9 @@ body.painted .vhint{color:#3a2410;background:linear-gradient(170deg,#f2e2bdee,#d
   <label class="field">Player 1 (starts)<input id="n1" maxlength="16" placeholder="Player 1" autocomplete="off"></label>
   <label class="field">Player 2<input id="n2" maxlength="16" placeholder="Player 2" autocomplete="off"></label>
   <label class="field">Play to<select id="targetL"><option>1500</option><option>2000</option><option>4000</option><option>8000</option></select></label>
-  <div class="two"><button type="button" class="btn" id="localBack" style="background:#2b1e14;color:var(--ink)">Back</button><button class="btn s" type="submit">Let's begin</button></div>
+  <div class="two"><button type="button" class="btn" id="localBack">Back</button><button class="btn s" type="submit">Let's begin</button></div>
  </form>
- <button class="btn" id="bBack" type="button" style="width:100%;margin-top:12px;background:#2b1e14;color:var(--ink)">Back to the village</button>
+ <button class="btn" id="bBack" type="button" style="width:100%;margin-top:12px">Back to the village</button>
 </div></div>
 <div id="village" hidden>
  <div class="vtop"><div class="purse"><svg class="pouch" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="pch" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="#b07a44"/><stop offset=".6" stop-color="#7a4a24"/><stop offset="1" stop-color="#4a2a12"/></radialGradient><linearGradient id="pcg" x1="0" x2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#b8862a"/></linearGradient></defs><path d="M17 15c-7 6-11 13-11 19 0 7 7 10 18 10s18-3 18-10c0-6-4-13-11-19z" fill="url(#pch)" stroke="#2e1a0a" stroke-width="1.5"/><path d="M15 9c3 2 5 2 9 2s6 0 9-2l-2 7H17z" fill="#8a5a2e" stroke="#2e1a0a" stroke-width="1.5" stroke-linejoin="round"/><path d="M16 16c4 1.5 12 1.5 16 0" stroke="#d8b46a" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M31 16c3 1 5 3 5 5" stroke="#d8b46a" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="36" cy="22" r="1.8" fill="#d8b46a"/><path d="M14 30c1 4 4 7 8 8" stroke="#ffffff22" stroke-width="2" fill="none" stroke-linecap="round"/><g transform="translate(33 34)"><ellipse rx="8" ry="8" fill="url(#pcg)" stroke="#6a4a10" stroke-width="1.2"/><ellipse rx="5.2" ry="5.2" fill="none" stroke="#8a6418" stroke-width="1"/><path d="M-2.5 -2.5h5M0 -2.5v5" stroke="#7a5612" stroke-width="1.4"/></g></svg><span><small>Purse</small><b id="wallet"></b></span></div><button type="button" id="vAcct" class="vchip"></button></div>
@@ -340,7 +345,7 @@ body.painted .vhint{color:#3a2410;background:linear-gradient(170deg,#f2e2bdee,#d
  <label class="sw" style="margin:8px 0 14px"><span><b>Low graphics</b><small>No shadows and lower resolution. For older phones: runs cooler and saves battery.</small></span><input type="checkbox" id="lowChk" role="switch"><i></i><em id="lowState"></em></label>
  <div class="vib">
   <label class="sw"><span><b>Vibration</b><small>Roll, bust, win, achievements</small></span><input type="checkbox" id="vibeChk" role="switch"><i></i><em id="vibeState"></em></label>
-  <button type="button" class="btn" id="vibeTest" style="background:#2b1e14;color:var(--ink);min-height:44px;width:100%">Test vibration</button>
+  <button type="button" class="btn" id="vibeTest" style="min-height:44px;width:100%">Test vibration</button>
   <p class="acctmsg" id="vibeInfo"></p>
   <p class="acctmsg" id="vibeDiag" style="font-size:12px"></p>
  </div>
@@ -362,7 +367,7 @@ body.painted .vhint{color:#3a2410;background:linear-gradient(170deg,#f2e2bdee,#d
  <p class="acctmsg" id="prepWin"></p>
  <label class="field" style="margin-top:10px">Play to<select id="targetP"><option>1500</option><option>2000</option><option>4000</option><option>8000</option></select></label>
  <p class="acctmsg">Leaving the game means losing the bet.</p>
- <div class="two"><button type="button" class="btn" id="prepBack" style="background:#2b1e14;color:var(--ink)">Back</button><button type="button" class="btn s" id="prepGo">Play</button></div>
+ <div class="two"><button type="button" class="btn" id="prepBack">Back</button><button type="button" class="btn s" id="prepGo">Play</button></div>
 </div></div>
 
 <div class="ov" id="tournOv"><div class="sheet tourn">
@@ -431,7 +436,7 @@ body.painted .vhint{color:#3a2410;background:linear-gradient(170deg,#f2e2bdee,#d
  <div id="rmMenu">
   <p class="acctmsg">Create a room and send your friend the code or link. You can also join a friend's room.</p>
   <div class="modes" style="margin-top:12px"><button type="button" class="btn s" id="rmNew">Create room<small>Set the bet and target</small></button><button type="button" class="btn p" id="rmJoinBtn">Join with code<small>Code from a friend</small></button></div>
-  <button type="button" class="btn rmBack" style="width:100%;margin-top:12px;background:#2b1e14;color:var(--ink)">Back</button>
+  <button type="button" class="btn rmBack" style="width:100%;margin-top:12px">Back</button>
  </div>
  <div id="rmCreate" hidden>
   <p class="acctmsg" id="rmCreateT" style="color:var(--gold);font-weight:700"></p>
@@ -439,11 +444,11 @@ body.painted .vhint{color:#3a2410;background:linear-gradient(170deg,#f2e2bdee,#d
   <input type="number" id="rmStake" min="0" step="1" inputmode="numeric" class="num">
   <p class="acctmsg">The winner takes the whole pot. Enter 0 to play without a bet.</p>
   <label class="field" style="margin-top:10px">Play to<select id="rmTarget"><option>1500</option><option>2000</option><option>4000</option><option>8000</option></select></label>
-  <div class="two"><button type="button" class="btn rmBack" data-to="rmMenu" style="background:#2b1e14;color:var(--ink)">Back</button><button type="button" class="btn s" id="rmCreateGo">Create room</button></div>
+  <div class="two"><button type="button" class="btn rmBack" data-to="rmMenu">Back</button><button type="button" class="btn s" id="rmCreateGo">Create room</button></div>
  </div>
  <div id="rmJoin" hidden>
   <label class="field">Room code<input id="rmCode" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="e.g. K7QXA" style="text-transform:uppercase;font-size:22px;letter-spacing:.2em;text-align:center"></label>
-  <div class="two"><button type="button" class="btn rmBack" data-to="rmMenu" style="background:#2b1e14;color:var(--ink)">Back</button><button type="button" class="btn s" id="rmJoinGo">Join</button></div>
+  <div class="two"><button type="button" class="btn rmBack" data-to="rmMenu">Back</button><button type="button" class="btn s" id="rmJoinGo">Join</button></div>
  </div>
  <div id="rmWait" hidden style="text-align:center">
   <p class="acctmsg" id="rmWaitT"></p>
@@ -453,7 +458,7 @@ body.painted .vhint{color:#3a2410;background:linear-gradient(170deg,#f2e2bdee,#d
   <p class="acctmsg" id="rmPlayers" style="color:var(--gold);font-weight:700"></p>
   <button type="button" class="btn s" id="rmInviteFr" style="width:100%;margin-top:10px">Invite a friend from the list</button>
   <button type="button" class="btn p" id="rmShare" style="width:100%;margin-top:10px">Send link (Messenger etc.)</button>
-  <button type="button" class="btn rmBack" style="width:100%;margin-top:10px;background:#2b1e14;color:var(--ink)">Cancel</button>
+  <button type="button" class="btn rmBack" style="width:100%;margin-top:10px">Cancel</button>
  </div>
 </div></div>
 
@@ -465,7 +470,7 @@ body.painted .vhint{color:#3a2410;background:linear-gradient(170deg,#f2e2bdee,#d
  <a class="btn p" id="inappChrome" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px">Open in Chrome</a>
  <p class="acctmsg" id="inappHow"></p>
  <p class="acctmsg">You can also open your app, choose “Play with a friend” → “Join with code” and enter the code.</p>
- <button type="button" class="btn" id="inappStay" style="width:100%;margin-top:10px;background:#2b1e14;color:var(--ink)">Stay here (without signing in)</button>
+ <button type="button" class="btn" id="inappStay" style="width:100%;margin-top:10px">Stay here (without signing in)</button>
 </div></div>
 
 <div class="ov" id="friendsOv" style="z-index:6"><div class="sheet">
@@ -482,7 +487,7 @@ body.painted .vhint{color:#3a2410;background:linear-gradient(170deg,#f2e2bdee,#d
 <div class="ov" id="end"><div class="sheet" style="text-align:center">
  <h2 id="endT"></h2><p id="endP"></p><p class="acctmsg" id="rmStatus" hidden></p>
  <button class="btn p" id="again" style="width:100%;margin-top:10px">Again</button>
- <button class="btn" id="endMenu" style="width:100%;margin-top:10px;background:#2b1e14;color:var(--ink)">Main menu</button>
+ <button class="btn" id="endMenu" style="width:100%;margin-top:10px">Main menu</button>
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -717,7 +722,39 @@ function musicStop(){mus.on=false;clearInterval(mus.timer)}
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden){musicStop();ambStop()}else{if(VOL.mus>0&&mus.wanted)musicStart();if(VOL.amb>0&&mus.wanted)ambStart()}});
 function firstGesture(){mus.wanted=true;if(VOL.mus>0)musicStart();else audio();if(VOL.amb>0)ambStart()}
 addEventListener('pointerdown',firstGesture,{once:true});
-window.__audio={tune:i=>{if(i!=null){mus.ti=i;mus.idx=0;mus.start=ac.currentTime+.1}return TUNES[mus.ti].name},tap:()=>{const d=ac.createMediaStreamDestination();musG.connect(d);return d.stream},state:()=>({ctx:ac&&ac.state,music:mus.on,amb:amb.on,vol:{...VOL}}),level:()=>{if(!musA)return 0;const d=new Float32Array(musA.fftSize);musA.getFloatTimeDomainData(d);let s=0;for(const x of d)s+=x*x;return Math.sqrt(s/d.length)}};
+window.__audio={tune:i=>{if(i!=null){mus.ti=i;mus.idx=0;mus.start=ac.currentTime+.1}return TUNES[mus.ti].name},tap:()=>{const d=ac.createMediaStreamDestination();musG.connect(d);return d.stream},state:()=>({ctx:ac&&ac.state,music:mus.on,amb:amb.on,rec:{scene:REC.scene,mus:REC.cur.mus&&REC.cur.mus.k,amb:REC.cur.amb&&REC.cur.amb.k,playing:Object.keys(REC.buf)},vol:{...VOL}}),level:()=>{if(!musA)return 0;const d=new Float32Array(musA.fftSize);musA.getFloatTimeDomainData(d);let s=0;for(const x of d)s+=x*x;return Math.sqrt(s/d.length)}};
+
+/* ================= NAGRANIA: muzyka i tło dla wioski i karczmy =================
+   wioska: a/wioska-muzyka.mp3 + a/wioska-tlo.mp3, karczma (ekran i stół): a/karczma-*.mp3
+   Przy stole gra dotychczasowa muzyka syntezowana, a w tle słychać gwar karczmy. */
+const REC_FILES={vm:'a/wioska-muzyka.mp3',va:'a/wioska-tlo.mp3',tm:'a/karczma-muzyka.mp3',ta:'a/karczma-tlo.mp3'};
+const REC_GAIN={vm:.55,va:.9,tm:.5,ta:.9};
+const REC={buf:{},load:{},cur:{mus:null,amb:null},scene:null};
+function recScene(){const b=document.body.classList;return b.contains('intav')?'tav':b.contains('vil')?'vil':'game'}
+function recGet(k){if(REC.buf[k])return Promise.resolve(REC.buf[k]);if(REC.load[k])return REC.load[k];
+  REC.load[k]=fetch(REC_FILES[k]).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(ab=>new Promise((ok,bad)=>ac.decodeAudioData(ab,ok,bad))).then(b=>(REC.buf[k]=b)).catch(e=>{console.warn('audio',k,e);REC.load[k]=null;return null});return REC.load[k]}
+function recPlay(ch,k){ // ch: 'mus'|'amb', k: klucz pliku albo null (cisza)
+  const cur=REC.cur[ch];if(cur&&cur.k===k)return;
+  if(cur){const g=cur.g;try{g.gain.cancelScheduledValues(ac.currentTime);g.gain.setTargetAtTime(0,ac.currentTime,.5);setTimeout(()=>{try{cur.s.stop()}catch(e){}},2500)}catch(e){}}
+  REC.cur[ch]=k?{k,s:null,g:null}:null;if(!k||!audio())return;
+  const want=REC.cur[ch];
+  recGet(k).then(b=>{if(!b||REC.cur[ch]!==want)return;
+    const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;s.loopStart=.05;s.loopEnd=b.duration-.05;
+    g.gain.value=0;s.connect(g);g.connect(ch==='mus'?musG:ambG);s.start(0,.05);g.gain.setTargetAtTime(REC_GAIN[k],ac.currentTime,.6);want.s=s;want.g=g});
+}
+const _synthMusicStart=musicStart,_synthMusicStop=musicStop,_synthAmbStart=ambStart,_synthAmbStop=ambStop;
+const recWantMus=()=>mus.wanted&&VOL.mus>0&&!document.hidden,recWantAmb=()=>mus.wanted&&VOL.amb>0&&!document.hidden;
+function recSync(){
+  if(!ac)return;const sc=recScene();REC.scene=sc;
+  if(recWantMus()){if(sc==='game'){recPlay('mus',null);_synthMusicStart()}else{_synthMusicStop();recPlay('mus',sc==='vil'?'vm':'tm')}}
+  else{recPlay('mus',null);_synthMusicStop()}
+  recPlay('amb',recWantAmb()?(sc==='vil'?'va':'ta'):null);
+}
+musicStart=function(){audio();recSync()};
+musicStop=function(){_synthMusicStop();recPlay('mus',null)};
+ambStart=function(){audio();recSync()};
+ambStop=function(){_synthAmbStop();recPlay('amb',null)};
+setInterval(()=>{if(ac&&mus.wanted&&recScene()!==REC.scene)recSync()},400);
 
 function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function woodTex(W,H,o){
@@ -778,7 +815,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.55';
+const VERSION='1.56';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -1386,6 +1423,21 @@ async function login(){
     else if(e.code!=='auth/popup-closed-by-user')acctErr(e);
   }
 }
+/* logowanie e-mailem i hasłem (działa też w przeglądarce Messengera, gdzie Google nie pozwala) */
+function emailForm(box){
+  const d=document.createElement('details');d.className='emf';if(inApp)d.open=true;
+  d.innerHTML='<summary>Sign in with email and password</summary><input type="email" class="emf-e" placeholder="Email address" autocomplete="email" aria-label="Email address"><input type="password" class="emf-p" placeholder="Password (at least 6 characters)" autocomplete="current-password" aria-label="Password"><div class="two"><button type="button" class="btn p emf-in">Sign in</button><button type="button" class="btn emf-up">Create account</button></div><button type="button" class="emf-r">Forgot your password?</button><p class="acctmsg emf-m"></p>';
+  box.appendChild(d);
+  const q=c=>d.querySelector(c),say=(t,bad)=>{const m=q('.emf-m');m.textContent=t;m.classList.toggle('bad',!!bad)};
+  const M={'auth/invalid-email':'Invalid email address.','auth/missing-email':'Enter your email address.','auth/user-not-found':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/invalid-credential':'Wrong email or password.','auth/invalid-login-credentials':'Wrong email or password.','auth/missing-password':'Enter your password.','auth/email-already-in-use':'This email already has an account. Press “Sign in”.','auth/weak-password':'The password must have at least 6 characters.','auth/too-many-requests':'Too many attempts. Try again in a few minutes.','auth/operation-not-allowed':'Email sign-in isn\'t enabled in Firebase.','auth/network-request-failed':'No internet connection.'};
+  const err=e=>say(M[e&&e.code]||('Failed ('+((e&&(e.code||e.message))||'unknown error')+').'),true);
+  const go=async up=>{const e=q('.emf-e').value.trim(),pw=q('.emf-p').value;if(!e){say('Enter your email address.',true);return}if(pw.length<6){say('The password must have at least 6 characters.',true);return}
+    say(up?'Creating account…':'Signing in…');try{up?await fbAuth.createUserWithEmailAndPassword(e,pw):await fbAuth.signInWithEmailAndPassword(e,pw)}catch(x){err(x)}};
+  q('.emf-in').onclick=()=>go(false);q('.emf-up').onclick=()=>go(true);
+  q('.emf-p').addEventListener('keydown',ev=>{if(ev.key==='Enter')go(false)});
+  q('.emf-r').onclick=async()=>{const e=q('.emf-e').value.trim();if(!e){say('Enter your email address first and we\'ll send a password reset link to it.',true);return}
+    try{await fbAuth.sendPasswordResetEmail(e);say('We\'ve sent a password reset link to '+e+'. Check your spam folder too.')}catch(x){err(x)}};
+}
 async function saveNick(ev){
   ev.preventDefault();const err=t=>{const el=$('#nickErr');el.textContent=t;el.classList.add('bad')};
   const nick=$('#nickIn').value.trim();
@@ -1410,7 +1462,8 @@ function acctRender(){
   if(!USER){
     const b=document.createElement('button');b.className='btn s';b.type='button';b.id='loginBtn';b.textContent='Sign in with Google';b.style.width='100%';b.onclick=login;box.appendChild(b);
     p('You don\'t need to sign in to play the innkeeper or two players on one phone. Sign in to play online under your nickname.');
-    if(inApp)p('<b>Open the game in Chrome or Safari</b> (menu ⋯ → “Open in browser”). Google does not allow signing in inside the Messenger or Instagram built-in browser.');
+    emailForm(box);
+    if(inApp)p('Google doesn\'t allow signing in inside the Messenger or Instagram browser. Sign in with email or open the game in Chrome or Safari.');
     if(acctNote)p('').textContent=acctNote,box.lastChild.classList.add('bad');
     lock(true);return;
   }
@@ -1443,7 +1496,7 @@ function acct2Render(){
   const btn=(txt,fn,cls)=>{const b=document.createElement('button');b.type='button';b.className='btn '+cls;b.style.width='100%';b.style.marginTop='10px';b.textContent=txt;b.onclick=fn;box.appendChild(b)};
   if(!fbAuth){p.textContent='The account server is unavailable. Playing the innkeeper and two-player mode work without signing in.';return}
   if(acctLoading){p.textContent='Loading account…';return}
-  if(!USER){p.textContent='You\'re not signed in. Signing in is only needed for online play.';btn('Sign in with Google',login,'s');return}
+  if(!USER){p.textContent='You\'re not signed in. Signing in is only needed for online play.';btn('Sign in with Google',login,'s');emailForm(box);return}
   p.innerHTML='Signed in as <b class="nick"></b>';p.querySelector('.nick').textContent=NICK||'(no nickname yet)';
   btn('Save progress to account',manualPush,'s');btn('Load progress from account',manualPull,'');
   btn('Sign out',()=>{if(S&&S.busy&&S.phase!=='over'&&MODE!=='ai'&&MODE!=='local')return;fbAuth.signOut();},'p');
