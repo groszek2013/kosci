@@ -953,7 +953,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.92';
+const VERSION='1.93';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -3512,9 +3512,9 @@ function trophyProfile(d){
 /* ================= SZLAK: mapa, wyprawy, siły, narzędzia, zapasy, strawa w karczmie ================= */
 const TR_PLACES={
   wioska:{r:[.25,.63,.75,.77],a:[.47,.655],name:'Wioska',home:1},
-  las:{r:[.02,.70,.32,.93],a:[.16,.83],name:'Las',min:30,sily:20,tool:'toporek',loot:{drewno:[4,6]},desc:'Zbierasz drewno na węgiel do Kuźni.'},
+  las:{r:[.02,.70,.32,.93],a:[.16,.83],name:'Las',min:30,sily:20,tool:'toporek',loot:{drewno:[4,6],kosc:[1,2]},desc:'Zbierasz drewno na węgiel do Kuźni i znajdujesz zwierzęce kości.'},
   kopalnia:{r:[.72,.76,.99,.92],a:[.84,.785],name:'Kopalnia',min:60,sily:20,tool:'kilof',loot:{ruda:[3,5]},desc:'Wydobywasz rudę żelaza.'},
-  kamien:{r:[.52,.50,.98,.63],a:[.74,.515],name:'Kamieniołom',min:120,sily:30,tool:'kilof',loot:{kamien:[3,4],kosc:[2,3]},desc:'Łupiesz kamień i znajdujesz zwierzęce kości.'},
+  kamien:{r:[.52,.50,.98,.63],a:[.74,.515],name:'Kamieniołom',min:120,sily:30,tool:'kilof',loot:{kamien:[4,6]},desc:'Łupiesz kamień.'},
   jezioro:{r:[.02,.42,.50,.56],a:[.22,.455],name:'Jezioro',min:60,sily:20,tool:'wedka',loot:{ryba:[2,4]},desc:'Łowisz ryby. Karczmarz przyrządzi je taniej.'},
   pasieka:{r:[.56,.38,.98,.48],a:[.78,.395],name:'Pasieka',min:120,sily:30,tool:'dymiarka',loot:{miod:[2,3]},desc:'Podbierasz miód. Karczmarz zrobi z niego miód pitny.'},
   puszcza:{r:[.02,.20,.33,.40],a:[.16,.30],name:'Puszcza',soon:1},
