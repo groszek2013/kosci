@@ -236,7 +236,7 @@ body.inboard #herald{display:none}
 .emf{margin:10px 0 4px;border:1px solid #efe4cc26;border-radius:10px;padding:0 10px;background:#00000030}.emf summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--gold)}.emf[open]{padding-bottom:10px}
 .emf input{width:100%;min-height:44px;margin:6px 0;padding:8px 12px;border-radius:10px;border:1px solid #efe4cc40;background:#1a110b;color:var(--ink);font:500 16px "Alegreya Sans",sans-serif}.emf .two{display:flex;gap:8px;margin-top:6px}.emf .btn{min-height:46px;flex:1;width:auto}
 .emf-r{display:block;margin:8px auto 0;background:none;border:0;color:var(--mute);text-decoration:underline;font:500 14px "Alegreya Sans";cursor:pointer;min-height:36px}
-#tavern,#market,#hall,#inn,#home,#trail{position:fixed;inset:0;z-index:3;overflow:hidden;background:#0c0705}
+#tavern,#market,#hall,#inn,#home,#trail,#kuz{position:fixed;inset:0;z-index:3;overflow:hidden;background:#0c0705}
 #inn .vp-bg{position:absolute;inset:-40px;background:#1a0e07 url(v/zajazd.jpg) center/cover;filter:blur(26px) brightness(.4)}
 /* trofea */
 .tr-shelf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px 6px;padding:14px 10px 18px;border-radius:10px;background:linear-gradient(#3a2414,#2a190d);box-shadow:inset 0 -10px 0 #5a3a1e,inset 0 2px 8px #0008}
@@ -251,6 +251,10 @@ body.intrail #herald{display:none}
 .tr-fog{position:absolute;inset:0;pointer-events:none}.tr-fog i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(226,216,196,.78),rgba(210,200,182,.55) 60%,rgba(200,190,170,0));filter:blur(6px)}
 #trail.night .tr-fog i{background:radial-gradient(closest-side,rgba(60,70,92,.85),rgba(50,58,80,.6) 60%,rgba(40,48,70,0))}
 #trail .tv-labels .vl.pl.sm b{font-size:15px;padding:4px 9px 5px}#trail .tv-labels .vl.soon b{opacity:.75}#trail .tv-labels .vl.soon small{opacity:.9}
+#kuz .vp-bg{position:absolute;inset:-40px;background:#1a0e07 center/cover;filter:blur(26px) brightness(.4)}
+body.inkuz #herald{display:none}
+.fg-have{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 2px}.fg-have span{padding:4px 10px;border-radius:12px;font-size:13px;font-weight:700;background:#00000040}.fg-have .ok{color:#a8e090}.fg-have .no{color:#f0a080}
+.tr-timers{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:300px}
 /* licznik wyprawy */
 .tr-timer{display:inline-flex;align-items:center;gap:5px;margin-top:4px;padding:3px 10px;border-radius:12px;background:#1a0f08d9;border:1.5px solid #c9a04a;font:800 13px/1.2 "Alegreya Sans",sans-serif;color:#fff4dc;font-variant-numeric:tabular-nums;box-shadow:0 2px 6px #0008}
 .tr-timer svg{width:14px;height:14px;color:#e8c070}.tr-timer.done{background:#2a5a1ad9;border-color:#9ad070;animation:vhot 1.6s ease-in-out infinite}
@@ -957,7 +961,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.94';
+const VERSION='1.95';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -1944,8 +1948,8 @@ function walletRender(){
   const today=new Date().toISOString().slice(0,10),lb=$('#loanBtn');lb.hidden=!(SAVE.gr<10&&SAVE.loanDay!==today);
 }
 $('#loanBtn').addEventListener('click',()=>{SAVE.gr+=50;SAVE.loanDay=new Date().toISOString().slice(0,10);stat('loans');saveGame();checkAch();walletRender()});
-function showStart(){if(typeof TOURN!=='undefined')TOURN=null;if(typeof tavHide==='function')tavHide();if(typeof mktHide==='function')mktHide();if(typeof halHide==='function')halHide();if(typeof innHide==='function')innHide();if(typeof homHide==='function')homHide();if(typeof trHide==='function')trHide();$('#endMenu').textContent='Main menu';walletRender();TUT=false;if(!$('#coach').hidden){$('#coach').hidden=true;setTimeout(fit,0)}D.forEach(d=>d.hint=false);$('#end').classList.remove('show');$('#menu').classList.remove('show');$('#localForm').hidden=true;$('#start .sheet').classList.remove('lf');$('#modes').hidden=false;$('#start').classList.remove('show');villageShow()}
-function startMode(m){if(typeof tavHide==='function')tavHide();if(typeof mktHide==='function')mktHide();if(typeof halHide==='function')halHide();if(typeof innHide==='function')innHide();if(typeof homHide==='function')homHide();if(typeof trHide==='function')trHide();if(m!=='tut')TUT=false;else{TUT={};m='ai'}MODE=m;$('#start').classList.remove('show');$('#prep').classList.remove('show');S=null;newGame()}
+function showStart(){if(typeof TOURN!=='undefined')TOURN=null;if(typeof tavHide==='function')tavHide();if(typeof mktHide==='function')mktHide();if(typeof halHide==='function')halHide();if(typeof innHide==='function')innHide();if(typeof homHide==='function')homHide();if(typeof trHide==='function')trHide();if(typeof kuzHide==='function')kuzHide();$('#endMenu').textContent='Main menu';walletRender();TUT=false;if(!$('#coach').hidden){$('#coach').hidden=true;setTimeout(fit,0)}D.forEach(d=>d.hint=false);$('#end').classList.remove('show');$('#menu').classList.remove('show');$('#localForm').hidden=true;$('#start .sheet').classList.remove('lf');$('#modes').hidden=false;$('#start').classList.remove('show');villageShow()}
+function startMode(m){if(typeof tavHide==='function')tavHide();if(typeof mktHide==='function')mktHide();if(typeof halHide==='function')halHide();if(typeof innHide==='function')innHide();if(typeof homHide==='function')homHide();if(typeof trHide==='function')trHide();if(typeof kuzHide==='function')kuzHide();if(m!=='tut')TUT=false;else{TUT={};m='ai'}MODE=m;$('#start').classList.remove('show');$('#prep').classList.remove('show');S=null;newGame()}
 /* przygotowanie partii z karczmarzem: poziom i zakład */
 const PENDING={stake:0};
 const stakeCap=()=>Math.max(0,Math.min(SAVE.gr,DIFF[SAVE.diff].cap));
@@ -2372,9 +2376,10 @@ const PSPOTS={
   chata:{r:[.80,.425,1,.515],a:[.895,.468],icon:'house'},
   poczta:{r:[.69,.592,1,.78],a:[.84,.605],icon:'bed'},
   bazar:{r:[0,.545,.42,.72],a:[.21,.568],icon:'scales'},
-  tablica:{r:[.445,.497,.59,.598],a:[.52,.525],icon:'scroll'}
+  tablica:{r:[.445,.497,.59,.598],a:[.52,.525],icon:'scroll'},
+  kuznia:{r:[0,.37,.25,.48],a:[.13,.405],icon:'anvil'}
 };
-const PICON={hall:'<path d="M10 2h4v4h-4zM12 6v2M3 12l9-4 9 4v9H3zM8 21v-5h3v5M13 21v-5h3v5" fill="none" stroke="currentColor" stroke-width="2"/>',mug:'<path d="M5 6h10v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM15 9h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 6c0-2 2-3 5-3s5 1 5 3" fill="currentColor"/>',
+const PICON={anvil:'<path d="M3 8h13c0 3 2 4 5 4v2h-7v2h2v3H8v-3h2v-2H8C5 14 3 11 3 8z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>',hall:'<path d="M10 2h4v4h-4zM12 6v2M3 12l9-4 9 4v9H3zM8 21v-5h3v5M13 21v-5h3v5" fill="none" stroke="currentColor" stroke-width="2"/>',mug:'<path d="M5 6h10v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM15 9h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 6c0-2 2-3 5-3s5 1 5 3" fill="currentColor"/>',
   cross:'<path d="M10 2h4v6h6v4h-6v10h-4V12H4V8h6z" fill="currentColor"/>',
   house:'<path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="currentColor"/>',
   bed:'<path d="M2 18V6M2 14h20v4M22 18v-5a3 3 0 0 0-3-3h-8v4M6 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" fill="none" stroke="currentColor" stroke-width="2"/>',
@@ -2421,6 +2426,7 @@ const BLD_INFO={
   tablica:{name:'Notice board',sub:'News, rewards, quests'},
   poczta:{name:'Inn',sub:'Friends and online play',title:'The Wanderer\'s Inn',tag:'Players from all over the realm gather here. Play with friends or see who rules the ranking.'},
   kronika:{name:'Town hall',sub:'Tournament, achievements, stats',title:'Town hall chronicle',tag:'Every win of yours is recorded here.'},
+  kuznia:{name:'Forge',sub:'Charcoal, iron, steel',title:'Forge',tag:'Here you process wood and ore.'},
   chata:{name:'Your cottage',sub:'Chest, account, settings',title:'Your cottage',tag:'Here you keep your dice, boards and tables. Your account and settings are here too.'}
 };
 function openBuilding(b){
@@ -2428,6 +2434,7 @@ function openBuilding(b){
   if(b==='kronika'&&typeof halOpen==='function'){halOpen();return}
   if(b==='poczta'&&typeof innOpen==='function'){innOpen();return}
   if(b==='chata'&&typeof homOpen==='function'){homOpen();return}
+  if(b==='kuznia'&&typeof kuzOpen==='function'){kuzOpen();return}
   openBuildingSheet(b)}
 function openBuildingSheet(b){
   sfxUI&&sfxUI();
@@ -3349,6 +3356,69 @@ setInterval(()=>{if(HOM.el&&!HOM.el.hidden)$('#homPurse').textContent=fmtGr(SAVE
 
 
 
+/* ================= KUŹNIA: malowane wnętrze z kowalem ================= */
+const KUZ_SPOTS={
+  kowadlo:{r:[.37,.60,.62,.78],a:[.5,.845],icon:'anvil',name:'Anvil',sub:'Forging dice and tools'},
+  palenisko:{r:[0,.43,.24,.58],a:[.13,.665],icon:'fire',name:'Hearth',sub:'Iron to steel'},
+  mielerz:{r:[.41,.40,.63,.50],a:[.52,.555],icon:'mound',name:'Charcoal pile',sub:'Wood to charcoal'},
+  dymarka:{r:[.70,.43,.86,.52],a:[.77,.43],icon:'kiln',name:'Bloomery',sub:'Ore to iron'},
+  schematy:{r:[.06,.22,.34,.32],a:[.21,.24],icon:'scroll',name:'Blueprints',sub:'Dice recipes'},
+  stojak:{r:[.82,.31,1,.63],a:[.85,.79],icon:'tools',name:'Tool rack',sub:'Better tools'},
+  door:{r:[0,.85,.3,1],a:[.2,.93],icon:'door',name:'Back to the village',sub:'Out to the square'}
+};
+const KUZ_ICON={
+  anvil:'<path d="M3 8h13c0 3 2 4 5 4v2h-7v2h2v3H8v-3h2v-2H8C5 14 3 11 3 8z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>',
+  fire:'<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 0 2 1 3 2 3 0-3 0-5 1-8z" fill="none" stroke="currentColor" stroke-width="2"/>',
+  mound:'<path d="M2 20c2-8 6-12 10-12s8 4 10 12zM11 8c0-2 1-3 0-5M14 8c1-2 2-2 1-4" fill="none" stroke="currentColor" stroke-width="2"/>',
+  kiln:'<path d="M6 21V11a6 6 0 0 1 12 0v10zM9 21v-4a3 3 0 0 1 6 0v4M12 5V2" fill="none" stroke="currentColor" stroke-width="2"/>',
+  scroll:'<path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M9 9h7M9 13h7" fill="none" stroke="currentColor" stroke-width="2"/>',
+  tools:'<path d="M14 4l6 6-3 3-6-6zM12 8L4 20M5 4l4 4M4 9l5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  door:'<path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4"/>'};
+const KUZ_TALK={
+  hello:['Welcome to the forge! Mind the sparks.','Oh, you\'re here! The charcoal pile smokes, the hearth is hot.','Bring wood and ore, and we\'ll make something proper.'],
+  broke:['Empty purse? In the forge you pay with work, not coins.'],
+  rich:['Coins are coins, but steel must be forged by hand.'],
+  idle:['Wood to the charcoal pile, ore to the bloomery. That\'s how it\'s been for ages.','Iron makes simple dice. Better ones need steel.','Charcoal burns hotter than plain wood.','Dymarka lubi cierpliwych.','Blunt hatchet? We\'ll forge better ones soon.'],
+  poke:['Hey! Mind the hammer!','The anvil doesn\'t bite, but the hammer does.','Want a go? Forging is coming soon.','Careful, the iron is still hot.']
+};
+var KUZ={el:null,labels:{},T:{timer:0,hide:0,last:''}};
+function kuzBuild(){
+  if(KUZ.el)return;
+  const el=document.createElement('div');el.id='kuz';el.hidden=true;
+  el.innerHTML=`<div class="vp-bg"></div><div class="tv-img"><img alt="Forge"><div class="tv-fx"></div></div><div class="tv-labels"></div>
+   <div class="tv-top"><button type="button" class="tv-back" id="kuzBack">← Village</button><span class="tv-purse" id="kuzPurse"></span></div><div class="tv-name">Forge</div>`;
+  document.body.appendChild(el);KUZ.el=el;
+  const fx=el.querySelector('.tv-fx');
+  [[.10,.50,.14],[.14,.55,.1],[.38,.27,.05],[.76,.49,.07],[.5,.605,.06],[.06,.53,.08],[.2,.56,.06],[.12,.5,.3],[.6,.46,.04]].forEach(([x,y,s],i)=>{const g=document.createElement('i');g.className='tv-glow'+(i===8?' big':'');Object.assign(g.style,{left:x*100+'%',top:y*100+'%',width:s*100+'%'});g.style.animationDuration=(1.6+i%4*.4)+'s';g.style.animationDelay=(-i*.3)+'s';fx.appendChild(g)});
+  const img=el.querySelector('.tv-img');
+  for(const [k,sp] of Object.entries(KUZ_SPOTS)){const h=document.createElement('button');h.type='button';h.className='vp-hit';h.dataset.k=k;h.setAttribute('aria-label',sp.name);
+    const [x0,y0,x1,y1]=sp.r;Object.assign(h.style,{left:x0*100+'%',top:y0*100+'%',width:(x1-x0)*100+'%',height:(y1-y0)*100+'%'});h.onclick=()=>kuzTap(k);img.appendChild(h);
+    const b=document.createElement('button');b.type='button';b.className='vl pl';b.dataset.k=k;b.innerHTML=`<b><svg viewBox="0 0 24 24" aria-hidden="true">${KUZ_ICON[sp.icon]}</svg>${sp.name}</b><small>${sp.sub}</small>`;if(sp.cls)b.classList.add(sp.cls);b.onclick=()=>kuzTap(k);el.querySelector('.tv-labels').appendChild(b);KUZ.labels[k]=b}
+  const poke=document.createElement('button');poke.type='button';poke.className='vp-hit';poke.setAttribute('aria-label','Talk to the smith');Object.assign(poke.style,{left:'24%',top:'38%',width:'13%',height:'30%',zIndex:2});poke.onclick=()=>{kuzSay(kuzPick(KUZ_TALK.poke));kuzIdle()};img.appendChild(poke);
+  $('#kuzBack').onclick=kuzHide;
+  const im=el.querySelector('img');im.onload=kuzLayout;addEventListener('resize',()=>setTimeout(kuzLayout,120));
+}
+function kuzLayout(){
+  if(!KUZ.el||KUZ.el.hidden)return;const W=innerWidth,H=innerHeight,ar=941/1672,box=KUZ.el.querySelector('.tv-img');
+  let w,h;if(W/H<ar){w=W*1.03;h=w/ar;if(h>H*1.15){h=H*1.15;w=h*ar}}else{h=H;w=h*ar}
+  const x=(W-w)/2,y=(H-h)*.5;Object.assign(box.style,{width:w+'px',height:h+'px',left:x+'px',top:y+'px'});
+  for(const [k,b] of Object.entries(KUZ.labels)){const [ax,ay]=KUZ_SPOTS[k].a;let lx=x+ax*w,ly=y+ay*h;const bw=(b.offsetWidth||150)/2+6;lx=Math.max(bw,Math.min(W-bw,lx));ly=Math.max(70,Math.min(H-60,ly));b.style.left=lx+'px';b.style.top=ly+'px'}
+  $('#kuzPurse').textContent=fmtGr(SAVE.gr);kuzSayPos();
+}
+function kuzPick(l){let t;do{t=l[Math.floor(Math.random()*l.length)]}while(l.length>1&&t===KUZ.T.last);KUZ.T.last=t;return t}
+function kuzSay(t,ms){if(!KUZ.el||KUZ.el.hidden)return;let b=KUZ.el.querySelector('.tv-say');if(!b){b=document.createElement('div');b.className='tv-say';b.setAttribute('role','status');KUZ.el.querySelector('.tv-labels').appendChild(b)}
+  b.textContent=t;b.classList.remove('show');void b.offsetWidth;b.classList.add('show');kuzSayPos();try{if(sfxOk()){const t0=ac.currentTime;[0,.07,.14].forEach((d,i)=>pluck(65+[0,4,-1][i],t0+d,.12,1700,sfxG))}}catch(e){}
+  clearTimeout(KUZ.T.hide);KUZ.T.hide=setTimeout(()=>b.classList.remove('show'),ms||4200)}
+function kuzSayPos(){const b=KUZ.el&&KUZ.el.querySelector('.tv-say'),box=KUZ.el&&KUZ.el.querySelector('.tv-img');if(!b||!box)return;b.classList.add('small');const r=box.getBoundingClientRect(),W=innerWidth,x=r.left+r.width*.31,y=r.top+r.height*.392,bw=Math.min(150,W-24);b.style.maxWidth=bw+'px';const half=(b.offsetWidth||bw)/2,cx=Math.max(half+8,Math.min(W-half-8,x));b.style.left=cx+'px';b.style.top=y+'px';b.style.setProperty('--tail',(x-cx)+'px')}
+function kuzIdle(){clearTimeout(KUZ.T.timer);KUZ.T.timer=setTimeout(()=>{if(KUZ.el&&!KUZ.el.hidden&&!document.querySelector('.ov.show'))kuzSay(kuzPick(KUZ_TALK.idle));if(KUZ.el&&!KUZ.el.hidden)kuzIdle()},8000+Math.random()*6000)}
+function kuzOpen(){kuzBuild();{const n=typeof trNight==='function'&&trNight(),src=n?'v/kuznia-noc.jpg':'v/kuznia.jpg',im=KUZ.el.querySelector('img');if(!im.src.endsWith(src))im.src=src;KUZ.el.querySelector('.vp-bg').style.backgroundImage=`url(${src})`}KUZ.el.hidden=false;document.body.classList.add('inkuz');kuzLayout();requestAnimationFrame(kuzLayout);try{sfxUI()}catch(e){}
+  const l=SAVE.gr<50&&Math.random()<.5?KUZ_TALK.broke:SAVE.gr>=1500&&Math.random()<.5?KUZ_TALK.rich:KUZ_TALK.hello;setTimeout(()=>kuzSay(kuzPick(l)),700);kuzIdle()}
+function kuzHide(){if(!KUZ||!KUZ.el)return;clearTimeout(KUZ.T.timer);KUZ.el.hidden=true;document.body.classList.remove('inkuz')}
+function kuzTap(k){try{sfxUI()}catch(e){}if(k==='door'){kuzHide();return}if(typeof forgeTap==='function')forgeTap(k)}
+setInterval(()=>{if(KUZ.el&&!KUZ.el.hidden)$('#kuzPurse').textContent=fmtGr(SAVE.gr)},1000);
+
+
+
 /* ================= TABLICA OGŁOSZEŃ: drewniana tablica z przypiętymi kartkami =================
    Kartki: wieści herolda, nagroda dnia, pojedynek dnia, zadania, turniej. Każdą da się stuknąć osobno.
    Herold nie wisi już na górze wioski: nowa wieść pokazuje się na chwilę i ląduje na tablicy. */
@@ -3561,8 +3631,8 @@ function trExp(){return trS().exp||null}
 function trDone(){const e=trExp();return !!(e&&trNow()>=e.t1)}
 function trBar(){const v=trSily();return `<span class="tr-bar" role="img" aria-label="Siły ${v} na ${TR_MAX}"><i style="width:${v/TR_MAX*100}%"></i><em>Strength ${v}/${TR_MAX}</em></span>`}
 function trClock(ms){ms=Math.max(0,ms);const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60,p=n=>String(n).padStart(2,'0');return h?`${h}:${p(m)}:${p(x)}`:`${m}:${p(x)}`}
-function trTimer(){const e=trExp();if(!e)return '';const p=TR_PLACES[e.p],left=e.t1-trNow();
-  return `<span class="tr-timer${left<=0?' done':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0 5-8 6-8 9s8 4 8 9" fill="none" stroke="currentColor" stroke-width="2"/></svg>${p.name}: ${left>0?trClock(left):'haul is waiting!'}</span>`}
+function trTimer(){const e=trExp(),out=[];const J=(SAVE.trail&&SAVE.trail.jobs)||{};for(const [k,j] of Object.entries(J)){const left=j.t1-trNow();out.push(`<span class="tr-timer${left<=0?' done':''}">${FORGE[k].name}: ${left>0?trClock(left):'ready!'}</span>`)}if(!e)return out.length?`<span class="tr-timers">${out.join('')}</span>`:'';const p=TR_PLACES[e.p],left=e.t1-trNow();
+  return `<span class="tr-timers">`+out.join('')+`<span class="tr-timer${left<=0?' done':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0 5-8 6-8 9s8 4 8 9" fill="none" stroke="currentColor" stroke-width="2"/></svg>${p.name}: ${left>0?trClock(left):'haul is waiting!'}</span></span>`}
 function trNight(){const h=new Date().getHours();return h>=19||h<6}
 /* ---------- mapa ---------- */
 function trBuild(){
@@ -3626,13 +3696,13 @@ function trSheet(k){
   });
   o.classList.add('show');
 }
-function trGo(k){const p=TR_PLACES[k],s=trS();if(trExp()||trSily()<p.sily)return;
+function trGo(k){const p=TR_PLACES[k],s=trS();if(trExp()||trSily()<p.sily||!trTimeOk())return;
   trSetSily(trSily()-p.sily);const n=trNow(),bare=!(s.tools[p.tool]>0);
   if(!bare){s.tools[p.tool]--;if(s.tools[p.tool]<=0){delete s.tools[p.tool];setTimeout(()=>toast(`${TR_TOOLS[p.tool].name} broke. Buy a new one at the Market.`),900)}else if(s.tools[p.tool]===2)setTimeout(()=>toast(`${TR_TOOLS[p.tool].name}: 2 trips left.`),900)}
   s.exp={p:k,t0:n,t1:n+p.min*60000,bare:bare?1:0};saveGame();try{vibe(20)}catch(e){}
-  trSheet(k);trLabels();toast(`You set out: ${p.name}. Back in ${trDur(p.min)}.`)}
+  trSheet(k);trLabels();toast(`You set out: ${p.name}. Back in ${trDur(p.min).replace(/\.$/,'')}.`)}
 function trStop(){const s=trS();if(!s.exp)return;const k=s.exp.p;delete s.exp;saveGame();trSheet(k);trLabels()}
-function trClaim(){const s=trS(),e=s.exp;if(!e||trNow()<e.t1)return;const p=TR_PLACES[e.p];
+function trClaim(){const s=trS(),e=s.exp;if(!e||!trTimeOk()||trNow()<e.t1)return;const p=TR_PLACES[e.p];
   const rnd=parseInt(SHA(String(e.t0)+e.p).slice(0,8),16);let i=0;const got=[];
   for(const [m,[a,b]] of Object.entries(p.loot)){let n=a+((rnd>>>(i++*4))%(b-a+1));if(e.bare)n=Math.max(1,Math.floor(n/2));trAdd(m,n);got.push(`${TR_MAT[m]} ×${n}`)}
   delete s.exp;stat('trips');saveGame();try{coinSfx(4);vibe(30)}catch(e){}
@@ -3679,8 +3749,42 @@ function trToolIco(k){const P={
   const b=document.createElement('button');b.type='button';b.id='trailBtn';b.className='vl pl tr-go';
   const ico='<b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Trail</b>';const draw=()=>{b.innerHTML=ico+trBar()+trTimer()};draw();
   b.onclick=()=>{try{sfxUI()}catch(e){}trOpen()};($('#village')||document.body).appendChild(b);
-  setInterval(()=>{b.classList.toggle('hot',trDone());if(!$('#village').hidden)draw()},1000);
+  setInterval(()=>{b.classList.toggle('hot',trDone()||(typeof fgDone==='function'&&fgDone()));if(!$('#village').hidden)draw()},1000);
 })();
+/* ================= KUŹNIA: mielerz, dymarka, palenisko (przerabianie) ================= */
+Object.assign(TR_MAT,{wegiel:'Charcoal',zelazo:'Iron',stal:'Steel'});
+const FORGE={
+  mielerz:{name:'Charcoal pile',in:{drewno:5},out:{wegiel:3},min:240,desc:'Wood smoulders slowly under earth and turns into charcoal.'},
+  dymarka:{name:'Bloomery',in:{ruda:4,wegiel:2},out:{zelazo:2},min:120,desc:'Ore melts in charcoal heat. Out comes iron ready for forging.'},
+  palenisko:{name:'Hearth',in:{zelazo:2,wegiel:3},out:{stal:1},min:120,desc:'Carburising: iron soaks in charcoal heat and hardens into steel.'}
+};
+/* czas tylko według serwera */
+var TR_TIME={ok:false};
+(function(){let n=0;const go=()=>{try{if(typeof fbDb!=='undefined'&&fbDb){fbDb.ref('.info/serverTimeOffset').on('value',s=>{TS_.offset=+s.val()||0;TR_TIME.ok=true});return}}catch(e){}if(++n<60)setTimeout(go,1000)};setTimeout(go,500)})();
+function trTimeOk(){if(TR_TIME.ok||window.__trShift!==undefined)return true;toast('Trips and the Forge use server time. Connect to the internet and try again in a moment.');return false}
+function fgJobs(){const s=trS();s.jobs=s.jobs||{};return s.jobs}
+function fgCan(k){const r=FORGE[k];return Object.entries(r.in).every(([m,n])=>trHave(m)>=n)}
+function fgSheet(k){
+  const o=trOv(),sh=o.querySelector('.sheet'),r=FORGE[k],j=fgJobs()[k];
+  const list=o=>Object.entries(o).map(([m,n])=>`${n} × ${TR_MAT[m]}`).join(', ');
+  const have=Object.entries(r.in).map(([m,n])=>`<span class="${trHave(m)>=n?'ok':'no'}">${TR_MAT[m]}: ${trHave(m)}/${n}</span>`).join('');
+  let act='';
+  if(j){if(trNow()>=j.t1)act=`<p class="tr-st">Ready!</p><button type="button" class="btn p" data-a="claim">Collect: ${list(r.out)}</button>`;
+    else act=`<p class="tr-st">Working. Ready in <b>${trLeft(j.t1-trNow())}</b>. You can leave the game.</p>`}
+  else act=`<div class="fg-have">${have}</div>${fgCan(k)?'<button type="button" class="btn p" data-a="go">Light it</button>':`<p class="tr-st">Not enough materials. ${k==='mielerz'?'Bring wood from the forest.':k==='dymarka'?'Bring ore from the mine; make charcoal in the charcoal pile.':'Make iron in the bloomery and charcoal in the charcoal pile.'}</p>`}`;
+  sh.innerHTML=`<h2>${r.name}</h2><p class="acctmsg">${r.desc}</p><table class="stats"><tr><td>Input</td><td>${list(r.in)}</td></tr><tr><td>Output</td><td>${list(r.out)}</td></tr><tr><td>Time</td><td>${trDur(r.min)}</td></tr></table>${act}<button type="button" class="btn" data-a="close">Back</button>`;
+  sh.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='close'){o.classList.remove('show');return}
+    if(a==='go'){if(!trTimeOk()||fgJobs()[k]||!fgCan(k))return;for(const [m,n] of Object.entries(r.in))for(let i=0;i<n;i++)trTake(m);const t=trNow();fgJobs()[k]={t0:t,t1:t+r.min*60000};saveGame();try{vibe(20)}catch(e){}toast(`${r.name} is working. Ready in ${trDur(r.min).replace(/\.$/,'')}.`);fgSheet(k)}
+    if(a==='claim'){const jj=fgJobs()[k];if(!jj||!trTimeOk()||trNow()<jj.t1)return;for(const [m,n] of Object.entries(r.out))trAdd(m,n);delete fgJobs()[k];saveGame();try{coinSfx(4);vibe(30)}catch(e){}toast(`Collected: ${list(r.out)}. It's in the stores in your cottage.`);fgSheet(k)}});
+  o.classList.add('show');
+}
+function forgeTap(k){
+  if(FORGE[k])return fgSheet(k);
+  if(k==='kowadlo')return toast('Forging dice and tools comes in the next update. For now, gather iron and steel.');
+  if(k==='schematy')return toast('Dice blueprints will be here. You\'ll earn them in tournaments, from the innkeeper and from foes on trips.');
+  if(k==='stojak')return toast('You\'ll forge better hatchets and pickaxes here once the anvil is ready.');
+}
+function fgDone(){const J=fgJobs();return Object.values(J).some(j=>trNow()>=j.t1)}
 
 }
 </script>
