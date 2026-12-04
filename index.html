@@ -963,7 +963,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='2.09';
+const VERSION='2.10';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -3596,7 +3596,7 @@ function trophyProfile(d){
 }
 
 /* ================= PREZENT VIP od Siemowita (wybrane nicki) ================= */
-const VIP={flag:'vip2026',nicks:[],gr:1000,skin:'vip',troph:'vip'};
+const VIP={flag:'vip2026',nicks:['Piotrek','Staszko'],gr:1000,skin:'vip',troph:'vip'};
 const VPREV=/[?&]vip=podglad\b/.test(location.search);
 SKINS.vip={name:'Przyjaciel karczmy',c:['#3e342d','#1c1612','#070504'],p:['#ff6b7a','#8a0a1a'],price:0,gift:1,frame:1};
 TROPHIES.vip={name:'Statuetka V.I.P.',sub:'Prezent od Siemowita, właściciela karczmy, dla wyjątkowego gościa.',art:'vip',metal:'gold',hidden:1};
