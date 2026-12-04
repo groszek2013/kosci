@@ -962,7 +962,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='2.00';
+const VERSION='2.01';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -3750,20 +3750,20 @@ function trToolIco(k){const P={
 /* ---------- przycisk Szlak w wiosce i odznaka ---------- */
 (function(){
   const b=document.createElement('button');b.type='button';b.id='trailBtn';b.className='vl pl tr-go';
-  const ico='<b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Trail</b>';const draw=()=>{b.innerHTML=ico+trBar()+trTimer()};draw();
-  b.onclick=()=>{try{sfxUI()}catch(e){}trOpen()};($('#village')||document.body).appendChild(b);
-  setInterval(()=>{b.classList.toggle('hot',trDone()||(typeof fgDone==='function'&&fgDone()));if(!$('#village').hidden)draw()},1000);
+  const ico='<b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Trail</b>';const draw=()=>{try{b.innerHTML=ico+trBar()+trTimer()}catch(e){b.innerHTML=ico}};b.innerHTML=ico;
+  b.onclick=()=>{try{sfxUI()}catch(e){}trOpen()};($('#village')||document.body).appendChild(b);setTimeout(draw,0);
+  setInterval(()=>{try{b.classList.toggle('hot',trDone()||(typeof fgDone==='function'&&fgDone()))}catch(e){}if(!$('#village').hidden)draw()},1000);
 })();
 /* ================= KUŹNIA: mielerz, dymarka, palenisko (przerabianie) ================= */
 Object.assign(TR_MAT,{wegiel:'Charcoal',zelazo:'Iron',stal:'Steel'});
-const FORGE={
+var FORGE={
   mielerz:{name:'Charcoal pile',in:{drewno:1},out:{wegiel:1},base:15,per:10,desc:'Wood smoulders slowly under earth and turns into charcoal.'},
   dymarka:{name:'Bloomery',in:{ruda:1,wegiel:1},out:{zelazo:1},base:15,per:10,desc:'Ore melts in charcoal heat. Out comes iron ready for forging.'},
   palenisko:{name:'Hearth',in:{zelazo:1,wegiel:1},out:{stal:1},base:20,per:15,desc:'Carburising: iron soaks in charcoal heat and hardens into steel.'}
 };
 /* stare zlecenia (sprzed zmiany na sztuki) liczone po starych partiach */
-const FORGE_OLD={mielerz:{wegiel:3},dymarka:{zelazo:2},palenisko:{stal:1}};
-const FG_MAX=50;
+var FORGE_OLD={mielerz:{wegiel:3},dymarka:{zelazo:2},palenisko:{stal:1}};
+var FG_MAX=50;
 /* czas tylko według serwera */
 var TR_TIME={ok:false};
 (function(){let n=0;const go=()=>{try{if(typeof fbDb!=='undefined'&&fbDb){fbDb.ref('.info/serverTimeOffset').on('value',s=>{TS_.offset=+s.val()||0;TR_TIME.ok=true});return}}catch(e){}if(++n<60)setTimeout(go,1000)};setTimeout(go,500)})();
