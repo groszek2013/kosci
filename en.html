@@ -253,6 +253,7 @@ body.intrail #herald{display:none}
 #trail .tv-labels .vl.pl.sm b{font-size:15px;padding:4px 9px 5px}#trail .tv-labels .vl.soon b{opacity:.75}#trail .tv-labels .vl.soon small{opacity:.9}
 #kuz .vp-bg{position:absolute;inset:-40px;background:#1a0e07 center/cover;filter:blur(26px) brightness(.4)}
 body.inkuz #herald{display:none}
+.fg-rec{margin:0 0 6px;font-size:13px;color:var(--mute)}.fg-qty{display:flex;align-items:center;gap:8px;margin:10px 0 4px}.fg-qty .btn{width:52px!important;min-height:48px;margin:0!important;font-size:24px;padding:0}.fg-qty .fg-max{width:64px!important;font-size:16px}.fg-qty div{flex:1;text-align:center}.fg-qty b{display:block;font-size:28px;color:var(--gold);line-height:1}.fg-qty small{font-size:12px;color:var(--mute)}
 .fg-have{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 2px}.fg-have span{padding:4px 10px;border-radius:12px;font-size:13px;font-weight:700;background:#00000040}.fg-have .ok{color:#a8e090}.fg-have .no{color:#f0a080}
 .tr-timers{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:300px}
 /* licznik wyprawy */
@@ -961,7 +962,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.96';
+const VERSION='1.97';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -1821,7 +1822,7 @@ function checkAch(){
 }
 function achRender(){
   const done=ACH.filter(a=>SAVE.ach[a.id]).length;
-  $('#achSum').textContent=`Unlocked: ${done} z ${ACH.length} (${Math.floor(done/ACH.length*100)}%)`;
+  $('#achSum').textContent=`Unlocked: ${done} of ${ACH.length} (${Math.floor(done/ACH.length*100)}%)`;
   $('#achList').innerHTML=ACH.map(a=>{const v=achVal(a.st),ok=!!SAVE.ach[a.id],pct=Math.min(100,v/a.goal*100);
     return `<div class="ach${ok?' ok':''}">${achIcon(a,!ok)}<div><b>${a.name}</b><small>${a.desc}</small><div class="pbar"><i style="width:${pct}%"></i></div></div><span>${ok?'Unlocked':Math.min(v,a.goal).toLocaleString('en-US')+' / '+a.goal.toLocaleString('en-US')}${a.rew?`<em>${a.rew} gr</em>`:''}</span></div>`}).join('');
 }
@@ -2216,7 +2217,7 @@ async function openProfile(uid){
   if(!d){$('#profSub').textContent='This player has no public profile yet (it will appear once they play the new version).';return}
   if(d.nick)$('#profNick').textContent=d.nick;if(!mine)$('#profSub').textContent=d.t?'Last played: '+new Date(d.t).toLocaleDateString('en-US'):'';
   const pc=(a,b)=>b?` (${Math.round(a/b*100)}%)`:'';
-  const rows=[['Online games',`${d.onWins||0} won of ${d.onGames||0}${pc(d.onWins||0,d.onGames||0)}`],['Vs innkeeper',`${d.aiWins||0} won of ${d.aiGames||0}${pc(d.aiWins||0,d.aiGames||0)}`],['Wins on hard',d.hard||0],['Best turn',(d.bestTurn||0)+' pts'],['Longest streak',d.streak||0],['Achievements',`${d.achN||0} z ${d.achAll||ACH.length}`]];
+  const rows=[['Online games',`${d.onWins||0} won of ${d.onGames||0}${pc(d.onWins||0,d.onGames||0)}`],['Vs innkeeper',`${d.aiWins||0} won of ${d.aiGames||0}${pc(d.aiWins||0,d.aiGames||0)}`],['Wins on hard',d.hard||0],['Best turn',(d.bestTurn||0)+' pts'],['Longest streak',d.streak||0],['Achievements',`${d.achN||0} of ${d.achAll||ACH.length}`]];
   $('#profStats').innerHTML='<table class="stats">'+rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')+'</table>';
   const md=String(d.medals||'').split(',').map(id=>ACH.find(a=>a.id===id)).filter(Boolean);
   $('#profMedals').innerHTML=md.length?md.map(a=>`<span title="${esc(a.name)}">${achIcon(a,false).replace(/id="g/g,'id="p'+'g').replace(/url\(#g/g,'url(#pg')}</span>`).join(''):'<p class="acctmsg">No medals yet.</p>';
@@ -2647,7 +2648,7 @@ function startDaily(){
 function dailyNextTurn(){
   S.dturn++;S.turn=0;clearTable();S.phase='start';S.busy=false;
   if(S.dturn>=DUEL_TURNS){dailyFinish();return}
-  S.scores[1]=S.dturn+1;render();msg(`Turn ${S.dturn+1} z ${DUEL_TURNS}. Roll the dice.`);
+  S.scores[1]=S.dturn+1;render();msg(`Turn ${S.dturn+1} of ${DUEL_TURNS}. Roll the dice.`);
 }
 async function dailyFinish(){
   S.phase='over';render();const sc=S.scores[0];let txt;
@@ -2686,7 +2687,7 @@ $('#rankBtn').addEventListener('click',async()=>{
     let rows=Object.entries(v).map(([u,d])=>{const w=d.onWins||0,g=d.onGames||0,h=(SAVE.h2h||{})[u];
       return {u,nick:d.nick||'?',v:w,vs:'wins',g,me:u===USER.uid,sub:`${g} online games${g?`, ${Math.round(w/g*100)}% won`:''}${fr[u]?' · friend':''}${h&&u!==USER.uid?` · You: ${h.w}:${h.l}`:''}`}}).filter(r=>r.g>0||r.me);
     rows.sort((a,b)=>b.v-a.v||a.g-b.g);const pos=rows.findIndex(r=>r.me)+1;
-    rankShow('Player ranking',`Online games won, all players. Your place: ${pos} z ${rows.length}.`,rows.slice(0,50).concat(pos>50?[rows[pos-1]]:[]));
+    rankShow('Player ranking',`Online games won, all players. Your place: ${pos} of ${rows.length}.`,rows.slice(0,50).concat(pos>50?[rows[pos-1]]:[]));
   }catch(e){rankShow('Player ranking',/permission/i.test(String(e&&(e.code||e.message)))?'The all-players ranking needs one extra line in the Firebase rules (".read" on "pub").':'Couldn\'t load the ranking: '+errTxt(e),[])}
 });
 
@@ -3765,18 +3766,26 @@ var TR_TIME={ok:false};
 function trTimeOk(){if(TR_TIME.ok||window.__trShift!==undefined)return true;toast('Trips and the Forge use server time. Connect to the internet and try again in a moment.');return false}
 function fgJobs(){const s=trS();s.jobs=s.jobs||{};return s.jobs}
 function fgCan(k){const r=FORGE[k];return Object.entries(r.in).every(([m,n])=>trHave(m)>=n)}
+var FG_N={};
+function fgMax(k){const r=FORGE[k];return Math.max(0,Math.min(20,...Object.entries(r.in).map(([m,n])=>Math.floor(trHave(m)/n))))}
+function fgMin(k,n){return Math.round(FORGE[k].min*n)}
 function fgSheet(k){
   const o=trOv(),sh=o.querySelector('.sheet'),r=FORGE[k],j=fgJobs()[k];
-  const list=o=>Object.entries(o).map(([m,n])=>`${n} × ${TR_MAT[m]}`).join(', ');
-  const have=Object.entries(r.in).map(([m,n])=>`<span class="${trHave(m)>=n?'ok':'no'}">${TR_MAT[m]}: ${trHave(m)}/${n}</span>`).join('');
+  const list=(o,n)=>Object.entries(o).map(([m,c])=>`${c*(n||1)} × ${TR_MAT[m]}`).join(', ');
+  const mx=fgMax(k);let n=Math.max(1,Math.min(mx||1,FG_N[k]||1));FG_N[k]=n;
   let act='';
-  if(j){if(trNow()>=j.t1)act=`<p class="tr-st">Ready!</p><button type="button" class="btn p" data-a="claim">Collect: ${list(r.out)}</button>`;
-    else act=`<p class="tr-st">Working. Ready in <b>${trLeft(j.t1-trNow())}</b>. You can leave the game.</p>`}
-  else act=`<div class="fg-have">${have}</div>${fgCan(k)?'<button type="button" class="btn p" data-a="go">Light it</button>':`<p class="tr-st">Not enough materials. ${k==='mielerz'?'Bring wood from the forest.':k==='dymarka'?'Bring ore from the mine; make charcoal in the charcoal pile.':'Make iron in the bloomery and charcoal in the charcoal pile.'}</p>`}`;
-  sh.innerHTML=`<h2>${r.name}</h2><p class="acctmsg">${r.desc}</p><table class="stats"><tr><td>Input</td><td>${list(r.in)}</td></tr><tr><td>Output</td><td>${list(r.out)}</td></tr><tr><td>Time</td><td>${trDur(r.min)}</td></tr></table>${act}<button type="button" class="btn" data-a="close">Back</button>`;
+  if(j){const jn=j.n||1;if(trNow()>=j.t1)act=`<p class="tr-st">Ready!</p><button type="button" class="btn p" data-a="claim">Collect: ${list(r.out,jn)}</button>`;
+    else act=`<p class="tr-st">Inside: ${list(r.in,jn)}. Gotowe za <b>${trLeft(j.t1-trNow())}</b>. You can leave the game.</p>`}
+  else if(!mx){const have=Object.entries(r.in).map(([m,c])=>`<span class="${trHave(m)>=c?'ok':'no'}">${TR_MAT[m]}: ${trHave(m)}/${c}</span>`).join('');
+    act=`<div class="fg-have">${have}</div><p class="tr-st">Not enough materials. ${k==='mielerz'?'Bring wood from the forest.':k==='dymarka'?'Bring ore from the mine; make charcoal in the charcoal pile.':'Make iron in the bloomery and charcoal in the charcoal pile.'}</p>`}
+  else act=`<div class="fg-qty"><button type="button" class="btn" data-a="minus" aria-label="Less" ${n<=1?'disabled':''}>−</button><div><b>${n}</b><small>${n===1?'batch':n<5?'batches':'batches'} of ${mx} possible</small></div><button type="button" class="btn" data-a="plus" aria-label="More" ${n>=mx?'disabled':''}>+</button><button type="button" class="btn fg-max" data-a="max" ${n>=mx?'disabled':''}>Max</button></div>
+    <table class="stats fg-sum"><tr><td>You put in</td><td>${list(r.in,n)}</td></tr><tr><td>You get</td><td>${list(r.out,n)}</td></tr><tr><td>Time</td><td>${trDur(fgMin(k,n))}</td></tr></table>
+    <button type="button" class="btn p" data-a="go">Light it</button>`;
+  sh.innerHTML=`<h2>${r.name}</h2><p class="acctmsg">${r.desc}</p><p class="fg-rec">One batch: ${list(r.in)} → ${list(r.out)}, ${trDur(r.min)}</p>${act}<button type="button" class="btn" data-a="close">Back</button>`;
   sh.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='close'){o.classList.remove('show');return}
-    if(a==='go'){if(!trTimeOk()||fgJobs()[k]||!fgCan(k))return;for(const [m,n] of Object.entries(r.in))for(let i=0;i<n;i++)trTake(m);const t=trNow();fgJobs()[k]={t0:t,t1:t+r.min*60000};saveGame();try{vibe(20)}catch(e){}toast(`${r.name} is working. Ready in ${trDur(r.min).replace(/\.$/,'')}.`);fgSheet(k)}
-    if(a==='claim'){const jj=fgJobs()[k];if(!jj||!trTimeOk()||trNow()<jj.t1)return;for(const [m,n] of Object.entries(r.out))trAdd(m,n);delete fgJobs()[k];saveGame();try{coinSfx(4);vibe(30)}catch(e){}toast(`Collected: ${list(r.out)}. It's in the stores in your cottage.`);fgSheet(k)}});
+    if(a==='minus'){FG_N[k]=Math.max(1,n-1);return fgSheet(k)}if(a==='plus'){FG_N[k]=Math.min(mx,n+1);return fgSheet(k)}if(a==='max'){FG_N[k]=mx;return fgSheet(k)}
+    if(a==='go'){if(!trTimeOk()||fgJobs()[k]||fgMax(k)<n)return;for(const [m,c] of Object.entries(r.in))for(let i=0;i<c*n;i++)trTake(m);const t=trNow(),mins=fgMin(k,n);fgJobs()[k]={t0:t,t1:t+mins*60000,n};FG_N[k]=1;saveGame();try{vibe(20)}catch(e){}toast(`${r.name} is working. Ready in ${trDur(mins).replace(/\.$/,'')}.`);fgSheet(k)}
+    if(a==='claim'){const jj=fgJobs()[k];if(!jj||!trTimeOk()||trNow()<jj.t1)return;const jn=jj.n||1;for(const [m,c] of Object.entries(r.out))trAdd(m,c*jn);delete fgJobs()[k];saveGame();try{coinSfx(4);vibe(30)}catch(e){}toast(`Collected: ${list(r.out,jn)}. It's in the stores in your cottage.`);fgSheet(k)}});
   o.classList.add('show');
 }
 function forgeTap(k){
