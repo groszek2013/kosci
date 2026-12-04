@@ -963,7 +963,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='2.06';
+const VERSION='2.07';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -3815,7 +3815,7 @@ var SCHEM={kowal:{name:'Kość kowala',need:{stal:2,wegiel:2},start:1,desc:'Jedy
   krzywa:{need:{stal:2,wegiel:2}},pielgrzym:{need:{stal:2,wegiel:3}},diabel:{need:{stal:3,zelazo:2}},kupiec:{need:{stal:3,zelazo:2,wegiel:2}},
   krol:{need:{stal:6,zelazo:4}},hazard:{need:{stal:6,zelazo:4,kosc:4}},szczesc:{need:{stal:8,zelazo:4,kosc:6}}};
 for(const [k,v] of Object.entries(SCHEM))if(!v.name){v.name=SPECIAL[k].name;v.desc=SPECIAL[k].desc}
-var SCH_DROP=30; /* na 1000 wypraw z narzędziem */
+var SCH_DROP=0; /* na 1000 wypraw; 0 = schematy tylko od przeciwników (wkrótce) */
 SHOP_TABS.spec.chestOnly=1;
 function schDrop(e){if(e.bare)return '';const own=schOwned(),left=Object.keys(SCHEM).filter(k=>!own[k]);if(!left.length)return '';
   const h=SHA(String(e.t0)+e.p+'schemat'),r=parseInt(h.slice(0,8),16)%1000;if(r>=SCH_DROP)return '';const k=left[parseInt(h.slice(8,16),16)%left.length];own[k]=1;stat('schemFound');return k}
@@ -3839,7 +3839,7 @@ function kuNeed(n){return Object.entries(n).map(([m,c])=>`<span class="${trHave(
 function schSheet(){const o=trOv(),sh=o.querySelector('.sheet'),own=schOwned();
   const ico='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9" r="1.6" fill="currentColor"/><circle cx="15" cy="15" r="1.6" fill="currentColor"/></svg>';
   const n=Object.keys(SCHEM).filter(k=>own[k]).length,N=Object.keys(SCHEM).length;
-  const rows=Object.entries(SCHEM).sort((a,b)=>(own[b[0]]?1:0)-(own[a[0]]?1:0)).map(([k,v])=>own[k]?`<div class="item"><div class="tr-ico">${ico}</div><div class="info"><b>${v.name}</b><small>${v.desc}</small><small>Koszt: ${Object.entries(v.need).map(([m,c])=>`${c} × ${TR_MAT[m]}`).join(' + ')}.</small></div></div>`:`<div class="item locked"><div class="tr-ico">?</div><div class="info"><b>Nieznany schemat</b><small>Rarytas. Czasem trafia się w łupie z wyprawy.</small></div></div>`).join('');
+  const rows=Object.entries(SCHEM).sort((a,b)=>(own[b[0]]?1:0)-(own[a[0]]?1:0)).map(([k,v])=>own[k]?`<div class="item"><div class="tr-ico">${ico}</div><div class="info"><b>${v.name}</b><small>${v.desc}</small><small>Koszt: ${Object.entries(v.need).map(([m,c])=>`${c} × ${TR_MAT[m]}`).join(' + ')}.</small></div></div>`:`<div class="item locked"><div class="tr-ico">?</div><div class="info"><b>Nieznany schemat</b><small>Rarytas. Zdobędziesz go od przeciwników na szlaku. Wkrótce.</small></div></div>`).join('');
   sh.innerHTML=`<h2>Schematy</h2><p class="acctmsg">Według schematu kujesz kość przy kowadle. Znalezione: ${n} z ${N}.</p><div class="tr-list">${rows}</div><button type="button" class="btn" data-a="close">Wróć</button>`;
   sh.querySelector('[data-a=close]').onclick=()=>o.classList.remove('show');o.classList.add('show')}
 function kuSheet(k){const o=trOv(),sh=o.querySelector('.sheet'),own=schOwned(),ks=Object.keys(SCHEM).filter(x=>own[x]);k=k||ks[0];const v=SCHEM[k];
