@@ -508,7 +508,7 @@ body.painted .vhint{color:#3a2410;background:linear-gradient(170deg,#f2e2bdee,#d
  <p class="acctmsg" id="diffDesc"></p>
  <p class="lbl">Zakład <span class="muted">(masz <b id="prepWallet"></b>)</span></p>
  <input type="number" id="stakeIn" min="0" step="1" inputmode="numeric" class="num">
- <div class="chips" id="chips"><button type="button" data-v="0">0</button><button type="button" data-v="10">10</button><button type="button" data-v="20">20</button><button type="button" data-v="50">50</button><button type="button" data-v="all">Maks.</button></div>
+ <div class="chips" id="chips"><button type="button" data-v="0">0</button><button type="button" data-v="20">20</button><button type="button" data-v="50">50</button><button type="button" data-v="100">100</button><button type="button" data-v="200">200</button><button type="button" data-v="all">Maks.</button></div>
  <p class="acctmsg" id="prepWin"></p>
  <label class="field" style="margin-top:10px">Gra do<select id="targetP"><option>1500</option><option>2000</option><option>4000</option><option>8000</option></select></label>
  <p class="acctmsg">Przerwanie partii oznacza przegrany zakład.</p>
@@ -962,7 +962,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.98';
+const VERSION='1.99';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -974,7 +974,7 @@ const statMax=(k,v)=>{if(v>(SAVE.stats[k]||0))SAVE.stats[k]=v};
 const canVibe=typeof navigator.vibrate==='function';
 function vibe(ms,force){if((SAVE.vibe||force)&&canVibe)try{return navigator.vibrate(ms)}catch(e){}return false}
 const fmtGr=n=>n.toLocaleString('pl-PL')+' gr';
-const DIFF={easy:{name:'Łatwy',mult:1.2,cap:20,desc:'Karczmarz gra nieuważnie. Wygrana: stawka × 1,2. Zakład najwyżej 20 gr.'},normal:{name:'Normalny',mult:2,cap:50,desc:'Uczciwa gra. Wygrana: stawka × 2. Zakład najwyżej 50 gr.'},hard:{name:'Trudny',mult:2.5,cap:100,desc:'Karczmarz gra sprytnie i ma 3 kości szczęściarza. Wygrana: stawka × 2,5. Zakład najwyżej 100 gr.'}};
+const DIFF={easy:{name:'Łatwy',mult:1.2,cap:50,desc:'Karczmarz gra nieuważnie. Wygrana: stawka × 1,2. Zakład najwyżej 50 gr.'},normal:{name:'Normalny',mult:2,cap:200,desc:'Uczciwa gra. Wygrana: stawka × 2. Zakład najwyżej 200 gr.'},hard:{name:'Trudny',mult:2.5,cap:500,desc:'Karczmarz gra sprytnie i ma 3 kości szczęściarza. Wygrana: stawka × 2,5. Zakład najwyżej 500 gr.'}};
 
 /* ================= SCENA 3D ================= */
 const T=THREE;
