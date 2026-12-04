@@ -250,7 +250,7 @@ body.inboard #herald{display:none}
 body.intrail #herald{display:none}
 .tr-fog{position:absolute;inset:0;pointer-events:none}.tr-fog i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(226,216,196,.78),rgba(210,200,182,.55) 60%,rgba(200,190,170,0));filter:blur(6px)}
 #trail.night .tr-fog i{background:radial-gradient(closest-side,rgba(60,70,92,.85),rgba(50,58,80,.6) 60%,rgba(40,48,70,0))}
-#trail .tv-labels .vl.pl.sm b{font-size:15px;padding:4px 9px 5px}#trail .tv-labels .vl.soon b{opacity:.75}#trail .tv-labels .vl.soon small{opacity:.9}
+#trail .tv-labels .vl.pl.sm b{font-size:15px;padding:4px 9px 5px}#trail .tv-labels .vl:not(.soon) b{background:linear-gradient(170deg,rgba(246,232,196,.93),rgba(226,202,150,.9))}#trail .tv-labels .vl.soon b{opacity:.6}#trail .tv-labels .vl.soon small{opacity:.9}
 #kuz .vp-bg{position:absolute;inset:-40px;background:#1a0e07 center/cover;filter:blur(26px) brightness(.4)}
 body.inkuz #herald{display:none}
 .kz-inv{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 54px);z-index:6;display:flex;gap:4px;padding:4px 6px;border-radius:10px;background:rgba(20,12,6,.62);border:1px solid rgba(232,190,110,.35);pointer-events:none;max-width:96vw}.fg-st{display:flex;flex-direction:column;align-items:center;min-width:52px;font-size:10px;line-height:1.15;color:#e9d9b8}.fg-st b{font-size:15px;color:#ffd98a}.fg-have{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:4px 0 6px;font-size:14px}.fg-have small{color:var(--mute)}.fg-have .no b{color:#e07060}.fg-range{width:100%;margin:6px 0 2px;accent-color:#d9a441}.fg-rec{margin:0 0 6px;font-size:13px;color:var(--mute)}.fg-qty{display:flex;align-items:center;gap:8px;margin:10px 0 4px}.fg-qty .btn{width:52px!important;min-height:48px;margin:0!important;font-size:24px;padding:0}.fg-qty .fg-max{width:64px!important;font-size:16px}.fg-qty div{flex:1;text-align:center}.fg-qty b{display:block;font-size:28px;color:var(--gold);line-height:1}.fg-qty small{font-size:12px;color:var(--mute)}
@@ -962,7 +962,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.99';
+const VERSION='2.00';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -3656,7 +3656,7 @@ function trBuild(){
 function trLabels(){
   const e=trExp();
   for(const [k,p] of Object.entries(TR_PLACES)){const b=TRL.labels[k];if(!b)continue;
-    let st='';if(p.soon)st='Soon';else if(e&&e.p===k)st=trNow()>=e.t1?'Collect the haul!':'Back in '+trLeft(e.t1-trNow());
+    let st='';if(p.soon)st='Soon';else if(e&&e.p===k)st=trNow()>=e.t1?'Collect the haul!':'Back in '+trLeft(e.t1-trNow());else if(p.min)st=`${trDur(p.min)} · ${p.sily} strength`;
     b.classList.toggle('hot',!!(e&&e.p===k&&trNow()>=e.t1));
     b.innerHTML=`<b>${p.name}</b>${st?`<small>${st}</small>`:''}`}
   const s=$('#trSil');if(s)s.innerHTML=trBar();const tm=$('#trTm');if(tm)tm.innerHTML=trTimer();
