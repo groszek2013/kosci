@@ -326,7 +326,7 @@ body.vil .hud,body.vil .msgrow,body.vil .acts,body.vil #coach,body.vil #claimBtn
 #vLabels .vl i,.tv-labels .vl i{position:absolute;top:-9px;right:-9px;min-width:20px;height:20px;border-radius:10px;background:var(--op);color:#fff;font:700 12px/20px "Alegreya Sans";font-style:normal;padding:0 5px;box-shadow:0 2px 4px #000a}
 #vLabels .vl::after,.tv-labels .vl::after{content:'';width:2px;height:10px;background:#c9a04acc}
 #vLabels .vl.hot b,.tv-labels .vl.hot b{animation:vhot 1.6s ease-in-out infinite}@keyframes vhot{50%{box-shadow:0 0 0 2px #ffd27a,0 0 18px 4px #ffb04a99}}
-.vhint{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;color:#fff1cf;font:700 14px "Alegreya Sans";text-shadow:0 1px 4px #000;margin:0;opacity:.85}
+.vinst{display:flex;align-items:center;gap:8px;cursor:pointer;pointer-events:auto;z-index:4}.vinst svg{width:20px;height:20px}#vInstall:not([hidden])~#vHint,#vInstall[hidden],#vHint[hidden]{display:none}.vhint{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;color:#fff1cf;font:700 14px "Alegreya Sans";text-shadow:0 1px 4px #000;margin:0;opacity:.85}
 .duel{background:linear-gradient(160deg,#4a3018,#2a1a0c);border:1.5px solid #c9a04a99;border-radius:14px;padding:12px;margin-bottom:14px}.duel b{font:400 24px/1 "Pirata One",serif;color:var(--gold)}.duel p{margin:6px 0 10px;font-size:14px}.duel .two{margin-top:0}
 .rk{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #efe4cc14}.rk .pl{font:400 24px/1 "Pirata One",serif;color:var(--mute);text-align:center}.rk:nth-child(1) .pl{color:#f3d27a}.rk:nth-child(2) .pl{color:#d8dce4}.rk:nth-child(3) .pl{color:#d89a5a}
 .rk b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk small{display:block;color:var(--mute);font-size:12px}.rk .v{text-align:right;font:400 24px/1 "Pirata One",serif;color:var(--gold)}.rk .v small{font:600 11px "Alegreya Sans";color:var(--mute)}.rk.me b{color:var(--me)}
@@ -478,6 +478,7 @@ body.painted .vhint{color:#3a2410;background:linear-gradient(170deg,#f2e2bdee,#d
  <div id="vLabels"></div>
  <div id="vLoad"><div class="vl-in"><b>Kości w karczmie</b><small>Wioska się budzi…</small><div class="vl-bar"><i id="vLoadBar"></i></div></div></div>
  <p class="vhint" id="vHint">Dotknij budynku, żeby wejść</p>
+ <button type="button" class="vhint vinst" id="vInstall" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Zainstaluj grę na telefonie</button>
 </div>
 
 <div class="ov" id="settings"><div class="sheet">
@@ -962,7 +963,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='2.02';
+const VERSION='2.03';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -2328,9 +2329,10 @@ $('#rmInviteFr').addEventListener('click',()=>{frMsg('Wybierz znajomego, któreg
 /* instalacja na telefonie (PWA) i praca offline */
 let installEv=null;
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(!standalone)$('#installBtn').hidden=false});
-$('#installBtn').addEventListener('click',async()=>{if(!installEv)return;installEv.prompt();try{await installEv.userChoice}catch(e){}installEv=null;$('#installBtn').hidden=true});
-addEventListener('appinstalled',()=>{$('#installBtn').hidden=true;stat('installed');saveGame()});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(!standalone){$('#installBtn').hidden=false;$('#vInstall').hidden=false;$('#vHint').hidden=true}});
+$('#vInstall').addEventListener('click',()=>$('#installBtn').click());
+$('#installBtn').addEventListener('click',async()=>{if(!installEv)return;installEv.prompt();try{await installEv.userChoice}catch(e){}installEv=null;$('#installBtn').hidden=true;$('#vInstall').hidden=true;$('#vHint').hidden=false});
+addEventListener('appinstalled',()=>{$('#installBtn').hidden=true;$('#vInstall').hidden=true;$('#vHint').hidden=false;stat('installed');saveGame()});
 if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)&&!inApp)$('#iosTip').hidden=false;
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloaded=false;
