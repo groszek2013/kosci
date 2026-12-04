@@ -961,7 +961,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.95';
+const VERSION='1.96';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -1557,7 +1557,8 @@ async function aiTurn(){
     render();await wait(800);
   }
 }
-function newGame(){
+function hideScenes(){for(const f of ['tavHide','mktHide','halHide','innHide','homHide','trHide','kuzHide','boardClose'])if(typeof window[f]==='function')try{window[f]()}catch(e){}}
+function newGame(){hideScenes();
   if(typeof villageHide==='function')villageHide();
   if(S&&S.busy&&S.phase!=='over')return;
   S={scores:[0,0],cur:0,turn:0,dice:D,phase:'start',target:TUT||MODE==='daily'?Infinity:MODE==='online'&&ON?ON.target:MODE==='ai'&&typeof TOURN!=='undefined'&&TOURN?T_TARGET:SAVE.target,busy:false,stake:MODE==='ai'&&!TUT?(PENDING.stake||0):0,diff:TUT?'easy':MODE==='ai'&&!(typeof TOURN!=='undefined'&&TOURN)?SAVE.diff:'normal'};PENDING.stake=0;if($('#coach').hidden===!!TUT){$('#coach').hidden=!TUT;setTimeout(fit,0)}
@@ -1948,8 +1949,8 @@ function walletRender(){
   const today=new Date().toISOString().slice(0,10),lb=$('#loanBtn');lb.hidden=!(SAVE.gr<10&&SAVE.loanDay!==today);
 }
 $('#loanBtn').addEventListener('click',()=>{SAVE.gr+=50;SAVE.loanDay=new Date().toISOString().slice(0,10);stat('loans');saveGame();checkAch();walletRender()});
-function showStart(){if(typeof TOURN!=='undefined')TOURN=null;if(typeof tavHide==='function')tavHide();if(typeof mktHide==='function')mktHide();if(typeof halHide==='function')halHide();if(typeof innHide==='function')innHide();if(typeof homHide==='function')homHide();if(typeof trHide==='function')trHide();if(typeof kuzHide==='function')kuzHide();$('#endMenu').textContent='Menu główne';walletRender();TUT=false;if(!$('#coach').hidden){$('#coach').hidden=true;setTimeout(fit,0)}D.forEach(d=>d.hint=false);$('#end').classList.remove('show');$('#menu').classList.remove('show');$('#localForm').hidden=true;$('#start .sheet').classList.remove('lf');$('#modes').hidden=false;$('#start').classList.remove('show');villageShow()}
-function startMode(m){if(typeof tavHide==='function')tavHide();if(typeof mktHide==='function')mktHide();if(typeof halHide==='function')halHide();if(typeof innHide==='function')innHide();if(typeof homHide==='function')homHide();if(typeof trHide==='function')trHide();if(typeof kuzHide==='function')kuzHide();if(m!=='tut')TUT=false;else{TUT={};m='ai'}MODE=m;$('#start').classList.remove('show');$('#prep').classList.remove('show');S=null;newGame()}
+function showStart(){if(typeof TOURN!=='undefined')TOURN=null;if(typeof tavHide==='function')tavHide();if(typeof mktHide==='function')mktHide();if(typeof halHide==='function')halHide();if(typeof innHide==='function')innHide();if(typeof homHide==='function')homHide();if(typeof trHide==='function')trHide();if(typeof kuzHide==='function')kuzHide();if(typeof boardClose==='function')boardClose();$('#endMenu').textContent='Menu główne';walletRender();TUT=false;if(!$('#coach').hidden){$('#coach').hidden=true;setTimeout(fit,0)}D.forEach(d=>d.hint=false);$('#end').classList.remove('show');$('#menu').classList.remove('show');$('#localForm').hidden=true;$('#start .sheet').classList.remove('lf');$('#modes').hidden=false;$('#start').classList.remove('show');villageShow()}
+function startMode(m){if(typeof tavHide==='function')tavHide();if(typeof mktHide==='function')mktHide();if(typeof halHide==='function')halHide();if(typeof innHide==='function')innHide();if(typeof homHide==='function')homHide();if(typeof trHide==='function')trHide();if(typeof kuzHide==='function')kuzHide();if(typeof boardClose==='function')boardClose();if(m!=='tut')TUT=false;else{TUT={};m='ai'}MODE=m;$('#start').classList.remove('show');$('#prep').classList.remove('show');S=null;newGame()}
 /* przygotowanie partii z karczmarzem: poziom i zakład */
 const PENDING={stake:0};
 const stakeCap=()=>Math.max(0,Math.min(SAVE.gr,DIFF[SAVE.diff].cap));
@@ -3421,7 +3422,7 @@ setInterval(()=>{if(KUZ.el&&!KUZ.el.hidden)$('#kuzPurse').textContent=fmtGr(SAVE
 /* ================= TABLICA OGŁOSZEŃ: drewniana tablica z przypiętymi kartkami =================
    Kartki: wieści herolda, nagroda dnia, pojedynek dnia, zadania, turniej. Każdą da się stuknąć osobno.
    Herold nie wisi już na górze wioski: nowa wieść pokazuje się na chwilę i ląduje na tablicy. */
-const BOARD={el:null};
+var BOARD={el:null};
 const BD_IMG={w:941,h:1672};
 function boardBuild(){
   if(BOARD.el)return;
@@ -3460,7 +3461,7 @@ function boardRender(){
   box.querySelectorAll('.bd-note').forEach(b=>{b.onclick=()=>boardTap(b.dataset.k);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();boardTap(b.dataset.k)}}});
 }
 function boardOpen(){boardBuild();BOARD.el.hidden=false;document.body.classList.add('inboard');boardLayout();boardRender();heraldMarkRead();try{sfxUI()}catch(e){}try{vBadges()}catch(e){}}
-function boardClose(){if(!BOARD.el)return;BOARD.el.hidden=true;document.body.classList.remove('inboard');try{vBadges()}catch(e){}}
+function boardClose(){if(typeof BOARD==='undefined'||!BOARD||!BOARD.el)return;BOARD.el.hidden=true;document.body.classList.remove('inboard');try{vBadges()}catch(e){}}
 function questSection(sec){questRender();try{duelCard()}catch(e){}const o=$('#questOv');o.dataset.sec=sec;o.classList.add('show');o.querySelector('.sheet').scrollTop=0}
 function boardTap(k){
   try{sfxUI()}catch(e){}
