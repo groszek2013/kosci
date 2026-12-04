@@ -251,6 +251,10 @@ body.intrail #herald{display:none}
 .tr-fog{position:absolute;inset:0;pointer-events:none}.tr-fog i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(226,216,196,.78),rgba(210,200,182,.55) 60%,rgba(200,190,170,0));filter:blur(6px)}
 #trail.night .tr-fog i{background:radial-gradient(closest-side,rgba(60,70,92,.85),rgba(50,58,80,.6) 60%,rgba(40,48,70,0))}
 #trail .tv-labels .vl.pl.sm b{font-size:15px;padding:4px 9px 5px}#trail .tv-labels .vl.soon b{opacity:.75}#trail .tv-labels .vl.soon small{opacity:.9}
+/* licznik wyprawy */
+.tr-timer{display:inline-flex;align-items:center;gap:5px;margin-top:4px;padding:3px 10px;border-radius:12px;background:#1a0f08d9;border:1.5px solid #c9a04a;font:800 13px/1.2 "Alegreya Sans",sans-serif;color:#fff4dc;font-variant-numeric:tabular-nums;box-shadow:0 2px 6px #0008}
+.tr-timer svg{width:14px;height:14px;color:#e8c070}.tr-timer.done{background:#2a5a1ad9;border-color:#9ad070;animation:vhot 1.6s ease-in-out infinite}
+.tr-tm{position:absolute;top:calc(env(safe-area-inset-top) + 66px);left:0;right:0;display:flex;justify-content:center;z-index:4;pointer-events:none}
 /* pasek sił */
 .tr-bar{position:relative;display:block;width:160px;height:20px;border-radius:10px;background:#1a0f08cc;border:1.5px solid #c9a04a;overflow:hidden;box-shadow:0 2px 6px #0008}
 .tr-bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7a2a12,#c8602a 60%,#e8a040);transition:width .6s}
@@ -953,7 +957,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.93';
+const VERSION='1.94';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -3556,13 +3560,16 @@ function trDur(min){return min>=60?(min%60?`${Math.floor(min/60)} h ${min%60} mi
 function trExp(){return trS().exp||null}
 function trDone(){const e=trExp();return !!(e&&trNow()>=e.t1)}
 function trBar(){const v=trSily();return `<span class="tr-bar" role="img" aria-label="Siły ${v} na ${TR_MAX}"><i style="width:${v/TR_MAX*100}%"></i><em>Strength ${v}/${TR_MAX}</em></span>`}
+function trClock(ms){ms=Math.max(0,ms);const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60,p=n=>String(n).padStart(2,'0');return h?`${h}:${p(m)}:${p(x)}`:`${m}:${p(x)}`}
+function trTimer(){const e=trExp();if(!e)return '';const p=TR_PLACES[e.p],left=e.t1-trNow();
+  return `<span class="tr-timer${left<=0?' done':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0 5-8 6-8 9s8 4 8 9" fill="none" stroke="currentColor" stroke-width="2"/></svg>${p.name}: ${left>0?trClock(left):'haul is waiting!'}</span>`}
 function trNight(){const h=new Date().getHours();return h>=19||h<6}
 /* ---------- mapa ---------- */
 function trBuild(){
   if(TRL.el)return;
   const el=document.createElement('div');el.id='trail';el.hidden=true;
   el.innerHTML=`<div class="vp-bg"></div><div class="tv-img"><img alt="Map of the area"><div class="tr-fog"></div></div><div class="tv-labels"></div>
-   <div class="tv-top"><button type="button" class="tv-back" id="trBack">← Village</button><span class="tr-sil" id="trSil"></span></div><div class="tv-name">Trail</div>`;
+   <div class="tv-top"><button type="button" class="tv-back" id="trBack">← Village</button><span class="tr-sil" id="trSil"></span></div><div class="tr-tm" id="trTm"></div><div class="tv-name">Trail</div>`;
   document.body.appendChild(el);TRL.el=el;
   const img=el.querySelector('.tv-img'),fog=el.querySelector('.tr-fog');
   for(const [k,p] of Object.entries(TR_PLACES)){
@@ -3579,7 +3586,7 @@ function trLabels(){
     let st='';if(p.soon)st='Soon';else if(e&&e.p===k)st=trNow()>=e.t1?'Collect the haul!':'Back in '+trLeft(e.t1-trNow());
     b.classList.toggle('hot',!!(e&&e.p===k&&trNow()>=e.t1));
     b.innerHTML=`<b>${p.name}</b>${st?`<small>${st}</small>`:''}`}
-  const s=$('#trSil');if(s)s.innerHTML=trBar();
+  const s=$('#trSil');if(s)s.innerHTML=trBar();const tm=$('#trTm');if(tm)tm.innerHTML=trTimer();
 }
 function trLayout(){
   if(!TRL.el||TRL.el.hidden)return;const W=innerWidth,H=innerHeight,ar=941/1672,box=TRL.el.querySelector('.tv-img');
@@ -3593,7 +3600,7 @@ function trOpen(){
   TRL.el.classList.toggle('night',trNight());TRL.el.querySelector('.vp-bg').style.backgroundImage=`url(${src})`;
   if(!im.src.endsWith(src))im.src=src;TRL.el.hidden=false;document.body.classList.add('intrail');trLayout();requestAnimationFrame(trLayout);try{sfxUI()}catch(e){}
   const lost=trSpoil();if(lost){saveGame();toast(`Spoiled: ${lost} pcs of raw food. Fish and honey keep for 2 days.`)}
-  clearInterval(TRL.timer);TRL.timer=setInterval(()=>{if(TRL.el&&!TRL.el.hidden)trLabels()},5000);
+  clearInterval(TRL.timer);TRL.timer=setInterval(()=>{if(TRL.el&&!TRL.el.hidden){const tm=$('#trTm');if(tm)tm.innerHTML=trTimer();if(Date.now()%5000<1000)trLabels()}},1000);
 }
 function trHide(){if(!TRL||!TRL.el)return;clearInterval(TRL.timer);TRL.el.hidden=true;document.body.classList.remove('intrail');try{vBadges()}catch(e){}}
 function trTap(k){try{sfxUI()}catch(e){}const p=TR_PLACES[k];if(p.home){trHide();return}
@@ -3670,9 +3677,9 @@ function trToolIco(k){const P={
 /* ---------- przycisk Szlak w wiosce i odznaka ---------- */
 (function(){
   const b=document.createElement('button');b.type='button';b.id='trailBtn';b.className='vl pl tr-go';
-  const ico='<b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Trail</b>';const draw=()=>{b.innerHTML=ico+trBar()};draw();
+  const ico='<b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Trail</b>';const draw=()=>{b.innerHTML=ico+trBar()+trTimer()};draw();
   b.onclick=()=>{try{sfxUI()}catch(e){}trOpen()};($('#village')||document.body).appendChild(b);
-  setInterval(()=>{b.classList.toggle('hot',trDone());if(!$('#village').hidden)draw()},3000);
+  setInterval(()=>{b.classList.toggle('hot',trDone());if(!$('#village').hidden)draw()},1000);
 })();
 
 }
