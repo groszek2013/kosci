@@ -963,7 +963,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='2.03';
+const VERSION='2.04';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -2330,8 +2330,13 @@ $('#rmInviteFr').addEventListener('click',()=>{frMsg('Wybierz znajomego, któreg
 let installEv=null;
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(!standalone){$('#installBtn').hidden=false;$('#vInstall').hidden=false;$('#vHint').hidden=true}});
-$('#vInstall').addEventListener('click',()=>$('#installBtn').click());
-$('#installBtn').addEventListener('click',async()=>{if(!installEv)return;installEv.prompt();try{await installEv.userChoice}catch(e){}installEv=null;$('#installBtn').hidden=true;$('#vInstall').hidden=true;$('#vHint').hidden=false});
+$('#vInstall').addEventListener('click',()=>{if(installEv)return $('#installBtn').click();instHelp()});
+function instHelp(){let o=$('#instOv');if(!o){o=document.createElement('div');o.className='ov';o.id='instOv';o.style.zIndex=8;o.innerHTML='<div class="sheet"></div>';document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('show')})}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  o.querySelector('.sheet').innerHTML=`<h2>Zainstaluj grę</h2>${ios?'<p class="acctmsg">W Safari dotknij <b>Udostępnij</b> (kwadrat ze strzałką w górę), a potem <b>Do ekranu początkowego</b>.</p>':'<p class="acctmsg">W Chrome dotknij <b>⋮</b> w prawym górnym rogu, a potem <b>Zainstaluj aplikację</b> albo <b>Dodaj do ekranu głównego</b>.</p><p class="acctmsg">Jeśli zamiast tego widzisz <b>Otwórz aplikację</b>, gra jest już zainstalowana na tym telefonie. Znajdziesz ją wśród ikon.</p>'}<button type="button" class="btn" id="instClose">Rozumiem</button>`;
+  $('#instClose').onclick=()=>o.classList.remove('show');o.classList.add('show')}
+if(!standalone){$('#vInstall').hidden=false;$('#vHint').hidden=true}
+$('#installBtn').addEventListener('click',async()=>{if(!installEv)return;installEv.prompt();try{await installEv.userChoice}catch(e){}installEv=null;$('#installBtn').hidden=true});
 addEventListener('appinstalled',()=>{$('#installBtn').hidden=true;$('#vInstall').hidden=true;$('#vHint').hidden=false;stat('installed');saveGame()});
 if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)&&!inApp)$('#iosTip').hidden=false;
 if('serviceWorker' in navigator&&location.protocol==='https:'){
