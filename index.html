@@ -258,7 +258,7 @@ body.intrail #herald{display:none}
 .tr-sheet>.tr-bar{width:100%;margin:6px 0 4px}
 .tr-sil{padding:6px 8px!important}.tr-sil .tr-bar{width:140px;box-shadow:none}
 .tr-sil{font:700 15px/1 "Alegreya Sans",sans-serif;color:#3a2410;background:linear-gradient(170deg,#f2e2bd,#dcc492 60%,#cfb27a);border:1.5px solid #6a4a22;border-radius:20px;padding:9px 14px;box-shadow:0 4px 10px #0009}
-.tr-sheet .stats td:last-child{text-align:right}.tr-sheet .btn{width:100%;margin-top:10px}.tr-st{margin:12px 0 2px;text-align:center;font-size:15px}
+.tr-sheet .stats{width:100%;table-layout:fixed}.tr-sheet .stats td{white-space:normal!important;overflow-wrap:anywhere;padding:8px 6px}.tr-sheet .stats td:first-child{width:36%}.tr-sheet .stats td:last-child{text-align:right}.tr-sheet{overflow-x:hidden;padding:16px 18px!important}.tr-sheet h2{margin:0 0 4px}.tr-sheet .acctmsg{margin:0 0 6px}.tr-sheet .stats td{padding:6px 6px}.tr-sheet .btn{margin-top:8px!important}.tr-sheet .btn{width:100%;margin-top:10px}.tr-st{margin:12px 0 2px;text-align:center;font-size:15px}
 .tr-food{display:flex;flex-direction:column;gap:8px;margin:10px 0}.tr-fi{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 10px;border-radius:10px;background:#00000033}.tr-fi b{display:block;font-size:15px}.tr-fi small{color:var(--mute);font-size:12px}.tr-fi .btn{width:auto!important;min-width:76px;margin:0!important;min-height:40px}
 .tr-mats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.tr-mat{padding:10px 4px;border-radius:10px;background:#00000033;text-align:center}.tr-mat b{display:block;font-size:22px;color:var(--gold)}.tr-mat small{font-size:12px;color:var(--mute)}
 .tr-tools{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.tr-tool{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:4px 8px;padding:8px 10px;border-radius:10px;background:#00000033}.tr-tool svg{width:26px;height:26px;color:var(--gold);grid-row:span 2}.tr-tool small{font-size:12.5px;line-height:1.1}.tr-tool em{font-style:normal;font-size:12px;color:var(--mute)}.tr-tool i{grid-column:2/4;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--gold) var(--p),#ffffff22 var(--p))}.tr-tool.none{opacity:.55}
@@ -953,7 +953,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='1.91';
+const VERSION='1.92';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -3602,7 +3602,7 @@ function trOv(){let o=$('#trOv');if(!o){o=document.createElement('div');o.classN
 function trSheet(k){
   const o=trOv(),sh=o.querySelector('.sheet'),p=TR_PLACES[k],e=trExp(),s=trS(),sil=trSily(),tl=TR_TOOLS[p.tool],dur=s.tools[p.tool]||0;
   const loot=Object.entries(p.loot).map(([m,[a,b]])=>`${TR_MAT[m]} ${a}–${b}`).join(', ');
-  let body=`<h2>${p.name}</h2><p class="acctmsg">${p.desc}</p><table class="stats"><tr><td>Czas wyprawy</td><td>${trDur(p.min)}</td></tr><tr><td>Łup</td><td>${loot}</td></tr><tr><td>Siły</td><td>${p.sily} (masz ${sil})</td></tr><tr><td>Narzędzie</td><td>${dur?`${tl.name}, zostało ${dur} ${dur===1?'wyprawa':dur<5?'wyprawy':'wypraw'}`:`brak (${tl.name.toLowerCase()} kupisz na Targu w wiosce)`}</td></tr></table>`;
+  let body=`<h2>${p.name}</h2><p class="acctmsg">${p.desc}</p><table class="stats"><tr><td>Czas</td><td>${trDur(p.min)}</td></tr><tr><td>Łup</td><td>${loot}</td></tr><tr><td>Siły</td><td>${p.sily} (masz ${sil})</td></tr><tr><td>Narzędzie</td><td>${dur?`${tl.name}, zostało ${dur} ${dur===1?'wyprawa':dur<5?'wyprawy':'wypraw'}`:`brak, kupisz na Targu`}</td></tr></table>`;
   let act='';
   if(e&&e.p===k){if(trNow()>=e.t1)act=`<p class="tr-st">Wyprawa wróciła!</p><button type="button" class="btn p" data-a="claim">Odbierz łup</button>`;
     else act=`<p class="tr-st">Wyprawa trwa. Wraca za <b>${trLeft(e.t1-trNow())}</b>. Możesz wyjść z gry.</p><button type="button" class="btn" data-a="stop">Przerwij (bez łupu)</button>`}
