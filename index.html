@@ -963,7 +963,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='2.07';
+const VERSION='2.08';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -1066,7 +1066,7 @@ function xmasFace(g,v,PIPS,rng){
 }
 function faceTex(v,id){
   const k=id+v;if(texCache[k])return texCache[k];const st=SKINS[id]||SPECIAL[id];
-  if(id==='xmas')return texCache[k]=tex(cvs(256,256,g=>xmasFace(g,v,PIPS,rng)));if(st&&st.forge)return texCache[k]=tex(cvs(128,128,g=>forgeFace(g,v,st.forge-1)));
+  if(id==='xmas')return texCache[k]=tex(cvs(256,256,g=>xmasFace(g,v,PIPS,rng)));if(st&&st.forge)return texCache[k]=tex(cvs(128,128,g=>forgeFace(g,v,st.forge-1,st)));
   return texCache[k]=tex(cvs(128,128,(g)=>{
     const gr=g.createRadialGradient(44,38,8,64,64,96);gr.addColorStop(0,st.c[0]);gr.addColorStop(.6,st.c[1]);gr.addColorStop(1,st.c[2]);g.fillStyle=gr;g.fillRect(0,0,128,128);
     if(id==='oak'){const R=rng(v*7);for(let i=0;i<40;i++){g.strokeStyle=`rgba(60,30,10,${.08+R()*.15})`;g.lineWidth=.6+R();const y=R()*128;g.beginPath();g.moveTo(0,y);g.bezierCurveTo(40,y+(R()-.5)*14,90,y+(R()-.5)*14,128,y+(R()-.5)*8);g.stroke()}}
@@ -3815,25 +3815,36 @@ var SCHEM={kowal:{name:'Kość kowala',need:{stal:2,wegiel:2},start:1,desc:'Jedy
   krzywa:{need:{stal:2,wegiel:2}},pielgrzym:{need:{stal:2,wegiel:3}},diabel:{need:{stal:3,zelazo:2}},kupiec:{need:{stal:3,zelazo:2,wegiel:2}},
   krol:{need:{stal:6,zelazo:4}},hazard:{need:{stal:6,zelazo:4,kosc:4}},szczesc:{need:{stal:8,zelazo:4,kosc:6}}};
 for(const [k,v] of Object.entries(SCHEM))if(!v.name){v.name=SPECIAL[k].name;v.desc=SPECIAL[k].desc}
+var KU_QN=['zwykła robota','dobra robota','mistrzowska robota'];
+for(const k of Object.keys(SCHEM))if(k!=='kowal')[0,1,2].forEach(q=>{const b=SPECIAL[k];SPECIAL[k+'_k'+q]=Object.assign({},b,{name:b.name+', '+KU_QN[q],desc:b.desc+' Wykuta w Twojej kuźni.',gift:1,forge:q+1,base:k})});
 var SCH_DROP=0; /* na 1000 wypraw; 0 = schematy tylko od przeciwników (wkrótce) */
 SHOP_TABS.spec.chestOnly=1;
 function schDrop(e){if(e.bare)return '';const own=schOwned(),left=Object.keys(SCHEM).filter(k=>!own[k]);if(!left.length)return '';
   const h=SHA(String(e.t0)+e.p+'schemat'),r=parseInt(h.slice(0,8),16)%1000;if(r>=SCH_DROP)return '';const k=left[parseInt(h.slice(8,16),16)%left.length];own[k]=1;stat('schemFound');return k}
 var KU_Q=['zwykła','dobra','mistrzowska'],KU_REFUND=[100,200,400];
 Object.assign(SPECIAL,{
-  kowal0:{name:'Kość kowala',desc:'Wykuta w Twojej kuźni, zwykła robota. Jedynka i piątka wypadają częściej.',w:W6([1.35,1,1,1,1.3,1]),price:0,gift:1,forge:1,c:['#6a6e74','#4a4d52','#2a2c30'],p:['#1a1816','#000']},
-  kowal1:{name:'Kość kowala, dobra',desc:'Wykuta w Twojej kuźni, szczotkowana stal. Jedynka i piątka wypadają częściej.',w:W6([1.35,1,1,1,1.3,1]),price:0,gift:1,forge:2,c:['#c4cad2','#9ca3ad','#5c636d'],p:['#2a2c30','#0a0b0c']},
-  kowal2:{name:'Kość kowala, mistrzowska',desc:'Wykuta w Twojej kuźni, polerowana stal i złote oczka. Jedynka i piątka wypadają częściej.',w:W6([1.35,1,1,1,1.3,1]),price:0,gift:1,forge:3,c:['#eef1f5','#c3cad4','#8a929e'],p:['#fff1b8','#b8821f']}
+  kowal0:{name:'Kość kowala',desc:'Wykuta w Twojej kuźni, zwykła robota. Jedynka i piątka wypadają częściej.',w:W6([1.35,1,1,1,1.3,1]),price:0,gift:1,forge:1,c:['#b4bac2','#8a919b','#4c525b'],p:['#2a2c30','#0a0b0c']},
+  kowal1:{name:'Kość kowala, dobra',desc:'Wykuta w Twojej kuźni, szczotkowana stal. Jedynka i piątka wypadają częściej.',w:W6([1.35,1,1,1,1.3,1]),price:0,gift:1,forge:2,c:['#b4bac2','#8a919b','#4c525b'],p:['#2a2c30','#0a0b0c']},
+  kowal2:{name:'Kość kowala, mistrzowska',desc:'Wykuta w Twojej kuźni, polerowana stal w złotej ramce. Jedynka i piątka wypadają częściej.',w:W6([1.35,1,1,1,1.3,1]),price:0,gift:1,forge:3,c:['#b4bac2','#8a919b','#4c525b'],p:['#2a2c30','#0a0b0c']}
 });
-function forgeFace(g,v,q){const R=rng(v*13+q*7+1);
-  if(q===0){g.fillStyle='#4a4d52';g.fillRect(0,0,128,128);for(let i=0;i<450;i++){const t=R();g.fillStyle=t<.5?`rgba(20,16,14,${.15+R()*.25})`:t<.8?`rgba(120,70,40,${.12+R()*.2})`:`rgba(170,170,175,${.1+R()*.15})`;g.beginPath();g.arc(R()*128,R()*128,.5+R()*2.5,0,7);g.fill()}}
-  else if(q===1){g.fillStyle='#9ca3ad';g.fillRect(0,0,128,128);for(let y=0;y<128;y++){g.fillStyle=`rgba(${R()<.5?255:0},${R()<.5?255:0},255,${.04+R()*.05})`;g.fillRect(0,y,128,1)}}
-  else{const l=g.createLinearGradient(0,0,128,128);l.addColorStop(0,'#e9edf2');l.addColorStop(.5,'#b9c1cc');l.addColorStop(1,'#dfe4ea');g.fillStyle=l;g.fillRect(0,0,128,128);g.lineWidth=1;for(let k=-4;k<10;k++){g.strokeStyle=`rgba(70,80,95,${.14+R()*.1})`;g.beginPath();for(let i=0;i<=128;i+=4){const y=k*16+Math.sin(i*.07+k*.7)*5;i?g.lineTo(i,y):g.moveTo(i,y)}g.stroke()}g.strokeStyle='#c9952e';g.lineWidth=4;g.strokeRect(7,7,114,114)}
-  const sh=g.createRadialGradient(40,35,5,64,64,100);sh.addColorStop(0,'rgba(255,255,255,.16)');sh.addColorStop(1,'rgba(0,0,0,.22)');g.fillStyle=sh;g.fillRect(0,0,128,128);
+function forgeFace(g,v,q,st){const R=rng(v*13+q*7+1),c=st.c,p=st.p;
+  const gr=g.createRadialGradient(44,38,8,64,64,96);gr.addColorStop(0,c[0]);gr.addColorStop(.6,c[1]);gr.addColorStop(1,c[2]);g.fillStyle=gr;g.fillRect(0,0,128,128);
+  if(q===0){/* zwykła robota: matowo, dziobki po młocie, zgorzelina */
+    g.fillStyle='rgba(30,22,16,.28)';g.fillRect(0,0,128,128);
+    for(let i=0;i<420;i++){const t=R();g.fillStyle=t<.55?`rgba(15,10,6,${.12+R()*.22})`:t<.8?`rgba(120,62,30,${.1+R()*.18})`:`rgba(255,250,235,${.06+R()*.1})`;g.beginPath();g.arc(R()*128,R()*128,.5+R()*2.4,0,7);g.fill()}
+    for(let i=0;i<9;i++){const x=R()*128,y=R()*128,r=6+R()*9,d=g.createRadialGradient(x-2,y-2,0,x,y,r);d.addColorStop(0,'rgba(0,0,0,.25)');d.addColorStop(.7,'rgba(0,0,0,.06)');d.addColorStop(1,'rgba(255,255,255,.08)');g.fillStyle=d;g.beginPath();g.arc(x,y,r,0,7);g.fill()}}
+  else if(q===1){/* dobra: czysto, szczotkowana powierzchnia */
+    for(let y=0;y<128;y++){g.fillStyle=`rgba(${R()<.5?255:0},${R()<.5?255:0},${R()<.5?255:0},${.03+R()*.04})`;g.fillRect(0,y,128,1)}}
+  else{/* mistrzowska: połysk, złota ramka */
+    const l=g.createLinearGradient(0,0,128,128);l.addColorStop(0,'rgba(255,255,255,.28)');l.addColorStop(.35,'rgba(255,255,255,0)');l.addColorStop(.6,'rgba(255,255,255,.12)');l.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=l;g.fillRect(0,0,128,128);
+    g.strokeStyle='#a8761c';g.lineWidth=5;g.strokeRect(7,7,114,114);g.strokeStyle='#f6dc8a';g.lineWidth=1.6;g.strokeRect(7,7,114,114);
+    g.fillStyle='#e8c25a';for(const [x,y] of [[7,7],[121,7],[7,121],[121,121]]){g.beginPath();g.arc(x,y,4,0,7);g.fill()}}
+  g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=q===2?2:5;if(q!==2)g.strokeRect(2.5,2.5,123,123);
   for(const [x0,y0] of PIPS[v]){let x=x0,y=y0,r=v===1?14:10;
-    if(q===0){x+=(R()-.5)*4;y+=(R()-.5)*4;r*=.85+R()*.3;g.fillStyle='#0d0c0b';g.beginPath();g.ellipse(x,y,r,r*(.8+R()*.25),R()*3,0,7);g.fill()}
-    else if(q===1){g.fillStyle='rgba(255,255,255,.3)';g.beginPath();g.arc(x,y+1,r+1,0,7);g.fill();g.fillStyle='#15171a';g.beginPath();g.arc(x,y,r,0,7);g.fill()}
-    else{g.fillStyle='#f6dc8a';g.beginPath();g.arc(x,y,r+2,0,7);g.fill();const p=g.createRadialGradient(x-3,y-3,1,x,y,r);p.addColorStop(0,'#fff1b8');p.addColorStop(.5,'#e2b448');p.addColorStop(1,'#9a6a14');g.fillStyle=p;g.beginPath();g.arc(x,y,r,0,7);g.fill()}}}
+    if(q===0){x+=(R()-.5)*4;y+=(R()-.5)*4;r*=.85+R()*.3;g.fillStyle=p[1];g.beginPath();g.ellipse(x,y,r,r*(.8+R()*.25),R()*3,0,7);g.fill()}
+    else{if(q===2){g.fillStyle='#f6dc8a';g.beginPath();g.arc(x,y,r+2.6,0,7);g.fill();g.fillStyle='#8a5a12';g.beginPath();g.arc(x,y,r+.8,0,7);g.fill()}else{g.fillStyle='rgba(255,255,255,.28)';g.beginPath();g.arc(x,y+1,r+1,0,7);g.fill()}
+      const pg=g.createRadialGradient(x-3,y-3,1,x,y,r);pg.addColorStop(0,p[0]);pg.addColorStop(1,p[1]);g.fillStyle=pg;g.beginPath();g.arc(x,y,r,0,7);g.fill()}}
+}
 function schOwned(){const s=trS();s.schem=s.schem||{};for(const [k,v] of Object.entries(SCHEM))if(v.start)s.schem[k]=1;return s.schem}
 function kuNeed(n){return Object.entries(n).map(([m,c])=>`<span class="${trHave(m)>=c?'ok':'no'}">${TR_MAT[m]}: <b>${trHave(m)}</b>/${c}</span>`).join('')}
 function schSheet(){const o=trOv(),sh=o.querySelector('.sheet'),own=schOwned();
@@ -3863,7 +3874,7 @@ function kuClose(){if(!KU.el)return;KU.el.hidden=true;KU.el.querySelector('ifram
 addEventListener('message',e=>{const d=e.data||{};if(!KU.el||KU.el.hidden||e.source!==KU.el.querySelector('iframe').contentWindow)return;
   if(d.type==='kucie'&&!KU.done){KU.done=true;const q=Math.max(-1,Math.min(2,d.q|0));
     if(q<0){stat('forgeFail');saveGame();return}
-    const id=KU.k==='kowal'?'kowal'+q:KU.k,ref=KU.k==='kowal'?KU_REFUND[q]:Math.round(SPECIAL[id].price*[.3,.5,.8][q]);SAVE.owned.spec=SAVE.owned.spec||{};stat('forged');
+    const id=KU.k==='kowal'?'kowal'+q:KU.k+'_k'+q,ref=KU.k==='kowal'?KU_REFUND[q]:Math.round(SPECIAL[id].price*[.3,.5,.8][q]);SAVE.owned.spec=SAVE.owned.spec||{};stat('forged');
     if(SAVE.owned.spec[id]){SAVE.gr+=ref;KU.msg=`Masz już taką kość. Kowal odkupił nową za ${fmtGr(ref)}.`}else{SAVE.owned.spec[id]=1;KU.msg=`Wykuta: ${SPECIAL[id].name}. Leży w skrzyni w chacie, w kościach specjalnych.`}
     saveGame();if(typeof checkAch==='function')checkAch()}
   if(d.type==='kucie-close'){kuClose();if(KU.msg){toast(KU.msg);KU.msg=''}}});
