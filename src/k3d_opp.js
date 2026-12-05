@@ -459,3 +459,204 @@ if(typeof MAT_ICO!=='undefined'){
   {const _ss=schSheet;schSheet=function(){_ss();document.querySelectorAll('#trOv .tr-list .item small').forEach(sm=>{if(!sm.textContent.startsWith('Koszt:'))return;const b=sm.closest('.item').querySelector('b');
     const k=Object.keys(SCHEM).find(x=>SCHEM[x].name===b.textContent);if(k)sm.outerHTML=matChips(SCHEM[k].need)})}}
 }
+
+/* ================= NOWE OKNA KUŹNI (piece i kowadło), najpierw w teście ================= */
+{const st=document.createElement('style');st.textContent=`
+.nw{text-align:left}.nw-hd{display:flex;align-items:center;gap:12px;margin:0 0 10px}.nw-hd .nw-badge{width:58px;height:58px;border-radius:16px;flex:0 0 auto;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#6a4424,#2a170a);border:1px solid #e9c87366;box-shadow:inset 0 0 12px #000a,0 2px 8px #0008}
+.nw-hd .nw-badge .mi{width:38px;height:38px}.nw-hd h2{margin:0;line-height:1}.nw-hd p{margin:4px 0 0;font:500 14px/1.3 "Alegreya Sans",sans-serif;color:#cdbb98}
+.nw-card{background:#00000038;border:1px solid #e9c87322;border-radius:14px;padding:10px 12px;margin:10px 0}.nw-card>h4{margin:0 0 8px;font:800 12px "Alegreya Sans",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#e9c873;opacity:.9}
+.nw-rec{display:flex;align-items:center;justify-content:center;gap:6px}.nw-op{font:800 22px "Alegreya Sans";color:#e9c873;opacity:.8}
+.nw-mat{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:72px;padding:8px 6px 6px;border-radius:12px;background:#00000040;border:1px solid #8a6a3a44;text-align:center}
+.nw-mat .mi{width:40px;height:40px}.nw-mat b{font:800 18px "Alegreya Sans";color:#f6ead0;line-height:1}.nw-mat small{font:600 12px "Alegreya Sans";color:#cdbb98;line-height:1.1}
+.nw-mat.out{background:linear-gradient(160deg,#3a5a2a88,#1a2a1288);border-color:#8fc46a66}.nw-mat.no{border-color:#c0392b;background:#4a0e0a66}.nw-mat.no b{color:#ff9a8a}.nw-mat.ok b{color:#b9e28f}
+.nw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px}
+.nw-qty{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;gap:10px}.nw-qty button{height:52px;border-radius:14px;font:800 26px "Alegreya Sans";background:linear-gradient(#5a3a1e,#3a2410);color:#f6ead0;border:1px solid #e9c87388}.nw-qty button:disabled{opacity:.35}
+.nw-qty .nw-n{text-align:center}.nw-qty .nw-n b{display:block;font:800 34px/1 "Alegreya Sans";color:#f6ead0}.nw-qty .nw-n small{font:600 12px "Alegreya Sans";color:#cdbb98}
+.nw-quick{display:flex;gap:6px;margin-top:8px}.nw-quick button{flex:1;padding:7px 0;border-radius:10px;font:700 14px "Alegreya Sans";background:#00000040;color:#e9d9b8;border:1px solid #8a6a3a55}.nw-quick button.on{background:#e9c873;color:#1a0f08;border-color:#e9c873}
+.nw-flow{display:grid;grid-template-columns:1fr 26px 1fr;align-items:stretch;gap:4px;margin:10px 0}.nw-flow .nw-card{margin:0}.nw-flow .nw-arrow{display:grid;place-items:center;font:800 24px "Alegreya Sans";color:#e9c873}
+.nw-in{border-color:#c0643a55;background:linear-gradient(160deg,#4a221266,#00000038)}.nw-out{border-color:#8fc46a66;background:linear-gradient(160deg,#2a4a1e66,#00000038)}
+.nw-row{display:flex;align-items:center;gap:8px;padding:4px 0}.nw-row .mi{width:30px;height:30px}.nw-row b{font:800 18px "Alegreya Sans";color:#f6ead0;min-width:22px}.nw-row span{font:600 14px/1.1 "Alegreya Sans";color:#e2d2b0}
+.nw-time{display:flex;align-items:center;justify-content:center;gap:8px;font:700 15px "Alegreya Sans";color:#e2d2b0;margin:4px 0 10px}.nw-time .mi{width:20px;height:20px}
+.nw .btn.p.nw-go{width:100%;font-size:20px;padding:14px}.nw .btn.nw-back{width:100%;background:none;border:0;color:#cdbb98;box-shadow:none;margin-top:4px}
+.nw-miss{color:#ffb4a6;font:600 14px/1.35 "Alegreya Sans";margin:6px 0 0}
+.nw-prog{height:12px;border-radius:7px;background:#0008;overflow:hidden;margin:8px 0 4px}.nw-prog i{display:block;height:100%;background:linear-gradient(90deg,#c0643a,#e9c873)}
+.nw-schs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory}.nw-sch{flex:0 0 92px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:12px;border:2px solid transparent;background:#00000040;font:700 12px/1.1 "Alegreya Sans";color:#e9d9b8;text-align:center}
+.nw-sch img{width:46px;height:46px;border-radius:8px;box-shadow:0 2px 5px #000a}.nw-sch.r0{border-color:#eadcbc55}.nw-sch.r1{border-color:#5b7fd088}.nw-sch.r2{border-color:#e2b04a99}.nw-sch.on{background:#e9c87333;border-color:#e9c873;box-shadow:0 0 0 2px #e9c87355}
+.nw-die{display:flex;gap:12px;align-items:center}.nw-die img{width:76px;height:76px;border-radius:12px;box-shadow:0 3px 10px #000b}.nw-die b{font:800 20px "Alegreya Sans";color:#f6ead0}.nw-die p{margin:4px 0 0;font:500 14px/1.3 "Alegreya Sans";color:#e2d2b0}
+.nw-tag{display:inline-block;padding:1px 8px;border-radius:8px;font:800 11px "Alegreya Sans";letter-spacing:.06em;text-transform:uppercase;margin-left:6px;vertical-align:middle}.nw-tag.r0{background:#eadcbc;color:#2a170a}.nw-tag.r1{background:#2a4272;color:#e8eef8}.nw-tag.r2{background:#b8892e;color:#fff3d6}
+.nw-q{display:grid;grid-template-columns:96px repeat(6,1fr);gap:3px;align-items:center;margin:3px 0}.nw-q>span:first-child{font:700 13px/1.1 "Alegreya Sans";color:#e2d2b0}.nw-q>span:first-child small{display:block;color:#cdbb98;font-weight:600}
+.nw-q i{font:700 12px "Alegreya Sans";font-style:normal;text-align:center;padding:4px 0;border-radius:6px;background:#00000040;color:#e2d2b0}.nw-q i.up{background:#2f5a2288;color:#c4f0a0}.nw-q i.dn{background:#5a1a1288;color:#ffb4a6}.nw-q.hd i{background:none;color:#cdbb98}
+.nw-add{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.nw-add button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:12px;background:#00000040;border:1px solid #8a6a3a55;color:#e9d9b8;font:700 12px/1.15 "Alegreya Sans"}
+.nw-add button .mi{width:32px;height:32px}.nw-add button.on{background:#e9c87333;border-color:#e9c873;box-shadow:0 0 0 2px #e9c87355}.nw-add button:disabled{opacity:.35}.nw-add-t{font:500 13px/1.3 "Alegreya Sans";color:#cdbb98;margin:8px 0 0}
+`;document.head.appendChild(st)}
+const NW_ICO={mielerz:'wegiel',dymarka:'zelazo',palenisko:'stal'};
+const nwMat=(m,txt,cls)=>`<div class="nw-mat ${cls||''}">${matIco(m)}<b>${txt}</b><small>${TR_MAT[m]}</small></div>`;
+const nwRows=(o,n)=>Object.entries(o).map(([m,c])=>`<div class="nw-row">${matIco(m)}<b>${c*n}</b><span>${TR_MAT[m]}</span></div>`).join('');
+const NW_TIME='<svg class="mi" viewBox="0 0 512 512" style="color:#e9c873">'+(MAT_ICO._czas||'')+'</svg>';
+fgSheet=function(k){const o=trOv(),sh=o.querySelector('.sheet'),r=FORGE[k];let j=fgJobs()[k];
+  if(j&&KTEST){const out=fgOut(k,j);for(const [m,c] of Object.entries(out))trAdd(m,c);delete fgJobs()[k];saveGame();j=null;setTimeout(()=>toast('Gotowe od razu: '+Object.entries(out).map(([m,c])=>c+' × '+TR_MAT[m]).join(', ')+'.'),50);try{if(typeof kuzInv==='function')kuzInv()}catch(e){}}
+  const mx=fgMax(k);let n=Math.max(1,Math.min(mx||1,FG_N[k]||1));FG_N[k]=n;
+  const rec=Object.entries(r.in).map(([m,c])=>nwMat(m,c+'×')).join('<span class="nw-op">+</span>')+'<span class="nw-op">→</span>'+Object.entries(r.out).map(([m,c])=>nwMat(m,c+'×','out')).join('');
+  const mats=[...Object.keys(r.in),...Object.keys(r.out)];
+  const stock=mats.map(m=>nwMat(m,trHave(m),r.in[m]?(trHave(m)>=r.in[m]?'ok':'no'):'')).join('');
+  let body='';
+  if(j){const out=fgOut(k,j),ready=trNow()>=j.t1,pc=Math.min(100,(trNow()-j.t0)/(j.t1-j.t0)*100);
+    body=`<div class="nw-card nw-out"><h4>${ready?'Gotowe':'Pracuje'}</h4>${nwRows(out,1)}${ready?'':`<div class="nw-prog"><i style="width:${pc}%"></i></div><div class="nw-time fg-cd" data-k="${k}">${NW_TIME}<b>${trClock(j.t1-trNow())}</b><span class="tr-bar" hidden><i></i></span>&nbsp;do końca · możesz wyjść z gry</div>`}</div>
+      ${ready?`<button type="button" class="btn p nw-go" data-a="claim">Odbierz</button>`:''}`}
+  else if(!mx){const miss=Object.entries(r.in).filter(([m,c])=>trHave(m)<c).map(([m])=>TR_MAT[m]).join(' i ');
+    body=`<div class="nw-card nw-in"><h4>Brakuje</h4><p class="nw-miss">Nie masz: ${miss}. ${k==='mielerz'?'Drewno przyniesiesz z lasu.':k==='dymarka'?'Rudę przyniesiesz z kopalni, węgiel zrobisz w mielerzu.':'Żelazo zrobisz w dymarce, węgiel w mielerzu.'}</p></div>`}
+  else{const qk=[1,5,10].filter(x=>x<mx);
+    body=`<div class="nw-card"><h4>Ile sztuk</h4><div class="nw-qty"><button type="button" data-a="minus" aria-label="Mniej" ${n<=1?'disabled':''}>−</button><div class="nw-n"><b>${n}</b><small>najwyżej ${mx}</small></div><button type="button" data-a="plus" aria-label="Więcej" ${n>=mx?'disabled':''}>+</button></div>
+      ${mx>1?`<input type="range" class="fg-range" min="1" max="${mx}" value="${n}" aria-label="Ilość" style="width:100%;margin-top:10px">`:''}
+      <div class="nw-quick">${qk.map(x=>`<button type="button" data-q="${x}" class="${n===x?'on':''}">${x}</button>`).join('')}<button type="button" data-q="${mx}" class="${n===mx?'on':''}">Max (${mx})</button></div></div>
+      <div class="nw-flow"><div class="nw-card nw-in"><h4>Wkładasz</h4><div class="nw-inl">${nwRows(r.in,n)}</div></div><div class="nw-arrow">→</div><div class="nw-card nw-out"><h4>Dostaniesz</h4><div class="nw-outl">${nwRows(r.out,n)}</div></div></div>
+      <div class="nw-time">${NW_TIME}<span>Czas pracy: <b class="nw-t">${trDur(fgMin(k,n))}</b></span></div>
+      <button type="button" class="btn p nw-go" data-a="go">Rozpal: ${n} szt.</button>`}
+  sh.innerHTML=`<div class="nw"><div class="nw-hd"><div class="nw-badge">${matIco(NW_ICO[k])}</div><div><h2>${r.name}</h2><p>${r.desc}</p></div></div>
+    <div class="nw-card"><h4>Przepis na 1 sztukę</h4><div class="nw-rec">${rec}</div></div>
+    <div class="nw-card"><h4>Masz w zapasach</h4><div class="nw-grid">${stock}</div></div>${body}
+    <button type="button" class="btn nw-back" data-a="close">Wróć do Kuźni</button></div>`;
+  const upd=()=>{sh.querySelector('.nw-qty b').textContent=n;sh.querySelector('.nw-inl').innerHTML=nwRows(r.in,n);sh.querySelector('.nw-outl').innerHTML=nwRows(r.out,n);sh.querySelector('.nw-t').textContent=trDur(fgMin(k,n));sh.querySelector('[data-a=go]').textContent=`Rozpal: ${n} szt.`;sh.querySelectorAll('[data-q]').forEach(b=>b.classList.toggle('on',+b.dataset.q===n))};
+  const rg=sh.querySelector('.fg-range');if(rg){rg.oninput=()=>{FG_N[k]=n=+rg.value;upd()};rg.onchange=()=>fgSheet(k)}
+  sh.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{FG_N[k]=+b.dataset.q;fgSheet(k)});
+  sh.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='close'){o.classList.remove('show');return}
+    if(a==='minus'){FG_N[k]=Math.max(1,n-1);return fgSheet(k)}if(a==='plus'){FG_N[k]=Math.min(mx,n+1);return fgSheet(k)}
+    if(a==='go'){if(!trTimeOk()||fgJobs()[k]||fgMax(k)<n)return;for(const [m,c] of Object.entries(r.in))for(let i=0;i<c*n;i++)trTake(m);const t=trNow(),mins=fgMin(k,n),out={};for(const [m,c] of Object.entries(r.out))out[m]=c*n;fgJobs()[k]={t0:t,t1:t+mins*60000,n,v:2,out};FG_N[k]=1;saveGame();try{vibe(20)}catch(e){}toast(`${r.name} pracuje. Gotowe za ${trDur(mins).replace(/\.$/,'')}.`);fgSheet(k);if(typeof kuzInv==='function')kuzInv()}
+    if(a==='claim'){const jj=fgJobs()[k];if(!jj||!trTimeOk()||trNow()<jj.t1)return;const out=fgOut(k,jj);for(const [m,c] of Object.entries(out))trAdd(m,c);delete fgJobs()[k];saveGame();try{coinSfx(4);vibe(30)}catch(e){}toast('Odebrane: '+Object.entries(out).map(([m,c])=>c+' × '+TR_MAT[m]).join(', ')+'.');fgSheet(k);if(typeof kuzInv==='function')kuzInv()}});
+  o.classList.add('show')};
+
+/* kowadło: wybór schematu z kafelków, podgląd kości, tabela szans dla 3 jakości, potrzeba, dodatek */
+kuSheet=function(k){const o=trOv(),sh=o.querySelector('.sheet'),own=schOwned(),ks=Object.keys(SCHEM).filter(x=>own[x]).sort((a,b)=>(SCHEM[a].r||0)-(SCHEM[b].r||0));k=k&&own[k]?k:ks[0];const v=SCHEM[k],r=v.r||0;
+  const can=Object.entries(v.need).every(([m,c])=>trHave(m)>=c);if(KU.add&&trHave(KU.add)<1)KU.add=null;
+  const did=q=>k==='kowal'?'kowal'+q:k+'_k'+q,img=(id,f)=>faceTex(f||5,id).image.toDataURL();
+  const qrow=q=>{const w=SPECIAL[did(q)].w;return `<div class="nw-q"><span>${KU_Q[q][0].toUpperCase()+KU_Q[q].slice(1)}<small>siła ${Math.round(KU_PWR[q]*100)}%</small></span>${w.map(x=>{const p=Math.round(x*100);return `<i class="${p>=18?'up':p<=15?'dn':''}">${p}%</i>`}).join('')}</div>`};
+  sh.innerHTML=`<div class="nw"><div class="nw-hd"><div class="nw-badge">${matIco('stal')}</div><div><h2>Kowadło</h2><p>Wybierz schemat i kuj. Im lepiej pójdzie, tym mocniejsza kość. Nieudane kucie niszczy materiały.</p></div></div>
+    <div class="nw-card"><h4>Twoje schematy (${ks.length})</h4><div class="nw-schs">${ks.map(x=>`<button type="button" data-sk="${x}" class="nw-sch r${SCHEM[x].r||0}${x===k?' on':''}" aria-pressed="${x===k}"><img src="${img(x==='kowal'?'kowal1':x+'_k1')}" alt="">${SCHEM[x].name.replace(/^Kość /,'')}</button>`).join('')}</div></div>
+    <div class="nw-card"><div class="nw-die"><img src="${img(did(1),6)}" alt=""><div><b>${v.name}</b><span class="nw-tag r${r}">${SCH_R[r]}</span><p>${v.desc}</p></div></div></div>
+    <div class="nw-card"><h4>Szansa na każde oczko</h4><div class="nw-q hd"><span></span>${[1,2,3,4,5,6].map(x=>`<i>${x}</i>`).join('')}</div>${[0,1,2].map(qrow).join('')}<p class="nw-add-t">Zwykła kość ma 17% na każde oczko. Zielone wypada częściej, czerwone rzadziej.</p></div>
+    <div class="nw-card ${can?'':'nw-in'}"><h4>Potrzeba (masz / trzeba)</h4><div class="nw-grid">${Object.entries(v.need).map(([m,c])=>nwMat(m,trHave(m)+' / '+c,trHave(m)>=c?'ok':'no')).join('')}</div>${can?'':`<p class="nw-miss">Brakuje materiałów. Stal zrobisz w palenisku, węgiel w mielerzu.</p>`}</div>
+    ${typeof KU_ADD!=='undefined'?`<div class="nw-card"><h4>Dodatek do kucia (nieobowiązkowy)</h4><div class="nw-add">${Object.entries(KU_ADD).map(([m,a])=>`<button type="button" data-add="${m}" class="${KU.add===m?'on':''}" ${trHave(m)?'':'disabled'}>${matIco(m)}${TR_MAT[m]}<small>masz ${trHave(m)}</small></button>`).join('')}</div><p class="nw-add-t">${KU.add?KU_ADD[KU.add].t:'Łój ratuje nieudane kucie, boraks podnosi zwykłą robotę do dobrej, stal damasceńska dobrą do mistrzowskiej.'}</p></div>`:''}
+    <button type="button" class="btn p nw-go" data-a="go" ${can?'':'disabled'}>Kuj: ${v.name}</button><button type="button" class="btn nw-back" data-a="close">Wróć do Kuźni</button></div>`;
+  const strip=sh.querySelector('.nw-schs'),on=strip.querySelector('.on');if(on)strip.scrollLeft=on.offsetLeft-strip.clientWidth/2+on.clientWidth/2;
+  sh.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>kuSheet(b.dataset.sk));
+  sh.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{KU.add=KU.add===b.dataset.add?null:b.dataset.add;kuSheet(k)});
+  sh.querySelector('[data-a=close]').onclick=()=>o.classList.remove('show');
+  sh.querySelector('[data-a=go]').onclick=()=>{if(!Object.entries(v.need).every(([m,c])=>trHave(m)>=c))return;for(const [m,c] of Object.entries(v.need))for(let i=0;i<c;i++)trTake(m);KU.use=null;if(KU.add&&trHave(KU.add)>0){trTake(KU.add);KU.use=KU.add}KU.add=null;saveGame();o.classList.remove('show');kuPlay(k)};
+  o.classList.add('show')};
+/* ikony narzędzi (game-icons.net, CC BY 3.0) */
+if(typeof TOOL_ICO!=='undefined'){const _ti=trToolIco;trToolIco=function(k){return TOOL_ICO[k]?`<svg viewBox="0 0 512 512" aria-hidden="true" style="fill:currentColor">${TOOL_ICO[k]}</svg>`:_ti(k)}}
+
+/* ---------- nowe okna: Szlak (miejsca wydobycia i miejsca specjalne), Schematy, Warsztat ---------- */
+{const st=document.createElement('style');st.textContent=`
+.nw-st{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;margin:10px 0;font:600 15px/1.3 "Alegreya Sans";background:#00000040;border:1px solid #e9c87344;color:#f3e6c8}.nw-st.good{background:linear-gradient(160deg,#2a4a1e88,#00000040);border-color:#8fc46a77}.nw-st.bad{background:linear-gradient(160deg,#4a160e88,#00000040);border-color:#c0392b88;color:#ffd0c6}
+.nw-st .mi{width:30px;height:30px}
+.nw-mat.warn{border-color:#c0392b;background:#4a0e0a66}.nw-mat.warn b{color:#ff9a8a}
+.nw-opp{background:#00000038;border:1px solid #e9c87322;border-radius:14px;padding:10px 12px;margin:8px 0}.nw-opp-h{display:flex;align-items:center;justify-content:space-between;gap:8px}.nw-opp-h b{font:800 18px "Alegreya Sans";color:#f6ead0}
+.nw-d{padding:2px 9px;border-radius:9px;font:800 11px "Alegreya Sans";letter-spacing:.06em;text-transform:uppercase}.nw-d.easy{background:#3d6a2a;color:#e4f8d0}.nw-d.normal{background:#8a6a1e;color:#fff2c8}.nw-d.hard{background:#8a2a1e;color:#ffe0d8}.nw-d.vhard{background:#4a0e2a;color:#ffd0e8;border:1px solid #c04a7a}
+.nw-lab{font:700 11px "Alegreya Sans";letter-spacing:.1em;text-transform:uppercase;color:#cdbb98;margin:8px 0 4px}
+.nw-dice{display:flex;gap:6px;align-items:center}.nw-dice img{width:30px;height:30px;border-radius:6px;box-shadow:0 1px 4px #000a}.nw-dice span{font:600 13px "Alegreya Sans";color:#e2d2b0}
+.nw-drops{display:flex;flex-wrap:wrap;gap:6px}.nw-drop{display:flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;border-radius:10px;font:700 12px/1.1 "Alegreya Sans"}.nw-drop img{width:28px;height:28px;border-radius:6px;object-fit:cover}
+.nw-drop.r0{background:#eadcbc;color:#2a170a}.nw-drop.r1{background:#2a4272;color:#e8eef8}.nw-drop.r2{background:#b8892e;color:#fff3d6}.nw-drop.got{opacity:.5}.nw-drop small{display:block;font-weight:600;opacity:.8;font-size:10px;text-transform:uppercase;letter-spacing:.05em}
+.nw-opp .btn{width:100%;margin-top:10px}.nw-note{font:500 12px/1.3 "Alegreya Sans";color:#cdbb98;margin:6px 0 0}
+.nw-rare{display:flex;gap:10px;align-items:center}.nw-rare .nw-mat{min-width:84px}.nw-rare p{margin:0;font:500 14px/1.35 "Alegreya Sans";color:#e2d2b0}
+.nw-sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nw-sc{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;border-radius:14px;text-align:center;border:2px solid transparent;background:#00000040}
+.nw-sc img{width:56px;height:56px;border-radius:10px;box-shadow:0 2px 6px #000a;object-fit:cover}.nw-sc b{font:800 14px/1.1 "Alegreya Sans";color:#f6ead0}.nw-sc p{margin:0;font:500 12px/1.25 "Alegreya Sans";color:#e2d2b0}
+.nw-sc.r0{border-color:#eadcbc66}.nw-sc.r1{border-color:#5b7fd0aa;background:linear-gradient(160deg,#2a427266,#00000040)}.nw-sc.r2{border-color:#e2b04acc;background:linear-gradient(160deg,#b8892e55,#00000040)}
+.nw-sc .nw-tag{margin:0}.nw-sc.lock{opacity:.6}.nw-sc.lock .nw-q-ico{width:56px;height:56px;border-radius:10px;display:grid;place-items:center;background:#0006;font:800 28px "Alegreya Sans";color:#cdbb98}
+.nw-cost{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}.nw-cost span{display:flex;align-items:center;gap:2px;font:800 13px "Alegreya Sans";color:#f6ead0;background:#0005;border-radius:8px;padding:2px 6px 2px 3px}.nw-cost .mi{width:18px;height:18px}.nw-cost span.no{color:#ff9a8a;background:#4a0e0a88}
+.nw-big{display:flex;gap:12px;align-items:center}.nw-big img{width:96px;height:96px;border-radius:12px;object-fit:cover;box-shadow:0 3px 10px #000b}.nw-big b{font:800 20px/1.1 "Alegreya Sans";color:#f6ead0}.nw-big p{margin:4px 0 0;font:500 14px/1.3 "Alegreya Sans";color:#e2d2b0}
+`;document.head.appendChild(st)}
+const nwIco=(k,c)=>`<svg class="mi" viewBox="0 0 512 512" style="color:${c||'#e9c873'}" aria-hidden="true">${MAT_ICO[k]||''}</svg>`;
+const nwTool=k=>`<svg class="mi" viewBox="0 0 512 512" style="color:#d8c8a8;fill:currentColor" aria-hidden="true">${(typeof TOOL_ICO!=='undefined'&&TOOL_ICO[k])||''}</svg>`;
+const nwTile=(ico,big,small,cls)=>`<div class="nw-mat ${cls||''}">${ico}<b>${big}</b><small>${small}</small></div>`;
+const nwDieImg=id=>{try{return faceTex(5,id).image.toDataURL()}catch(e){return ''}};
+const nwHd=(badge,name,desc)=>`<div class="nw-hd"><div class="nw-badge">${badge}</div><div><h2>${name}</h2><p>${desc}</p></div></div>`;
+const nwSt=(txt,cls,ico)=>`<div class="nw-st ${cls||''}">${ico||''}<span>${txt}</span></div>`;
+
+/* miejsce wydobycia */
+{const _old=trSheet;trSheet=function(k){const p=TR_PLACES[k];if(!p||p.opp||!p.loot)return _old(k);
+  const o=trOv(),sh=o.querySelector('.sheet'),e=trExp(),s=trS(),sil=trSily(),tl=TR_TOOLS[p.tool],dur=s.tools[p.tool]||0;
+  const loot=Object.entries(p.loot).map(([m,[a,b]])=>nwMat(m,dur?`${a}–${b}`:`${Math.max(1,a>>1)}–${Math.max(1,b>>1)}`,'out')).join('');
+  let st='',btn='';
+  if(e&&e.p===k){if(trNow()>=e.t1){st=nwSt('Wyprawa wróciła z łupem!','good');btn=`<button type="button" class="btn p nw-go" data-a="claim">Odbierz łup</button>`}
+    else{const pc=Math.min(100,(trNow()-e.t0)/(e.t1-e.t0)*100);st=`<div class="nw-card nw-out"><h4>Wyprawa trwa</h4><div class="nw-prog"><i style="width:${pc}%"></i></div><div class="nw-time">${NW_TIME}<span>Wraca za <b>${trLeft(e.t1-trNow())}</b> · możesz wyjść z gry</span></div></div>`;btn=`<button type="button" class="btn nw-go" data-a="stop">Przerwij (bez łupu)</button>`}}
+  else if(e){st=nwSt(`Trwa już wyprawa: ${TR_PLACES[e.p].name}. Naraz może trwać tylko jedna.`,'bad')}
+  else if(sil<p.sily){st=nwSt('Za mało sił. Wracają same, 10 na godzinę, albo posil się w karczmie.','bad');btn=`<button type="button" class="btn p nw-go" data-a="food">Idź do karczmarza</button>`}
+  else{if(!dur)st=nwSt(`Nie masz narzędzia (${tl.name.toLowerCase()}). Pójdziesz gołymi rękami i przyniesiesz połowę łupu. Narzędzie kupisz na Targu.`,'bad',nwTool(p.tool));btn=`<button type="button" class="btn p nw-go" data-a="go">Wyrusz</button>`}
+  sh.innerHTML=`<div class="nw">${nwHd(nwTool(p.tool),p.name,p.desc)}
+    <div class="nw-card"><h4>Przyniesiesz</h4><div class="nw-grid">${loot}</div></div>
+    <div class="nw-card"><h4>Wyprawa kosztuje</h4><div class="nw-grid">${nwTile(nwIco('_czas'),trDur(p.min),'czas')}${nwTile(nwIco('_sily','#e07a5a'),p.sily,`sił (masz ${sil})`,sil<p.sily?'warn':'')}${nwTile(nwTool(p.tool),dur?`${dur}/${tl.dur}`:'brak',dur?tl.name+': zostało':tl.name,dur?'':'warn')}</div></div>
+    ${st}${btn}<button type="button" class="btn nw-back" data-a="close">Wróć do mapy</button></div>`;
+  sh.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='close'){o.classList.remove('show');return}
+    if(a==='go')return trGo(k);if(a==='claim')return trClaim();if(a==='stop')return trStop();if(a==='food'){o.classList.remove('show');return trFood()}});
+  o.classList.add('show')}}
+
+/* miejsce specjalne z przeciwnikami */
+const NW_DROP=(d,s,own)=>{const k=d.slice(2),dice=d[0]==='d',it=dice?SCHEM[k]:BT[d],got=dice?own[k]:s.bsch[d];
+  const img=dice?nwDieImg(k):preview(btKind(d),btId(d));const kind=dice?'kość':d[0]==='b'?'plansza':'stół';
+  return `<span class="nw-drop r${it.r||0}${got?' got':''}"><img src="${img}" alt=""><span><small>${kind}${got?' · masz':''}</small>${dice?(SPECIAL[k]||it).name.replace(/^Kość /,''):it.name}</span></span>`};
+oppSheet=function(k,note){const o=trOv(),sh=o.querySelector('.sheet'),p=TR_PLACES[k],e=trExp(),s=oppS(),sil=trSily(),own=schOwned(),rm=RARE[k];
+  const duel=s.duel&&s.duel.p===k?oppFind(s.duel.o):null;
+  let h=nwHd(nwIco(rm,MAT_COL[rm]),p.name,p.desc);
+  if(note)h+=nwSt(note,'good');
+  h+=`<div class="nw-card"><h4>Rarytas tego miejsca</h4><div class="nw-rare">${nwMat(rm,trHave(rm),'')}<p><b>${TR_MAT[rm]}</b><br>${RARE_DESC[rm]}</p></div></div>`;
+  if(duel)h+=`<div class="nw-card nw-out"><h4>Przeciwnik czeka</h4><div class="nw-opp-h"><b>${duel.name}</b><span class="nw-d ${duel.d}">${OPP_D[duel.d].n}</span></div></div>${KTEST?'<button type="button" class="btn p nw-go" data-a="iwin">Wygraj od razu (test)</button>':''}<button type="button" class="btn ${KTEST?'':'p'} nw-go" data-a="duel">Zagraj z nim w kości</button><button type="button" class="btn nw-back" data-a="flee">Wycofaj się (bez łupu)</button>`;
+  else if(e&&e.p===k){const oo=oppFind(e.o);if(trNow()>=e.t1)h+=nwSt(`Dotarłeś na miejsce. ${oo.name} już czeka.`,'good')+`<button type="button" class="btn p nw-go" data-a="arrive">Podejdź</button>`;
+    else h+=`<div class="nw-card nw-out"><h4>W drodze do: ${oo.name}</h4><div class="nw-time">${NW_TIME}<span>Na miejscu za <b>${trLeft(e.t1-trNow())}</b></span></div></div><button type="button" class="btn nw-go" data-a="stop">Zawróć (bez łupu)</button>`}
+  else if(e)h+=nwSt(`Trwa już wyprawa: ${TR_PLACES[e.p].name}. Naraz może trwać tylko jedna.`,'bad');
+  else if(s.duel)h+=nwSt(`Czeka na Ciebie przeciwnik: ${TR_PLACES[s.duel.p].name}. Najpierw z nim zagraj.`,'bad');
+  if(!duel&&!(e&&e.p===k)){
+    h+=`<div class="nw-card"><h4>Droga</h4><div class="nw-grid">${nwTile(nwIco('_czas'),p.min?trDur(p.min):'od razu','czas')}${nwTile(nwIco('_sily','#e07a5a'),p.sily,`sił (masz ${sil})`,sil<p.sily?'warn':'')}</div></div>`;
+    if(!e&&!s.duel&&sil<p.sily)h+=nwSt('Za mało sił. Posil się w karczmie.','bad')+`<button type="button" class="btn nw-go" data-a="food">Idź do karczmarza</button>`;
+    h+=`<div class="nw-lab" style="margin-top:14px">Przeciwnicy (${OPP[k].length})</div>`+OPP[k].map(oo=>{const left=oo.drops.filter(d=>d[0]==='d'?!own[d.slice(2)]:!s.bsch[d]).length,pity=s.pity[oo.id]||0,dis=e||s.duel||sil<p.sily;
+      return `<div class="nw-opp"><div class="nw-opp-h"><b>${oo.name}</b><span class="nw-d ${oo.d}">${OPP_D[oo.d].n}</span></div>
+        <div class="nw-lab">Gra kośćmi</div><div class="nw-dice">${[...new Set(oo.dice)].map(x=>`<img src="${nwDieImg(x)}" alt=""><span>${SPECIAL[x].name.replace(/^Kość /,'')}</span>`).join('')}</div>
+        <div class="nw-lab">Może dać schemat</div><div class="nw-drops">${oo.drops.map(d=>NW_DROP(d,s,own)).join('')}</div>
+        <p class="nw-note">${left?`Szansa na schemat po wygranej: ${OPP_D[oo.d].ch/10}%. Pech: ${pity}/${OPP_PITY} (przy ${OPP_PITY} schemat pewny).`:'Masz już wszystkie jego schematy. Zostają rarytas i grosze.'} Wygrane: ${s.wins[oo.id]||0}.</p>
+        ${KTEST?`<button type="button" class="btn p" data-iw="${oo.id}">Łup od razu (test)</button>`:`<button type="button" class="btn ${dis?'':'p'}" data-go="${oo.id}" ${dis?'disabled':''}>Wyrusz do: ${oo.name}</button>`}</div>`}).join('')}
+  sh.innerHTML=`<div class="nw">${h}<button type="button" class="btn nw-back" data-a="close">Wróć do mapy</button></div>`;
+  sh.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>oppGo(k,b.dataset.go));
+  sh.querySelectorAll('[data-iw]').forEach(b=>b.onclick=()=>{const oo=oppFind(b.dataset.iw);delete s.duel;delete s.exp;s.wins[oo.id]=(s.wins[oo.id]||0)+1;const got=oppLoot(k,oo);saveGame();try{walletRender();trLabels()}catch(e){}oppSheet(k,`${oo.name}: ${got.join(', ')}.`);sh.scrollTop=0});
+  sh.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='close')return o.classList.remove('show');if(a==='food'){o.classList.remove('show');return trFood()}
+    if(a==='stop'){delete s.exp;saveGame();trLabels();return oppSheet(k)}
+    if(a==='arrive'){if(!trTimeOk()||trNow()<s.exp.t1)return;s.duel={p:k,o:s.exp.o};delete s.exp;saveGame();trLabels();return oppSheet(k)}
+    if(a==='flee'){delete s.duel;saveGame();return oppSheet(k,'Wycofałeś się. Siły przepadły.')}
+    if(a==='duel'){o.classList.remove('show');return oppPlay(k,s.duel.o)}
+    if(a==='iwin'&&KTEST){const oo=oppFind(s.duel.o);delete s.duel;s.wins[oo.id]=(s.wins[oo.id]||0)+1;const got=oppLoot(k,oo);saveGame();try{walletRender()}catch(e){}return oppSheet(k,`Wygrana z: ${oo.name}. Łup: ${got.join(', ')}.`)}});
+  o.classList.add('show')};
+
+/* schematy kości: siatka kart, znalezione z kosztem, nieznane z miejscem zdobycia */
+const nwCost=n=>`<div class="nw-cost">${Object.entries(n).map(([m,c])=>`<span class="${trHave(m)>=c?'':'no'}" title="${TR_MAT[m]}">${matIco(m)}${c}</span>`).join('')}</div>`;
+schSheet=function(){const o=trOv(),sh=o.querySelector('.sheet'),own=schOwned(),E=Object.entries(SCHEM),n=E.filter(([k])=>own[k]).length;
+  const card=([k,v])=>{const r=v.r||0;if(!own[k])return `<div class="nw-sc r${r} lock"><div class="nw-q-ico">?</div><span class="nw-tag r${r}">${SCH_R[r]}</span><p>${schFrom(k)||'Od przeciwników na szlaku'}</p></div>`;
+    return `<div class="nw-sc r${r}" data-sk="${k}"><img src="${nwDieImg(k==='kowal'?'kowal1':k+'_k1')}" alt=""><b>${v.name}</b><span class="nw-tag r${r}">${SCH_R[r]}</span><p>${v.desc}</p>${nwCost(v.need)}</div>`};
+  sh.innerHTML=`<div class="nw">${nwHd(matIco('stal'),'Schematy kości',`Znalezione: ${n} z ${E.length}. Dotknij schematu, żeby od razu iść z nim do kowadła.`)}
+    ${[0,1,2].map(r=>`<div class="nw-lab" style="margin-top:12px">${['Zwykłe','Rzadkie','Legendarne'][r]}</div><div class="nw-sgrid">${E.filter(([,v])=>(v.r||0)===r).sort((a,b)=>(own[b[0]]?1:0)-(own[a[0]]?1:0)).map(card).join('')}</div>`).join('')}
+    <button type="button" class="btn nw-back" data-a="close">Wróć do Kuźni</button></div>`;
+  sh.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>kuSheet(b.dataset.sk));
+  sh.querySelector('[data-a=close]').onclick=()=>o.classList.remove('show');o.classList.add('show')};
+
+/* warsztat: wybór schematu planszy lub stołu, duży podgląd, potrzeba, jedna robota naraz */
+var WS_SEL=null;
+wsSheet=function(note){const o=trOv(),sh=o.querySelector('.sheet'),s=oppS();
+  if(KTEST&&s.ws&&trNow()>=s.ws.t1){const k=s.ws.k,kind=btKind(k);SAVE.owned[kind]=SAVE.owned[kind]||{};SAVE.owned[kind][btId(k)]=1;delete s.ws;saveGame();note=`Gotowe od razu: ${BT[k].name}. Leży w skrzyni, załóż ją tam.`}
+  const j=s.ws,ks=Object.keys(BT).filter(k=>s.bsch[k]).sort((a,b)=>(a[0]===b[0]?BT[a].r-BT[b].r:a[0]<b[0]?-1:1));if(!ks.includes(WS_SEL))WS_SEL=ks[0];const k=WS_SEL;
+  const tn=k0=>(k0[0]==='t'?['Zwykły','Rzadki','Legendarny']:SCH_R)[BT[k0].r];
+  let h=nwHd(`<img src="${k?preview(btKind(k),btId(k)):''}" alt="" style="width:46px;height:46px;border-radius:10px;object-fit:cover">`,'Warsztat','Robisz tu plansze i stoły ze schematów od przeciwników. Gotowe trafiają do skrzyni w chacie.');
+  if(note)h+=nwSt(note,'good');
+  if(j){const it=BT[j.k],left=j.t1-trNow();h+=`<div class="nw-card nw-out"><h4>${left>0?'W robocie':'Gotowe'}</h4><div class="nw-big"><img src="${preview(btKind(j.k),btId(j.k))}" alt=""><div><b>${it.name}</b><p>${left>0?'Gotowe za '+trLeft(left)+'.':'Możesz odebrać.'}</p></div></div></div>${left>0?'':'<button type="button" class="btn p nw-go" data-a="take">Odbierz</button>'}`}
+  if(!ks.length)h+=nwSt('Nie masz jeszcze żadnego schematu planszy ani stołu. Zdobędziesz je od przeciwników w miejscach specjalnych na szlaku.','bad');
+  else{const v=BT[k],id=btId(k),have=owned(btKind(k),id),can=Object.entries(v.need).every(([m,c])=>trHave(m)>=c);
+    h+=`<div class="nw-card"><h4>Twoje schematy (${ks.length} z ${Object.keys(BT).length})</h4><div class="nw-schs">${ks.map(x=>`<button type="button" data-ws="${x}" class="nw-sch r${BT[x].r}${x===k?' on':''}"><img src="${preview(btKind(x),btId(x))}" alt="" style="object-fit:cover">${BT[x].name.replace(/^(Plansza|Stół) /,'')}</button>`).join('')}</div></div>
+      <div class="nw-card"><div class="nw-big"><img src="${preview(btKind(k),id)}" alt=""><div><b>${v.name}</b><br><span class="nw-tag r${v.r}" style="margin:4px 0 0">${tn(k)} · ${k[0]==='b'?'plansza':'stół'}</span><p>${v.desc}</p></div></div></div>
+      <div class="nw-card ${can||have?'':'nw-in'}"><h4>Potrzeba (masz / trzeba)</h4><div class="nw-grid">${Object.entries(v.need).map(([m,c])=>nwMat(m,trHave(m)+' / '+c,trHave(m)>=c?'ok':'no')).join('')}</div></div>
+      <div class="nw-time">${NW_TIME}<span>Czas pracy: <b>${OTQ?trDur(BT_MIN[v.r]):'od razu'}</b></span></div>
+      <button type="button" class="btn ${have||j||!can?'':'p'} nw-go" data-mk="${k}" ${have||j||!can?'disabled':''}>${have?'Masz już w skrzyni':j?'Warsztat zajęty':can?'Zrób: '+v.name:'Brakuje materiałów'}</button>`}
+  sh.innerHTML=`<div class="nw">${h}<button type="button" class="btn nw-back" data-a="close">Wróć</button></div>`;
+  const strip=sh.querySelector('.nw-schs'),on=strip&&strip.querySelector('.on');if(on)strip.scrollLeft=on.offsetLeft-strip.clientWidth/2+on.clientWidth/2;
+  sh.querySelectorAll('[data-ws]').forEach(b=>b.onclick=()=>{WS_SEL=b.dataset.ws;wsSheet()});
+  sh.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{const k=b.dataset.mk,v=BT[k];if(s.ws||!Object.entries(v.need).every(([m,c])=>trHave(m)>=c))return;for(const [m,c] of Object.entries(v.need))for(let i=0;i<c;i++)trTake(m);
+    const n=trNow();s.ws={k,t0:n,t1:n+BT_MIN[v.r]*OTQ*60000};saveGame();wsSheet()});
+  sh.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='close')return o.classList.remove('show');
+    if(a==='take'){if(!s.ws||trNow()<s.ws.t1)return;const k=s.ws.k,kind=btKind(k);SAVE.owned[kind]=SAVE.owned[kind]||{};SAVE.owned[kind][btId(k)]=1;delete s.ws;stat('crafted');saveGame();try{coinSfx(4)}catch(e){}wsSheet(`Gotowe: ${BT[k].name}. Leży w skrzyni, załóż ją tam.`)}});
+  o.classList.add('show')};
