@@ -739,7 +739,7 @@ trFood=function(){const o=trOv(),sh=o.querySelector('.sheet'),sil=trSily(),today
 const uiIco=(k,c)=>typeof UI_ICO!=='undefined'&&UI_ICO[k]?`<svg class="mi" viewBox="0 0 512 512" style="color:${c||'#e9c873'};fill:currentColor" aria-hidden="true">${UI_ICO[k]}</svg>`:'';
 /* tło okien: ciemna skóra z ziarnem, złota podwójna ramka i ornamenty w narożnikach */
 {const S=512,leather=cvs(S,S,g=>{g.fillStyle='#2e1d10';g.fillRect(0,0,S,S);lkGrain(g,S,S,701,14,5,.55);lkGrain(g,S,S,702,90,2,.35,'multiply');const R=rng(703);
-    for(let i=0;i<70;i++){g.strokeStyle=`rgba(0,0,0,${.05+R()*.08})`;g.lineWidth=.6+R();g.beginPath();let x=R()*S,y=R()*S;g.moveTo(x,y);for(let k=0;k<4;k++){x+=(R()-.5)*40;y+=(R()-.5)*40;g.lineTo(x,y)}g.stroke()}}).toDataURL('image/jpeg',.82);
+    for(let i=0;i<70;i++){g.strokeStyle=`rgba(0,0,0,${.05+R()*.08})`;g.lineWidth=.6+R();g.beginPath();let x=R()*S,y=R()*S;g.moveTo(x,y);for(let k=0;k<4;k++){x+=(R()-.5)*40;y+=(R()-.5)*40;g.lineTo(x,y)}g.stroke()}}).toDataURL('image/jpeg',.82);window.NW_LEATHER=leather;
   const corner=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="#d9b45a" stroke-width="2" stroke-linecap="round" opacity=".85"><path d="M6 58V14Q6 6 14 6h44"/><path d="M12 58V20q0-8 8-8h38" stroke-width="1"/><path d="M14 30c8 0 16-8 16-16M22 22q4-4 0-8q-4 4 0 8z"/></g><circle cx="14" cy="14" r="3" fill="#f0d488"/></svg>`;
   const cu=d=>'url("data:image/svg+xml,'+encodeURIComponent(d)+'")';
   const rot=(deg)=>corner.replace('<g ',`<g transform="rotate(${deg} 32 32)" `).replace('<circle ',`<circle transform="rotate(${deg} 32 32)" `);
@@ -802,5 +802,19 @@ document.querySelectorAll('#modes .btn,#loanBtn').forEach(b=>{if(b.querySelector
 /* mniejsza zawartość okien (cały arkusz w skali 0,85) i tytuł menu z powrotem */
 {const st=document.createElement('style');st.textContent=`.ov .sheet{zoom:.85;max-height:calc(90vh / .85)}#kuPlay .sheet{zoom:1}`;document.head.appendChild(st);
   const sh=$('#menu .sheet');if(sh&&!sh.querySelector('h2')){const h=document.createElement('h2');h.textContent='Menu';sh.prepend(h)}}
-/* ornamenty w rogach mniejsze i odsunięte, treść zaczyna się wewnątrz ramki (nie nachodzi na tytuł) */
-{const st=document.createElement('style');st.textContent=`.ov .sheet{background-size:38px 38px,38px 38px,38px 38px,38px 38px,auto,320px,auto!important;background-position:left 5px top 5px,right 5px top 5px,left 5px bottom 5px,right 5px bottom 5px,0 0,0 0,0 0!important;padding:30px 26px 24px!important}`;document.head.appendChild(st)}
+/* ramka okna jako osobna warstwa NAD treścią: przewijany tekst chowa się pod ramką i ornamentami */
+{const corner=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="#d9b45a" stroke-width="2.2" stroke-linecap="round"><path d="M6 58V14Q6 6 14 6h44"/><path d="M12 58V20q0-8 8-8h38" stroke-width="1.1"/><path d="M14 30c8 0 16-8 16-16M22 22q4-4 0-8q-4 4 0 8z"/></g><circle cx="14" cy="14" r="3.2" fill="#f0d488"/></svg>`;
+  const cu='url("data:image/svg+xml,'+encodeURIComponent(corner)+'")';
+  const st=document.createElement('style');st.textContent=`
+  .ov .sheet{background:radial-gradient(ellipse at 50% 30%,#00000000 40%,#00000090 100%),url(${window.NW_LEATHER}) 0 0/320px repeat,#2a1a0e;border:0!important;box-shadow:0 14px 50px #000d!important}
+  .nw-frame{position:fixed;pointer-events:none;z-index:2;border-radius:18px;border:11px solid #1e1209;box-shadow:inset 0 0 0 1.5px #c9a24aaa,0 0 0 1.5px #c9a24acc,inset 0 10px 14px -8px #000c,inset 0 -10px 14px -8px #000c;display:none}
+  .ov.show>.nw-frame{display:block}
+  .nw-frame i{position:absolute;width:46px;height:46px;background:${cu} center/contain no-repeat;filter:drop-shadow(0 1px 1px #000)}
+  .nw-frame i:nth-child(1){left:-9px;top:-9px}.nw-frame i:nth-child(2){right:-9px;top:-9px;transform:scaleX(-1)}.nw-frame i:nth-child(3){left:-9px;bottom:-9px;transform:scaleY(-1)}.nw-frame i:nth-child(4){right:-9px;bottom:-9px;transform:scale(-1,-1)}
+  .ov .sheet{padding:30px 24px 26px!important}`;document.head.appendChild(st);
+  /* skóra jako tło (bez ornamentów, te są na ramce) */
+  const place=(ov)=>{const sh=ov.querySelector(':scope>.sheet');if(!sh)return;let f=ov.querySelector(':scope>.nw-frame');if(!f){f=document.createElement('div');f.className='nw-frame';f.innerHTML='<i></i><i></i><i></i><i></i>';ov.appendChild(f);new ResizeObserver(()=>place(ov)).observe(sh)}
+    const r=sh.getBoundingClientRect();if(!r.width){f.style.display='none';return}f.style.display='';Object.assign(f.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'})};
+  const all=()=>document.querySelectorAll('.ov').forEach(ov=>{if(ov.id==='kuPlay')return;place(ov)});
+  all();new MutationObserver(ms=>{for(const m of ms){const t=m.target;if(t.classList&&t.classList.contains('ov'))place(t);else if(t.nodeType===1&&t.parentElement&&t.parentElement.classList.contains('ov'))place(t.parentElement)}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class','style'],childList:true});
+  addEventListener('resize',all)}
