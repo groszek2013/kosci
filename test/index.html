@@ -4855,6 +4855,40 @@ document.querySelectorAll('#modes .btn,#loanBtn').forEach(b=>{if(b.querySelector
   all();new MutationObserver(ms=>{for(const m of ms){const t=m.target;if(t.classList&&t.classList.contains('ov'))place(t);else if(t.nodeType===1&&t.parentElement&&t.parentElement.classList.contains('ov'))place(t.parentElement)}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class','style'],childList:true});
   addEventListener('resize',all)}
 
+/* ================= STOJAK NA NARZĘDZIA: naprawa, żelazne i stalowe narzędzia ================= */
+var TT_MAX=[10,20,30],TT_NAME=['Zwykł','Żelazn','Stalow'],TT_FEM={wedka:1,dymiarka:1};
+var TT_COST={fix:{zelazo:1,wegiel:1},1:{zelazo:3,drewno:2},2:{stal:2,zelazo:1,drewno:2}};
+function ttTier(k){const s=trS();s.ttier=s.ttier||{};return s.tools[k]>0?(s.ttier[k]||0):0}
+function ttMax(k){return TT_MAX[ttTier(k)]}
+function ttName(k,t){t=t==null?ttTier(k):t;const n=TR_TOOLS[k].name;return t?`${TT_NAME[t]}${TT_FEM[k]?'a':'y'} ${n.toLowerCase()}`:n}
+const ttCan=c=>Object.entries(c).every(([m,n])=>trHave(m)>=n),ttPay=c=>{for(const [m,n] of Object.entries(c))for(let i=0;i<n;i++)trTake(m)};
+/* wyprawa zapamiętuje poziom narzędzia; łup +1 (żelazne) albo +2 (stalowe) do każdego surowca */
+{const _g=trGo;trGo=function(k){const p=TR_PLACES[k],t=p&&p.tool?ttTier(p.tool):0;_g(k);const s=trS();if(s.exp&&s.exp.p===k&&!s.exp.bare&&t)s.exp.tier=t;if(p&&p.tool&&!(s.tools[p.tool]>0)&&s.ttier)delete s.ttier[p.tool];saveGame()}}
+{const _c=trClaim;trClaim=function(){const s=trS(),e=s.exp?Object.assign({},s.exp):null;_c();if(!e||s.exp||!e.tier)return;const p=TR_PLACES[e.p];if(!p||!p.loot)return;for(const m of Object.keys(p.loot))trAdd(m,e.tier);saveGame();setTimeout(()=>toast(`${e.tier===2?'Stalowe':'Żelazne'} narzędzie: +${e.tier} do każdego surowca.`),1400)}}
+{const st=document.createElement('style');st.textContent='.nw-act{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 0 0;margin-top:8px;border-top:1px solid #e9c87322}.nw-act b{font:800 14px "Alegreya Sans";color:#f6ead0}.nw-act small{display:block;font:600 12px "Alegreya Sans";color:#cdbb98}.nw-act .nw-cost{margin-top:4px}.nw-act .btn{margin:0!important;min-width:86px;width:auto!important;padding:8px 12px;min-height:40px}';document.head.appendChild(st)}
+function stSheet(note){const o=trOv(),sh=o.querySelector('.sheet'),s=trS();
+  const costRow=c=>`<div class="nw-cost" style="justify-content:flex-start">${Object.entries(c).map(([m,n])=>`<span class="${trHave(m)>=n?'':'no'}">${matIco(m)}${n}</span>`).join('')}</div>`;
+  const card=k=>{const t=ttTier(k),d=s.tools[k]||0,mx=TT_MAX[t];
+    const row=(lab,sub,c,attr)=>`<div class="nw-act"><div><b>${lab}</b>${sub?`<small>${sub}</small>`:''}${costRow(c)}</div><button type="button" class="btn ${ttCan(c)?'p':''}" ${attr} ${ttCan(c)?'':'disabled'}>${attr.startsWith('data-fix')?'Napraw':'Wykuj'}</button></div>`;
+    const acts=[];if(d>0&&d<mx)acts.push(row(`Naprawa do ${mx} wypraw`,'',TT_COST.fix,`data-fix="${k}"`));
+    for(const nt of [1,2])if(nt>t)acts.push(row(ttName(k,nt),`${TT_MAX[nt]} wypraw · łup +${nt}`,TT_COST[nt],`data-up="${k}" data-t="${nt}"`));
+    return `<div class="nw-opp"><div class="nw-tl${d?'':' none'}" style="background:none;border:0;padding:0">${trToolIco(k)}<div style="flex:1"><b style="font-size:16px">${d?ttName(k):TR_TOOLS[k].name}</b><small>${d?`zostało ${d} z ${mx} wypraw${t?` · łup +${t}`:''}`:'brak (zwykłe kupisz na Targu albo wykuj tutaj)'}</small><div class="nw-prog"><i style="width:${d/mx*100}%"></i></div></div></div>
+      ${acts.length?acts.join(''):'<p class="nw-note">Najlepsze narzędzie, w pełni sprawne.</p>'}</div>`};
+  sh.innerHTML=`<div class="nw">${nwHd(trToolIco('toporek').replace('<svg','<svg class="mi" style="color:#d8c8a8;fill:currentColor"'),'Stojak na narzędzia','Naprawiasz tu narzędzia i wykuwasz lepsze. Żelazne i stalowe dłużej służą i przynoszą więcej z każdej wyprawy.')}
+    ${note?nwSt(note,'good'):''}<div class="nw-card"><h4>Masz w zapasach</h4><div class="nw-grid">${['drewno','wegiel','zelazo','stal'].map(m=>nwMat(m,trHave(m))).join('')}</div></div>
+    ${Object.keys(TR_TOOLS).map(card).join('')}<button type="button" class="btn nw-back" data-a="close">Wróć do Kuźni</button></div>`;
+  sh.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>{const k=b.dataset.fix;if(!ttCan(TT_COST.fix)||!(s.tools[k]>0))return;ttPay(TT_COST.fix);s.tools[k]=ttMax(k);saveGame();try{coinSfx(2);vibe(20)}catch(e){}stSheet(`${ttName(k)}: naprawiony, ${ttMax(k)} wypraw.`)});
+  sh.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const k=b.dataset.up,t=+b.dataset.t;if(!ttCan(TT_COST[t]))return;ttPay(TT_COST[t]);s.ttier=s.ttier||{};s.tools[k]=TT_MAX[t];s.ttier[k]=t;saveGame();try{coinSfx(4);vibe(30)}catch(e){}stSheet(`Wykute: ${ttName(k)}. Służy ${TT_MAX[t]} wypraw.`)});
+  sh.querySelector('[data-a=close]').onclick=()=>o.classList.remove('show');o.classList.add('show')}
+{const _ft=forgeTap;forgeTap=function(k){if(k==='stojak')return stSheet();return _ft(k)}}
+if(typeof KUZ_SPOTS!=='undefined'&&KUZ_SPOTS.stojak)KUZ_SPOTS.stojak.sub='Naprawa i lepsze narzędzia';
+/* zużycie w oknie miejsca i w skrzyni według poziomu narzędzia */
+{const _ts=trSheet;trSheet=function(k){_ts(k);const p=TR_PLACES[k];if(!p||p.opp||!p.loot)return;const t=ttTier(p.tool),d=trS().tools[p.tool]||0;if(!d)return;
+  const tiles=document.querySelectorAll('#trOv .nw-card .nw-grid');if(tiles[1]){const last=tiles[1].lastElementChild;if(last)last.outerHTML=nwTile(nwTool(p.tool),`${d}/${TT_MAX[t]}`,ttName(p.tool)+': zostało')}
+  if(t&&tiles[0])tiles[0].innerHTML=Object.entries(p.loot).map(([m,[a,b]])=>nwMat(m,`${a+t}–${b+t}`,'out')).join('')}}
+{const _r=shopRender;shopRender=function(note){_r(note);if(shopMode!=='chest'||shopTab!=='inv')return;const s=trS();const box=$('#shopList .nw-tools');if(!box)return;
+  box.innerHTML=Object.entries(TR_TOOLS).map(([k,t])=>{const d=s.tools[k]||0,mx=ttMax(k);return `<div class="nw-tl${d?'':' none'}">${trToolIco(k)}<div style="flex:1"><b>${d?ttName(k):t.name}</b><small>${d?`zostało ${d} z ${mx} wypraw`:'brak, kupisz na Targu'}</small><div class="nw-prog"><i style="width:${d/mx*100}%"></i></div></div></div>`}).join('')}}
+
 }
 </script>
 </body>
