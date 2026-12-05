@@ -66,3 +66,4 @@ Część starych testów (k3online, k3tourn) klika przyciski, których już nie 
 - Mecze rankingowe i sezony, limit wagi online.
 - Dokument projektowy (rzemiosło, wyprawy, ranking): https://claude.ai/artifact/A17MqmQo8FVTLQiXFjkTPu
 - Model kuźni: CGTrader „Blacksmith Free Set”, zdecymowany skryptami z `src/model-tools/` (oryginalnego pliku nie trzymamy w repo).
+- Modele minigry stolarza (kuc/model/st/*.glb): Poly Haven, CC0 (handsaw_wood, hand_plane_no4, bench_vice_01, wooden_hammer_01, wooden_bucket_01), pobrane z kopii na GitHubie (media.githubusercontent.com, bo polyhaven.com blokuje proxy), tekstury zmniejszone `src/model-tools/ph_glb.py`. Wczytywane przez kuc/model/GLTFLoader.js (three.js r128, MIT).
