@@ -1,5 +1,5 @@
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='2.11';
+const VERSION='2.12';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -66,7 +66,17 @@ const SPECIAL={
   kupiec:{name:'Kość kupca',desc:'Piątka wypada prawie dwa razy częściej.',w:W6([1,1,1,1,1.9,1]),price:260,c:['#f2c46a','#c9902e','#7a5414'],p:['#2a1606','#0a0502']},
   krol:{name:'Kość królewska',desc:'Częściej jedynki i piątki.',w:W6([1.6,1,1,1,1.45,1]),price:650,c:['#a07ad0','#5e3a8e','#2c1648'],p:['#ffe08a','#b8892e']},
   hazard:{name:'Kość hazardzisty',desc:'Dużo jedynek, ale piątka nie wypada nigdy.',w:W6([2,1,1,1,0,1]),price:700,c:['#9fb4c8','#58708a','#2a3a4c'],p:['#ffffff','#c8d4e0']},
-  szczesc:{name:'Kość szczęściarza',desc:'Jedynka wypada prawie dwa razy częściej.',w:W6([1.9,1,1,1,1.15,1]),price:800,c:['#8fd08a','#3f8a3a','#1a4a18'],p:['#ffe08a','#b8892e']}
+  szczesc:{name:'Kość szczęściarza',desc:'Jedynka wypada prawie dwa razy częściej.',w:W6([1.9,1,1,1,1.15,1]),price:800,c:['#8fd08a','#3f8a3a','#1a4a18'],p:['#ffe08a','#b8892e']},
+  drwal:{name:'Kość drwala',desc:'Dwójka i trójka wypadają częściej. Dobra do trójek.',w:W6([1,1.5,1.5,1,1,1]),price:120,c:['#c89a62','#8a5e30','#4a2e12'],p:['#f3e6c8','#bfa77a']},
+  pszczel:{name:'Kość pszczelarza',desc:'Piątka wypada częściej, szóstka rzadziej.',w:W6([1,1,1,1,1.5,.7]),price:140,c:['#f6d36a','#d39a22','#7a5208'],p:['#2a1606','#0a0502']},
+  rybak:{name:'Kość rybaka',desc:'Parzyste oczka wypadają częściej.',w:W6([1,1.3,1,1.3,1,1.3]),price:120,c:['#9cc8d8','#4f8aa0','#1e4656'],p:['#f4f8fa','#b8ccd4']},
+  gornik:{name:'Kość górnika',desc:'Czwórka wypada ponad dwa razy częściej. Trzy czwórki to 400 punktów.',w:W6([1,1,1,2.2,1,1]),price:130,c:['#8a8478','#5a554c','#2a2722'],p:['#f0c060','#a8761c']},
+  parobek:{name:'Kość parobka',desc:'Trójka wypada prawie dwa razy częściej, jedynka rzadziej.',w:W6([.8,1,1.9,1,1,1]),price:120,c:['#e2cf8a','#b39a4a','#6a5520'],p:['#3a5a1a','#1a2a08']},
+  mnich:{name:'Kość mnicha',desc:'Jedynka, trójka i piątka wypadają częściej.',w:W6([1.3,1,1.3,1,1.3,1]),price:240,c:['#7a5a3a','#4e3620','#24160a'],p:['#f3e6c8','#c8b48a']},
+  zboj:{name:'Kość zbójnika',desc:'Jedynka nie wypada nigdy, ale piątka i szóstka dużo częściej.',w:W6([0,1,1,1,2.2,2.2]),price:230,c:['#5a6a3a','#36421e','#161c0a'],p:['#e8d8a8','#a8945e']},
+  najem:{name:'Kość najemnika',desc:'Piątka i szóstka wypadają częściej.',w:W6([1,1,1,1,1.4,1.6]),price:220,c:['#a83a2a','#6e1e14','#320a06'],p:['#e8e8ec','#9a9aa4']},
+  rycerz:{name:'Kość rycerza',desc:'Jedynka i szóstka wypadają częściej.',w:W6([1.6,1,1,1,1.2,1.6]),price:700,c:['#dfe4ea','#9aa4b0','#4a525c'],p:['#8a1c1c','#3d0606']},
+  upior:{name:'Kość upiora',desc:'Jedynka wypada często, a dwójka nie wypada nigdy.',w:W6([1.3,0,1,1,1,1]),price:750,c:['#c8d4cc','#7e9086','#2e3a34'],p:['#1a2420','#000000']}
 };
 const PIPS={1:[[64,64]],2:[[38,38],[90,90]],3:[[37,37],[64,64],[91,91]],4:[[39,39],[89,39],[39,89],[89,89]],5:[[38,38],[90,38],[64,64],[38,90],[90,90]],6:[[40,36],[88,36],[40,64],[88,64],[40,92],[88,92]]};
 const texCache={};
@@ -399,7 +409,7 @@ function setFor(p){
   let skin='ivory',spec=[];
   if(MODE==='online'){skin=(ON&&ON.players[p]&&SKINS[ON.players[p].skin])?ON.players[p].skin:'ivory'}
   else if(MODE==='ai'&&p===1){skin='bone';if(S&&S.diff==='hard')spec=['szczesc','szczesc','szczesc']}
-  else{skin=(typeof XSKIN_TRY!=='undefined'&&XSKIN_TRY)||SAVE.skin||'ivory';if(MODE==='ai')spec=(SAVE.set||[]).filter(id=>SPECIAL[id]&&SAVE.owned.spec[id]).slice(0,3)}
+  else{skin=(typeof XSKIN_TRY!=='undefined'&&XSKIN_TRY)||SAVE.skin||'ivory';if(MODE==='ai'){const sl=slotsGet();return sl.map(id=>id&&SPECIAL[id]&&SAVE.owned.spec&&SAVE.owned.spec[id]?{style:id,w:SPECIAL[id].w}:{style:skin,w:UNI})}}
   return [0,1,2,3,4,5].map(i=>i<spec.length?{style:spec[i],w:SPECIAL[spec[i]].w}:{style:skin,w:UNI});
 }
 function applySetFor(p){const s=setFor(p);D.forEach((d,i)=>{d.w=s[i].w;applyStyle(d,s[i].style)})}
@@ -902,6 +912,16 @@ function preview(kind,id){
   else c=cvs(120,90,(g)=>{const t=tableC(TABLES[id]);g.drawImage(t,0,0,t.width/2,t.height*.375,0,0,120,90)});
   return prevCache[k]=c.toDataURL('image/jpeg',.8);
 }
+/* zestaw: 6 miejsc na stole; '' = kość we wzorze, inaczej id kości specjalnej (najwyżej 3). SAVE.set = same specjalne, dla zgodności */
+var SET_MAX=3,slotSel=null;
+function slotsGet(){const set=(SAVE.set||[]).filter(id=>SPECIAL[id]);let sl=Array.isArray(SAVE.slots)&&SAVE.slots.length===6?SAVE.slots.map(x=>x||''):['','','','','',''];
+  sl=sl.map(id=>set.includes(id)?id:'');sl=sl.map((id,i)=>sl.indexOf(id)===i?id:'');for(const id of set)if(!sl.includes(id)){const i=sl.indexOf('');if(i>=0)sl[i]=id}
+  SAVE.slots=sl;return sl}
+function slotPut(i,id){const sl=slotsGet();if(id){const j=sl.indexOf(id);if(j>=0)sl[j]='';if(!sl[i]&&sl.filter(Boolean).length>=SET_MAX)return false}sl[i]=id||'';SAVE.slots=sl;SAVE.set=sl.filter(Boolean);return true}
+function slotsBar(){const sl=slotsGet();
+  return `<div class="slots" role="group" aria-label="Twój zestaw na stole"><b>Twój zestaw na stole</b><div class="slots-row">${sl.map((id,i)=>`<button type="button" data-slot="${i}" class="${slotSel===i?'sel':''}" aria-pressed="${slotSel===i}" aria-label="Miejsce ${i+1}: ${id?SPECIAL[id].name:'kość we wzorze'}"><img src="${id?preview('spec',id):preview('skin',SAVE.skin||'ivory')}" alt=""><em>${i+1}</em></button>`).join('')}</div>
+  <small>${slotSel===null?`Stuknij miejsce, a potem wybierz dla niego kość z listy. Kości specjalnych możesz mieć najwyżej ${SET_MAX}, reszta jest we wzorze.`:`Miejsce ${slotSel+1}: wybierz kość z listy poniżej.`}</small>
+  ${slotSel!==null&&sl[slotSel]?`<button type="button" class="btn" data-slotclr="1">Włóż tu kość we wzorze</button>`:''}</div>`}
 function owned(kind,id){return !!(SAVE.owned[kind]&&SAVE.owned[kind][id])}
 function equipped(kind,id){return kind==='skin'?SAVE.skin===id:kind==='board'?SAVE.board===id:kind==='table'?SAVE.table===id:(SAVE.set||[]).includes(id)}
 function probBars(w){return '<div class="bars">'+w.map((p,i)=>`<span title="${i+1}: ${(p*100).toFixed(0)}%"><i style="height:${Math.round(p/0.4*100)}%"></i><em>${i+1}</em></span>`).join('')+'</div>'}
@@ -919,10 +939,15 @@ function shopRender(note){
     let btn;
     if(!chest){btn=own?`<button type="button" class="btn" disabled>${eq?'Masz, założone':'Masz w skrzyni'}</button>`:`<button type="button" class="btn s" data-buy="${id}" ${SAVE.gr<it.price?'disabled':''}>Kup za ${fmtGr(it.price)}</button>`}
     else if(!own)btn=`<button type="button" class="btn s" data-buy="${id}" ${SAVE.gr<it.price?'disabled':''}>Kup za ${fmtGr(it.price)}</button>`;
+    else if(shopTab==='spec'&&slotSel!==null)btn=slotsGet()[slotSel]===id?`<button type="button" class="btn" disabled>Na miejscu ${slotSel+1}</button>`:`<button type="button" class="btn p" data-slotput="${id}">Włóż na miejsce ${slotSel+1}</button>`;
     else if(shopTab==='spec')btn=`<button type="button" class="btn ${eq?'p':''}" data-eq="${id}">${eq?'W zestawie (zdejmij)':'Dodaj do zestawu'}</button>`;
     else btn=eq?`<button type="button" class="btn" disabled>Założone</button>`:`<button type="button" class="btn p" data-eq="${id}">Załóż</button>`;
     return `<div class="item"><img src="${preview(shopTab,id)}" alt=""><div class="info"><b>${it.name}</b>${it.desc?`<small>${it.desc}</small>`:''}${shopTab==='spec'?probBars(it.w):''}${btn}</div></div>`;
   }).join('');
+  if(chest&&shopTab==='spec'){$('#shopList').insertAdjacentHTML('afterbegin',slotsBar());
+    $('#shopList').querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{const i=+b.dataset.slot;slotSel=slotSel===i?null:i;shopRender()});
+    const c=$('#shopList').querySelector('[data-slotclr]');if(c)c.onclick=()=>{slotPut(slotSel,'');saveGame();applyIdleDice();shopRender()};
+    $('#shopList').querySelectorAll('[data-slotput]').forEach(b=>b.onclick=()=>{const id=b.dataset.slotput,n=slotSel;if(!slotPut(n,id)){saveGame();return shopRender(`Masz już ${SET_MAX} kości specjalne w zestawie. Najpierw zamień którąś na kość we wzorze.`)}slotSel=null;saveGame();applyIdleDice();shopRender(`${SPECIAL[id].name} leży teraz na miejscu ${n+1}.`)})}
   $('#shopList').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(shopTab,b.dataset.buy));
   $('#shopList').querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>equip(shopTab,b.dataset.eq));
 }
@@ -936,11 +961,11 @@ function equip(kind,id,note){
   if(kind==='skin')SAVE.skin=id;
   else if(kind==='board'){SAVE.board=id;applyBoard(id)}
   else if(kind==='table'){SAVE.table=id;applyTable(id)}
-  else{const s=SAVE.set||[];const i=s.indexOf(id);if(i>=0)s.splice(i,1);else{if(s.length>=3){saveGame();return shopRender('Masz już 3 kości specjalne w zestawie. Najpierw zdejmij jedną.')}s.push(id)}SAVE.set=s}
+  else{const s=SAVE.set||[];const i=s.indexOf(id);if(i>=0)s.splice(i,1);else{if(s.length>=3){saveGame();return shopRender('Masz już 3 kości specjalne w zestawie. Najpierw zdejmij jedną.')}s.push(id)}SAVE.set=s;slotsGet()}
   saveGame();if(kind==='skin'||kind==='spec')applyIdleDice();shopRender(note);
 }
 function applyIdleDice(){if(!S||S.phase==='start'||S.phase==='over')applySetFor(0)}
-$('#chestBtn').addEventListener('click',()=>{shopMode='chest';shopRender();$('#shop').classList.add('show')});
+$('#chestBtn').addEventListener('click',()=>{shopMode='chest';slotSel=null;shopRender();$('#shop').classList.add('show')});
 $('#shopBtn').addEventListener('click',()=>{shopMode='buy';shopRender();$('#shop').classList.add('show')});
 $('#closeShop').addEventListener('click',()=>{$('#shop').classList.remove('show');walletRender()});
 

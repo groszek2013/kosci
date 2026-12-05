@@ -14,7 +14,7 @@ Odpowiadaj zawsze po polsku.
 1. Źródła są w `src/`: moduły `k3d_*.js`, szablon `k3d_template.html`, `parts/`.
 2. `python3 src/build.py` skleja moduły w `index.html` i robi `en.html` (słownik `src/i18n/en_dict.py`, słownik `D`).
    `src/i18n/missing.json` po budowie powinien zawierać tylko „Język / Language”. Brakujące tłumaczenia dopisuj do `en_dict.py` (`D.update({...})`).
-   Tłumacz potrzebuje node oraz npm `acorn` i `acorn-walk` (ścieżka na górze `translate.py`).
+   Tłumacz potrzebuje node oraz npm `acorn` i `acorn-walk` (ścieżka na górze `translate.py`, `/opt/npm-tools/node_modules`; w kontenerze Claude są w `/opt/node-tools/node_modules`, wystarczy dowiązanie).
 3. Podbij `VERSION` w `src/k3d_game.js` i `V='kosci-vX.XX'` w `sw.js` (service worker, PWA).
 4. Commit z dopiskiem Co-Authored-By, push. Strona odświeża się po ok. minucie.
 
@@ -32,12 +32,14 @@ Kolejność modułów: game, paint, village, extra, tourn, tavern, market, hall,
 Najważniejsze: `trail.py` (szlak), `kuz2.py` (kuźnia), `forge.py` (kucie), `inn_top.py`, `troph.py`.
 Część starych testów (k3online, k3tourn) klika przyciski, których już nie ma: to nie są błędy gry.
 
-## Co jest w grze (wersja 2.11)
+## Co jest w grze (wersja 2.12)
 - Wioska z malowanymi scenami: Karczma (gra z karczmarzem, zakłady do 50/200/500 gr), Targ (wzory, plansze, stoły, narzędzia; kości specjalne już NIE są sprzedawane), Ratusz (turniej, osiągnięcia), Zajazd (ranking top 5 na pergaminach, gra online), Twoja chata (skrzynia, konto, kot), Tablica (wieści, zadania, nagrody), Kuźnia.
 - Szlak (`k3d_trail.js`): mapa, wyprawy na czas (las, kopalnia, kamieniołom, jezioro, pasieka), siły (max 100, +10/h), narzędzia z trwałością, jedzenie w karczmie, surowa ryba i miód psują się po 48 h. Miejsca „Wkrótce”: puszcza, sztolnia, pole, obóz, klasztor, ruiny.
 - Kuźnia: mielerz (1 drewno → 1 węgiel), dymarka (1 ruda + 1 węgiel → 1 żelazo), palenisko (1 żelazo + 1 węgiel → 1 stal). Czas = baza + za sztukę, do 50 sztuk naraz, żywy licznik.
 - Kowadło: minigra 3D kucia (`kuc/kucie.html` w iframe; miech, kowadło, hartowanie). Wynik: nieudane / zwykła / dobra / mistrzowska robota. Każda kość ma swój wygląd, jakość dokłada wykończenie.
-- Schematy: na start tylko Kość kowala. Pozostałe 7 (krzywa, pielgrzyma, diabła, kupca, królewska, hazardzisty, szczęściarza) mają zdobywać się WYŁĄCZNIE od przeciwników na szlaku (jeszcze ich nie ma). Drop z wypraw jest w kodzie, ale wyłączony (`SCH_DROP=0`). Schematów nie sprzedajemy.
+- Schematy: na start tylko Kość kowala. Pozostałe 17 mają zdobywać się WYŁĄCZNIE od przeciwników na szlaku (jeszcze ich nie ma). Drop z wypraw jest w kodzie, ale wyłączony (`SCH_DROP=0`). Schematów nie sprzedajemy.
+  Poziomy (`r` w `SCHEM`, `k3d_trail.js`): Zwykła (pergamin) – kowala, krzywa, pielgrzyma, drwala, pszczelarza, rybaka, górnika, parobka; Rzadka (granat) – diabła, kupca, mnicha, zbójnika, najemnika; Legendarna (złoto) – królewska, hazardzisty, szczęściarza, rycerza, upiora. `at` = miejsce na szlaku, z którego przeciwnika ma wypadać. Bonusy kości = wagi oczek w `SPECIAL` (`k3d_game.js`).
+- Zestaw (2.12): w skrzyni, zakładka Kości specjalne, pasek 6 miejsc na stole. Stuknij miejsce i wybierz kość. `SAVE.slots` (6 pozycji, '' = kość we wzorze), `SAVE.set` = same specjalne (najwyżej 3, `SET_MAX`). Z jednego kucia jest jedna kość.
 - Trofea na półce w skrzyni: Mikołajki 1–3 miejsce, puchary turniejowe, Statuetka V.I.P.
 - Prezent VIP od Siemowita (1000 gr, wzór „Przyjaciel karczmy”, Statuetka V.I.P.) dla nicków Piotrek i Staszko. Podgląd: `?vip=podglad`.
 - „Twoja kolej!”: plansza, dźwięk, wibracja, świecący przycisk rzutu.

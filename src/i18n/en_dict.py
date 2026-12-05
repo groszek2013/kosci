@@ -926,3 +926,20 @@ D.update({"Wykuta w Twojej kuźni, polerowana stal w złotej ramce. Jedynka i pi
 D.update({"Dla wyjątkowego gościa karczmy:":"For a very special guest of the tavern:","Dzięki, Siemowicie!":"Thanks, Siemowit!","Prezent VIP od Siemowita, właściciela karczmy.":"A VIP gift from Siemowit, owner of the tavern.","To tylko podgląd: nic nie zostało zapisane.":"Preview only: nothing was saved.","Tych rzeczy nie kupisz na Targu. Wzór założysz w Skrzyni, a kielich stoi już na półce z trofeami.":"You can't buy these at the Market. Wear the pattern from the Chest; the chalice is already on your trophy shelf.","Wzór kości „Przyjaciel karczmy”":"Dice pattern “Friend of the Tavern”","Właściciel karczmy zostawił coś specjalnie dla Ciebie.":"The tavern owner left something just for you.","Założono wzór „Przyjaciel karczmy”.":"Pattern “Friend of the Tavern” equipped.","Załóż wzór od razu":"Wear the pattern now","Przyjaciel karczmy":"Friend of the Tavern","Kielich od Siemowita":"Siemowit's Chalice","Prezent od Siemowita":"A gift from Siemowit","Trofeum „Kielich od Siemowita”":"Trophy “Siemowit's Chalice”","Podgląd: otwórz i zobacz, co dostaną gracze.":"Preview: open it and see what players will get."})
 D.update({"Statuetka V.I.P.":"V.I.P. Statuette","Prezent od Siemowita, właściciela karczmy, dla wyjątkowego gościa.":"A gift from Siemowit, owner of the tavern, for a very special guest.","Trofeum „Statuetka V.I.P.”":"Trophy “V.I.P. Statuette”","Tych rzeczy nie kupisz na Targu. Wzór założysz w Skrzyni, a statuetka stoi już na półce z trofeami.":"You can't buy these at the Market. Wear the pattern from the Chest; the statuette is already on your trophy shelf."})
 D.update({'Twoja':'Your','kolej!':'turn!','twoja kolej!':'your turn!','🎲 Twoja kolej!':'🎲 Your turn!'})
+D.update({"Zwykła":"Common","Rzadka":"Rare","Legendarna":"Legendary",
+ "Kość drwala":"Woodcutter's die","Kość górnika":"Miner's die","Kość mnicha":"Monk's die","Kość najemnika":"Mercenary's die","Kość parobka":"Farmhand's die","Kość pszczelarza":"Beekeeper's die","Kość rybaka":"Fisherman's die","Kość rycerza":"Knight's die","Kość upiora":"Wraith's die","Kość zbójnika":"Bandit's die",
+ "Czwórka wypada ponad dwa razy częściej. Trzy czwórki to 400 punktów.":"Fours come up more than twice as often. Three fours score 400.",
+ "Dwójka i trójka wypadają częściej. Dobra do trójek.":"Twos and threes come up more often. Good for triples.",
+ "Jedynka i szóstka wypadają częściej.":"Ones and sixes come up more often.",
+ "Jedynka nie wypada nigdy, ale piątka i szóstka dużo częściej.":"Never rolls a one, but fives and sixes come up much more often.",
+ "Jedynka wypada często, a dwójka nie wypada nigdy.":"Ones come up often and twos never.",
+ "Jedynka, trójka i piątka wypadają częściej.":"Ones, threes and fives come up more often.",
+ "Parzyste oczka wypadają częściej.":"Even numbers come up more often.",
+ "Piątka i szóstka wypadają częściej.":"Fives and sixes come up more often.",
+ "Piątka wypada częściej, szóstka rzadziej.":"Fives come up more often, sixes less often.",
+ "Trójka wypada prawie dwa razy częściej, jedynka rzadziej.":"Threes come up almost twice as often, ones less often.",
+ ": wybierz kość z listy poniżej.":": pick a die from the list below.",
+ "Stuknij miejsce, a potem wybierz dla niego kość z listy. Kości specjalnych możesz mieć najwyżej":"Tap a slot, then pick a die for it from the list. You can have at most this many special dice:",
+ "Twój zestaw na stole":"Your set on the table","Włóż na miejsce":"Put in slot","Włóż tu kość we wzorze":"Put a pattern die here",
+ "Masz już":"You already have","kości specjalne w zestawie. Najpierw zamień którąś na kość we wzorze.":"special dice in your set. Swap one for a pattern die first.",
+ "kość we wzorze":"pattern die","leży teraz na miejscu":"now sits in slot"})

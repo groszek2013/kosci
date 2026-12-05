@@ -216,9 +216,16 @@ function forgeTap(k){
 function fgDone(){const J=fgJobs();return Object.values(J).some(j=>trNow()>=j.t1)}
 
 /* ================= KOWADŁO: kucie kości według schematów ================= */
-var SCHEM={kowal:{name:'Kość kowala',need:{stal:2,wegiel:2},start:1,desc:'Jedynka i piątka wypadają częściej.'},
-  krzywa:{need:{stal:2,wegiel:2}},pielgrzym:{need:{stal:2,wegiel:3}},diabel:{need:{stal:3,zelazo:2}},kupiec:{need:{stal:3,zelazo:2,wegiel:2}},
-  krol:{need:{stal:6,zelazo:4}},hazard:{need:{stal:6,zelazo:4,kosc:4}},szczesc:{need:{stal:8,zelazo:4,kosc:6}}};
+var SCHEM={kowal:{name:'Kość kowala',need:{stal:2,wegiel:2},start:1,r:0,desc:'Jedynka i piątka wypadają częściej.'},
+  /* r: 0 = zwykła, 1 = rzadka, 2 = legendarna; at: skąd wypada (przeciwnicy na szlaku, wkrótce) */
+  krzywa:{need:{stal:2,wegiel:2},r:0},pielgrzym:{need:{stal:2,wegiel:3},r:0},
+  drwal:{need:{stal:2,wegiel:2,drewno:4},r:0,at:'puszcza'},pszczel:{need:{stal:2,wegiel:2,miod:2},r:0,at:'pasieka'},rybak:{need:{stal:2,wegiel:2,ryba:2},r:0,at:'jezioro'},
+  gornik:{need:{stal:2,zelazo:1,ruda:3},r:0,at:'sztolnia'},parobek:{need:{stal:2,wegiel:2,kamien:3},r:0,at:'pole'},
+  diabel:{need:{stal:3,zelazo:2},r:1},kupiec:{need:{stal:3,zelazo:2,wegiel:2},r:1},
+  mnich:{need:{stal:3,zelazo:2,wegiel:2},r:1,at:'klasztor'},zboj:{need:{stal:3,zelazo:3},r:1,at:'oboz'},najem:{need:{stal:4,zelazo:3},r:1,at:'oboz'},
+  krol:{need:{stal:6,zelazo:4},r:2},hazard:{need:{stal:6,zelazo:4,kosc:4},r:2},szczesc:{need:{stal:8,zelazo:4,kosc:6},r:2},
+  rycerz:{need:{stal:7,zelazo:4,kamien:4},r:2,at:'ruiny'},upior:{need:{stal:8,zelazo:4,kosc:6},r:2,at:'ruiny'}};
+var SCH_R=['Zwykła','Rzadka','Legendarna'];
 for(const [k,v] of Object.entries(SCHEM))if(!v.name){v.name=SPECIAL[k].name;v.desc=SPECIAL[k].desc}
 var KU_QN=['zwykła robota','dobra robota','mistrzowska robota'];
 for(const k of Object.keys(SCHEM))if(k!=='kowal')[0,1,2].forEach(q=>{const b=SPECIAL[k];SPECIAL[k+'_k'+q]=Object.assign({},b,{name:b.name+', '+KU_QN[q],desc:b.desc+' Wykuta w Twojej kuźni.',gift:1,forge:q+1,base:k})});
@@ -255,13 +262,14 @@ function kuNeed(n){return Object.entries(n).map(([m,c])=>`<span class="${trHave(
 function schSheet(){const o=trOv(),sh=o.querySelector('.sheet'),own=schOwned();
   const ico='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9" r="1.6" fill="currentColor"/><circle cx="15" cy="15" r="1.6" fill="currentColor"/></svg>';
   const n=Object.keys(SCHEM).filter(k=>own[k]).length,N=Object.keys(SCHEM).length;
-  const rows=Object.entries(SCHEM).sort((a,b)=>(own[b[0]]?1:0)-(own[a[0]]?1:0)).map(([k,v])=>own[k]?`<div class="item"><div class="tr-ico">${ico}</div><div class="info"><b>${v.name}</b><small>${v.desc}</small><small>Koszt: ${Object.entries(v.need).map(([m,c])=>`${c} × ${TR_MAT[m]}`).join(' + ')}.</small></div></div>`:`<div class="item locked"><div class="tr-ico">?</div><div class="info"><b>Nieznany schemat</b><small>Rarytas. Zdobędziesz go od przeciwników na szlaku. Wkrótce.</small></div></div>`).join('');
+  const tag=v=>`<em class="sch-tag">${SCH_R[v.r||0]}</em>`;
+  const rows=Object.entries(SCHEM).sort((a,b)=>((own[b[0]]?1:0)-(own[a[0]]?1:0))||((a[1].r||0)-(b[1].r||0))).map(([k,v])=>own[k]?`<div class="item sch-r${v.r||0}"><div class="tr-ico">${ico}</div><div class="info"><b>${v.name}</b>${tag(v)}<small>${v.desc}</small><small>Koszt: ${Object.entries(v.need).map(([m,c])=>`${c} × ${TR_MAT[m]}`).join(' + ')}.</small></div></div>`:`<div class="item locked sch-r${v.r||0}"><div class="tr-ico">?</div><div class="info"><b>Nieznany schemat</b>${tag(v)}<small>Rarytas. Zdobędziesz go od przeciwników na szlaku. Wkrótce.</small></div></div>`).join('');
   sh.innerHTML=`<h2>Schematy</h2><p class="acctmsg">Według schematu kujesz kość przy kowadle. Znalezione: ${n} z ${N}.</p><div class="tr-list">${rows}</div><button type="button" class="btn" data-a="close">Wróć</button>`;
   sh.querySelector('[data-a=close]').onclick=()=>o.classList.remove('show');o.classList.add('show')}
 function kuSheet(k){const o=trOv(),sh=o.querySelector('.sheet'),own=schOwned(),ks=Object.keys(SCHEM).filter(x=>own[x]);k=k||ks[0];const v=SCHEM[k];
   const can=Object.entries(v.need).every(([m,c])=>trHave(m)>=c);
   sh.innerHTML=`<h2>Kowadło</h2><p class="acctmsg">Wybierz schemat, przygotuj materiały i kuj. Im lepiej pójdzie, tym piękniejsza kość. Nieudane kucie niszczy materiały.</p>
-   <div class="fg-have ku-pick">${ks.map(x=>`<button type="button" data-sk="${x}" class="${x===k?'ok':''}" aria-pressed="${x===k}">${SCHEM[x].name}</button>`).join('')}</div>
+   <div class="fg-have ku-pick">${ks.map(x=>`<button type="button" data-sk="${x}" class="sch-b${SCHEM[x].r||0}${x===k?' ok':''}" aria-pressed="${x===k}">${SCHEM[x].name}</button>`).join('')}</div>
    <table class="stats fg-sum"><tr><td>Schemat</td><td>${v.name}</td></tr><tr><td>Działanie</td><td>${v.desc}</td></tr></table>
    <div class="fg-have"><small>Potrzeba:</small>${kuNeed(v.need)}</div>
    ${can?'':`<p class="tr-st">Brakuje materiałów. Stal zrobisz w palenisku, węgiel w mielerzu.</p>`}
