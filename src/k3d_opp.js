@@ -140,10 +140,11 @@ function oppSheet(k,note){const o=trOv(),sh=o.querySelector('.sheet'),p=TR_PLACE
   if(!duel&&!(e&&e.p===k)){h+=`<p class="lbl">Przeciwnicy</p><div class="tr-list">`+OPP[k].map(oo=>{const left=oo.drops.filter(d=>d[0]==='d'?!schOwned()[d.slice(2)]:!s.bsch[d]).length,pity=s.pity[oo.id]||0;
     return `<div class="item opp-it"><div class="info"><b>${oo.name}</b><small>${OPP_D[oo.d].n} · gra kośćmi: ${[...new Set(oo.dice)].map(x=>SPECIAL[x].name.replace(/^Kość /,'')).join(', ')} · wygrane: ${s.wins[oo.id]||0}</small><div class="opp-drops">${oppDrops(oo)}</div>
     <small>${left?`Szansa na schemat po wygranej: ${OPP_D[oo.d].ch/10}%. Licznik pecha: ${pity}/${OPP_PITY}.`:'Masz już wszystkie jego schematy. Zostają rarytas i sakiewka.'}</small>
-    <button type="button" class="btn ${e||s.duel||sil<p.sily?'':'p'}" data-go="${oo.id}" ${e||s.duel||sil<p.sily?'disabled':''}>Wyrusz do: ${oo.name}</button></div></div>`}).join('')+`</div>`;
+    ${KTEST?`<button type="button" class="btn p" data-iw="${oo.id}">Łup od razu (test)</button>`:`<button type="button" class="btn ${e||s.duel||sil<p.sily?'':'p'}" data-go="${oo.id}" ${e||s.duel||sil<p.sily?'disabled':''}>Wyrusz do: ${oo.name}</button>`}</div></div>`}).join('')+`</div>`;
     if(!e&&!s.duel&&sil<p.sily)h+=`<p class="tr-st">Za mało sił. Posil się w karczmie.</p><button type="button" class="btn" data-a="food">Idź do karczmarza</button>`}
   sh.innerHTML=h+'<button type="button" class="btn" data-a="close">Wróć do mapy</button>';
   sh.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>oppGo(k,b.dataset.go));
+  sh.querySelectorAll('[data-iw]').forEach(b=>b.onclick=()=>{const oo=oppFind(b.dataset.iw);delete s.duel;delete s.exp;s.wins[oo.id]=(s.wins[oo.id]||0)+1;const got=oppLoot(k,oo);saveGame();try{walletRender();trLabels()}catch(e){}oppSheet(k,`${oo.name}: ${got.join(', ')}.`);sh.scrollTop=0});
   sh.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='close')return o.classList.remove('show');if(a==='food'){o.classList.remove('show');return trFood()}
     if(a==='stop'){delete s.exp;saveGame();trLabels();return oppSheet(k)}
     if(a==='arrive'){if(!trTimeOk()||trNow()<s.exp.t1)return;s.duel={p:k,o:s.exp.o};delete s.exp;saveGame();trLabels();return oppSheet(k)}
@@ -197,7 +198,9 @@ addEventListener('message',e=>{const d=e.data||{};if(d.type!=='kucie'||!KU.use)r
 HOM_SPOTS.warsztat={r:[.42,.6,.62,.7],a:[.62,.52],icon:'gear',name:'Warsztat',sub:'Plansze i stoły ze schematów'};
 HOM_ICON.saw='<path d="M3 15l12-12 3 3L6 18zM9 9l2 2M12 6l2 2M6 12l2 2M15 15l6 6" fill="none" stroke="currentColor" stroke-width="2"/>';HOM_SPOTS.warsztat.icon='saw';
 {const _ht=homTap;homTap=function(k){if(k==='warsztat'){try{sfxUI()}catch(e){}return wsSheet()}return _ht(k)}}
-function wsSheet(note){const o=trOv(),sh=o.querySelector('.sheet'),s=oppS(),j=s.ws;
+function wsSheet(note){const o=trOv(),sh=o.querySelector('.sheet'),s=oppS();
+  if(KTEST&&s.ws&&trNow()>=s.ws.t1){const k=s.ws.k,kind=btKind(k);SAVE.owned[kind]=SAVE.owned[kind]||{};SAVE.owned[kind][btId(k)]=1;delete s.ws;saveGame();note=`Gotowe od razu: ${BT[k].name}. Leży w skrzyni, załóż ją tam.`}
+  const j=s.ws;
   let h=`<h2>Warsztat</h2><p class="acctmsg">Tu robisz plansze i stoły według schematów od przeciwników na szlaku. Gotowe trafiają do skrzyni.</p>${note?`<p class="tr-st">${note}</p>`:''}`;
   if(j){const it=BT[j.k],left=j.t1-trNow();h+=`<p class="tr-st">Robota: <b>${it.name}</b>. ${left>0?'Gotowe za '+trLeft(left)+'.':'Gotowe!'}</p>${left>0?'':'<button type="button" class="btn p" data-a="take">Odbierz</button>'}`}
   const own=Object.keys(BT).filter(k=>s.bsch[k]).length;h+=`<p class="lbl">Schematy plansz i stołów: ${own} z ${Object.keys(BT).length}</p><div class="tr-list">`;
@@ -218,6 +221,8 @@ var OPPT={sure:KTEST,rare:KTEST}; /* w teście domyślnie pewny łup, wyłączys
 if(KTEST){
   window.__k=src=>eval(src); /* tylko do testów automatycznych */
   for(const f of Object.values(FORGE)){f.base=0;f.per=0}
+  /* piece: wynik od razu, bez odbierania */
+  {const _fg=fgSheet;fgSheet=function(k){const j=fgJobs()[k];if(j){const out=fgOut(k,j);for(const [m,c] of Object.entries(out))trAdd(m,c);delete fgJobs()[k];saveGame();setTimeout(()=>toast('Gotowe od razu: '+Object.entries(out).map(([m,c])=>c+' × '+TR_MAT[m]).join(', ')+'.'),50);try{if(typeof kuzInv==='function')kuzInv()}catch(e){}}return _fg(k)}}
   /* bez limitu groszy i sił */
   const topUp=()=>{try{if(SAVE.gr<999999)SAVE.gr=999999;if(trSily()<TR_MAX)trSetSily(TR_MAX)}catch(e){}};topUp();setInterval(topUp,1000);
   const bar=document.createElement('div');bar.id='ktestBar';bar.innerHTML='<b>TEST</b> · osobny zapis · czas 0 <button type="button">Panel testu</button>';document.body.appendChild(bar);
