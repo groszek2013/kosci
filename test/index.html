@@ -4923,11 +4923,12 @@ for(const [k,[w,d]] of Object.entries(ECO_W)){
 /* Plansza zwycięzcy: schemat za wygrany turniej (stat 'tournWins' idzie przez questTick) */
 {const _qt=questTick;questTick=function(k,n){if(k==='tournWins'){const s=oppS();if(!s.bsch['b:zwyc']){s.bsch['b:zwyc']=1;setTimeout(()=>toast('Za wygrany turniej: schemat Planszy zwycięzcy! Zrobisz ją w Warsztacie stolarza we wsi.',6000),2500)}}return _qt(k,n)}}
 
-/* ================= WARSZTAT STOLARZA: osobny budynek we wsi (dom po lewej, między Kuźnią a Targiem) ================= */
+/* ================= WARSZTAT STOLARZA: przód domu z beczkami w prawym dole wsi (Zajazd na górze tego domu) ================= */
 delete HOM_SPOTS.warsztat;
 BLD_INFO.warsztat={name:'Warsztat stolarza',sub:'Plansze i stoły'};
 PICON.saw='<path d="M3 15l12-12 3 3L6 18zM9 9l2 2M12 6l2 2M6 12l2 2M15 15l6 6" fill="none" stroke="currentColor" stroke-width="2"/>';
-PSPOTS.warsztat={r:[0,.483,.37,.545],a:[.15,.492],icon:'saw'};
+PSPOTS.warsztat={r:[.45,.70,1,.80],a:[.72,.735],icon:'saw'};PSPOTS.poczta.r=[.69,.592,1,.70]; /* przód domu z beczkami (prawy dół), Zajazd zostaje na górze tego domu */
+{const z=document.querySelector('#vPaint .vp-hit[aria-label="Zajazd"]');if(z)z.style.height=(.70-.592)*100+'%'}
 (function wskSpot(){const V=VIL,img=document.querySelector('#vPaint .vp-img');if(!V||!V.paint||!img)return; /* wioska już zbudowana: dołóż strefę i tabliczkę */
   if(img.querySelector('.vp-hit[data-k=warsztat]'))return;const h=document.createElement('button');h.type='button';h.className='vp-hit';h.dataset.k='warsztat';h.setAttribute('aria-label',BLD_INFO.warsztat.name);
   const [x0,y0,x1,y1]=PSPOTS.warsztat.r;Object.assign(h.style,{left:x0*100+'%',top:y0*100+'%',width:(x1-x0)*100+'%',height:(y1-y0)*100+'%'});h.onclick=()=>vTap('warsztat');img.appendChild(h);V.bld.warsztat={anchor:null};
