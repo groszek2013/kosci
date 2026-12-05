@@ -660,3 +660,77 @@ wsSheet=function(note){const o=trOv(),sh=o.querySelector('.sheet'),s=oppS();
   sh.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='close')return o.classList.remove('show');
     if(a==='take'){if(!s.ws||trNow()<s.ws.t1)return;const k=s.ws.k,kind=btKind(k);SAVE.owned[kind]=SAVE.owned[kind]||{};SAVE.owned[kind][btId(k)]=1;delete s.ws;stat('crafted');saveGame();try{coinSfx(4)}catch(e){}wsSheet(`Gotowe: ${BT[k].name}. Leży w skrzyni, załóż ją tam.`)}});
   o.classList.add('show')};
+
+/* ---------- nowa Skrzynia i Targ: zakładki w jednym rzędzie, siatka kart, szczegóły wybranej rzeczy, zestaw na stole ---------- */
+{const st=document.createElement('style');st.textContent=`
+#shop .sheet.shop{padding-top:16px}#shop #shopT{margin:0 0 6px}#shop .purse{display:inline-flex;margin:0 0 10px}
+#shop #shopTabs{display:flex!important;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 0 6px;margin:0 -4px 6px;grid-template-columns:none}#shop #shopTabs::-webkit-scrollbar{display:none}
+#shop #shopTabs button{flex:none;width:auto!important;min-height:38px;padding:0 14px;font-size:14px}
+#shop #shopHint{font-size:13px;color:#cdbb98;margin:4px 0 8px}#shop #shopHint:empty{display:none}#shop #shopNote:empty{display:none}
+.nw-shg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.nw-shg.w2{grid-template-columns:1fr 1fr}
+.nw-it{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:12px;background:#00000040;border:2px solid #8a6a3a33;text-align:center;font:700 12px/1.15 "Alegreya Sans";color:#e9d9b8;cursor:pointer}
+.nw-it img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;box-shadow:0 2px 5px #000a}.nw-shg.w2 .nw-it img{aspect-ratio:1.3}
+.nw-it.on{border-color:#e9c873;background:#e9c87326;box-shadow:0 0 0 2px #e9c87344}.nw-it.r1{border-color:#5b7fd099}.nw-it.r2{border-color:#e2b04acc}.nw-it.on.r1,.nw-it.on.r2{border-color:#e9c873}
+.nw-it .nw-badge2{position:absolute;top:4px;right:4px;padding:1px 6px;border-radius:7px;font:800 10px "Alegreya Sans";background:#3d6a2a;color:#e4f8d0;box-shadow:0 1px 3px #000a}
+.nw-it .nw-price{font:800 12px "Alegreya Sans";color:#e9c873}.nw-it.lockd{opacity:.55}
+.nw-q3{font:800 10px "Alegreya Sans";letter-spacing:.05em;text-transform:uppercase;color:#cdbb98}
+.nw-det{display:flex;gap:12px;align-items:flex-start}.nw-det img{width:84px;height:84px;border-radius:12px;object-fit:cover;box-shadow:0 3px 10px #000b;flex:0 0 auto}.nw-det b{font:800 18px/1.15 "Alegreya Sans";color:#f6ead0}.nw-det p{margin:4px 0 0;font:500 14px/1.3 "Alegreya Sans";color:#e2d2b0}
+.nw-det-act{display:flex;gap:8px;margin-top:10px}.nw-det-act .btn{flex:1;margin:0}
+.nw-bars{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:10px}.nw-bars span{display:flex;flex-direction:column;align-items:center;gap:2px}.nw-bars i{display:block;width:100%;height:34px;border-radius:5px;background:#0006;position:relative;overflow:hidden}.nw-bars i b{position:absolute;left:0;right:0;bottom:0;background:#6aa84f}.nw-bars i b.dn{background:#c0643a}.nw-bars i b.eq{background:#a89a7a}.nw-bars em{font:700 11px "Alegreya Sans";font-style:normal;color:#cdbb98}
+.nw-slots{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.nw-slots button{position:relative;padding:3px;border-radius:10px;background:#00000040;border:2px solid #8a6a3a55}.nw-slots button.sel{border-color:#e9c873;box-shadow:0 0 10px #e9c87388}.nw-slots button.sp{border-color:#8fc46a}
+.nw-slots img{width:100%;aspect-ratio:1;border-radius:7px;display:block}.nw-slots em{position:absolute;left:5px;top:2px;font:800 11px "Alegreya Sans";font-style:normal;color:#fff;text-shadow:0 1px 2px #000}
+.nw-cnt{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font:600 13px "Alegreya Sans";color:#cdbb98}.nw-cnt b{color:#f6ead0}
+#shop #closeShop{background:none;border:0;box-shadow:none;color:#cdbb98}
+`;document.head.appendChild(st)}
+var SHOP_SEL={};
+const nwQual=id=>{const m=/(?:_k|^kowal)(\d)$/.exec(id);return m?KU_Q[+m[1]]:'z Targu'};
+const nwBars=w=>`<div class="nw-q hd" style="grid-template-columns:repeat(6,1fr);margin-top:10px">${[1,2,3,4,5,6].map(x=>`<i>${x}</i>`).join('')}</div><div class="nw-q" style="grid-template-columns:repeat(6,1fr)">${w.map(x=>{const p=Math.round(x*100);return `<i class="${p>=18?'up':p<=15?'dn':''}">${p}%</i>`}).join('')}</div>`;
+{const _prev=shopRender;shopRender=function(note){const T=shopTab;if(!['skin','spec','board','table'].includes(T)||(shopMode!=='chest'&&T==='spec'&&SHOP_TABS.spec.chestOnly)){_prev(note);return}
+  _prev(note);/* zakładki, sakiewka, nagłówek */
+  const chest=shopMode==='chest',all=SHOP_TABS[T].list(),own=id=>owned(T,id)||(all[id].price===0&&!all[id].gift);
+  const ids=Object.keys(all).filter(id=>chest?own(id):!all[id].gift);
+  const H={skin:chest?'Wzór dla wszystkich Twoich zwykłych kości.':'Wzory zwykłych kości.',spec:'Kości wykute w Kuźni. Na stół kładziesz najwyżej 3, reszta to kości we wzorze. Działają w każdej grze oprócz Pojedynku dnia.',board:chest?'Plansza, na której rzucasz.':'Plansze do kupienia. Te ze schematów zrobisz tylko w Warsztacie.',table:chest?'Stół pod planszą.':'Stoły do kupienia. Te ze schematów zrobisz tylko w Warsztacie.'};
+  $('#shopHint').textContent=H[T];
+  let sel=SHOP_SEL[shopMode+T];if(!ids.includes(sel))sel=ids.find(id=>equipped(T,id))||ids[0];SHOP_SEL[shopMode+T]=sel;
+  let h='';
+  if(chest&&T==='spec'){const sl=slotsGet(),n=sl.filter(Boolean).length;
+    h+=`<div class="nw-card"><h4>Twój zestaw na stole</h4><div class="nw-slots">${sl.map((id,i)=>`<button type="button" data-slot="${i}" class="${slotSel===i?'sel':''}${id?' sp':''}" aria-label="Miejsce ${i+1}"><img src="${id?preview('spec',id):preview('skin',SAVE.skin||'ivory')}" alt=""><em>${i+1}</em></button>`).join('')}</div>
+      <div class="nw-cnt"><span>${slotSel===null?'Stuknij miejsce, żeby je zmienić.':`Miejsce ${slotSel+1}: wybierz kość poniżej.`}</span><span>specjalne: <b>${n}/${SET_MAX}</b></span></div>
+      ${slotSel!==null&&sl[slotSel]?`<button type="button" class="btn" data-slotclr="1" style="width:100%;margin-top:8px">Na miejsce ${slotSel+1} zwykła kość</button>`:''}</div>`}
+  if(sel){const it=all[sel],o=own(sel),eq=equipped(T,sel);let act;
+    if(!o)act=`<button type="button" class="btn p" data-buy="${sel}" ${SAVE.gr<it.price?'disabled':''}>Kup za ${fmtGr(it.price)}</button>`;
+    else if(!chest)act=`<button type="button" class="btn" disabled>${eq?'Masz, założone':'Masz w skrzyni'}</button>`;
+    else if(T==='spec'&&slotSel!==null)act=slotsGet()[slotSel]===sel?`<button type="button" class="btn" disabled>Leży na miejscu ${slotSel+1}</button>`:`<button type="button" class="btn p" data-slotput="${sel}">Połóż na miejscu ${slotSel+1}</button>`;
+    else if(T==='spec')act=`<button type="button" class="btn ${eq?'':'p'}" data-eq="${sel}">${eq?'Zdejmij ze stołu':'Połóż na stole'}</button>`;
+    else act=eq?`<button type="button" class="btn" disabled>Założone</button>`:`<button type="button" class="btn p" data-eq="${sel}">Załóż</button>`;
+    h+=`<div class="nw-card"><div class="nw-det"><img src="${preview(T,sel)}" alt=""><div><b>${it.name}</b>${T==='spec'?`<div class="nw-q3">${nwQual(sel)} robota${KU_PWR&&/\d$/.test(sel)?` · siła ${Math.round(KU_PWR[+sel.slice(-1)]*100)}%`:''}</div>`:''}${it.desc?`<p>${it.desc.replace(/ Wykuta w Twojej kuźni\. Siła bonusu: \d+%\./,'')}</p>`:''}</div></div>${T==='spec'?nwBars(it.w):''}<div class="nw-det-act">${act}</div></div>`}
+  h+=ids.length?`<div class="nw-shg ${T==='spec'||T==='skin'?'':'w2'}">${ids.map(id=>{const it=all[id],o=own(id),eq=equipped(T,id),r=T==='spec'?(()=>{const b=id.replace(/_k\d$/,'').replace(/\d$/,'');return SCHEM[b]?SCHEM[b].r||0:0})():(BT['b:'+id.slice(3)]||BT['t:'+id.slice(3)]||{}).r||0;
+      return `<button type="button" class="nw-it r${r}${id===sel?' on':''}" data-sel="${id}">${eq?`<span class="nw-badge2">${T==='spec'?'na stole':'założone'}</span>`:''}<img src="${preview(T,id)}" alt="">${it.name.replace(/^Kość /,'').replace(/, (zwykła|dobra|mistrzowska) robota$/,'')}${T==='spec'?`<span class="nw-q3">${nwQual(id)}</span>`:!chest?`<span class="nw-price">${o?'masz':fmtGr(it.price)}</span>`:''}</button>`}).join('')}</div>`:`<p class="acctmsg">Nic tu jeszcze nie masz.</p>`;
+  const L=$('#shopList');L.innerHTML=h;
+  L.querySelectorAll('[data-sel]').forEach(b=>b.onclick=()=>{const id=b.dataset.sel;if(chest&&T==='spec'&&slotSel!==null&&own(id)){if(!slotPut(slotSel,id)){saveGame();return shopRender(`Masz już ${SET_MAX} kości specjalne na stole. Najpierw zamień którąś na zwykłą.`)}const n=slotSel;slotSel=null;SHOP_SEL[shopMode+T]=id;saveGame();applyIdleDice();return shopRender(`${all[id].name} leży na miejscu ${n+1}.`)}SHOP_SEL[shopMode+T]=id;shopRender()});
+  L.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{const i=+b.dataset.slot;slotSel=slotSel===i?null:i;shopRender()});
+  const c=L.querySelector('[data-slotclr]');if(c)c.onclick=()=>{slotPut(slotSel,'');saveGame();applyIdleDice();shopRender()};
+  L.querySelectorAll('[data-slotput]').forEach(b=>b.onclick=()=>{const id=b.dataset.slotput,n=slotSel;if(!slotPut(n,id)){saveGame();return shopRender(`Masz już ${SET_MAX} kości specjalne na stole. Najpierw zamień którąś na zwykłą.`)}slotSel=null;saveGame();applyIdleDice();shopRender(`${SPECIAL[id].name} leży na miejscu ${n+1}.`)});
+  L.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(T,b.dataset.buy));
+  L.querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>equip(T,b.dataset.eq))}}
+
+/* ---------- strawa u karczmarza i narzędzia w skrzyni w nowym układzie ---------- */
+{const st=document.createElement('style');st.textContent=`.nw-food{display:flex;flex-direction:column;gap:8px}.nw-fd{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:#00000040;border:1px solid #8a6a3a44}
+.nw-fd .mi{width:44px;height:44px}.nw-fd b{font:800 16px/1.1 "Alegreya Sans";color:#f6ead0}.nw-fd small{display:block;font:600 13px "Alegreya Sans";color:#cdbb98}.nw-fd small.plus{color:#b9e28f}.nw-fd .btn{margin:0;min-width:84px}.nw-fd.off{opacity:.5}
+.nw-sil{display:flex;align-items:center;gap:10px}.nw-sil .mi{width:36px;height:36px}.nw-sil div{flex:1}.nw-sil .nw-prog{margin:4px 0 0}.nw-sil b{font:800 18px "Alegreya Sans";color:#f6ead0}
+.nw-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nw-tl{display:flex;gap:8px;align-items:center;padding:8px;border-radius:12px;background:#00000040;border:1px solid #8a6a3a44}.nw-tl svg{width:36px;height:36px;color:#d8c8a8;fill:currentColor;flex:0 0 auto}.nw-tl b{font:800 13px/1.1 "Alegreya Sans";color:#f6ead0;display:block}.nw-tl small{font:600 12px "Alegreya Sans";color:#cdbb98}.nw-tl .nw-prog{height:7px;margin:4px 0 0}.nw-tl.none{opacity:.5}`;document.head.appendChild(st)}
+trFood=function(){const o=trOv(),sh=o.querySelector('.sheet'),sil=trSily(),today=new Date().toISOString().slice(0,10),s=trS();
+  const fi=k=>typeof FOOD_ICO!=='undefined'&&FOOD_ICO[k]?`<svg class="mi" viewBox="0 0 512 512" style="color:#e9c873;fill:currentColor">${FOOD_ICO[k]}</svg>`:'';
+  sh.innerHTML=`<div class="nw">${nwHd(fi('piwo'),'Strawa u karczmarza','Siły wracają same, 10 na godzinę. Strawa stawia na nogi od razu.')}
+    <div class="nw-card"><h4>Twoje siły</h4><div class="nw-sil">${nwIco('_sily','#e07a5a')}<div><b>${sil} / ${TR_MAX}</b><div class="nw-prog"><i style="width:${sil/TR_MAX*100}%"></i></div></div></div></div>
+    <div class="nw-card"><h4>Jadłospis</h4><div class="nw-food">${TR_FOOD.map(f=>{const lack=f.need&&!trHave(f.need),used=f.daily&&s.feast===today,dis=lack||used||SAVE.gr<f.price||sil>=TR_MAX;
+      return `<div class="nw-fd${dis?' off':''}">${fi(f.k)}<div><b>${f.name}</b><small class="plus">+${f.sily>=100?'do pełna':f.sily+' sił'}</small>${f.need?`<small>potrzeba 1: ${TR_MAT[f.need]} (masz ${trHave(f.need)})</small>`:''}${used?'<small>dziś już była</small>':''}</div><button type="button" class="btn ${dis?'':'p'}" data-f="${f.k}" ${dis?'disabled':''}>${fmtGr(f.price)}</button></div>`}).join('')}</div></div>
+    <button type="button" class="btn nw-back" data-a="close">Wróć</button></div>`;
+  sh.querySelector('[data-a="close"]').onclick=()=>o.classList.remove('show');
+  sh.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const f=TR_FOOD.find(x=>x.k===b.dataset.f);if(SAVE.gr<f.price)return;if(f.need){if(!trHave(f.need))return;trTake(f.need)}
+    SAVE.gr-=f.price;stat('grSpent',f.price);if(f.daily)s.feast=today;trSetSily(trSily()+f.sily);saveGame();try{walletRender();coinSfx(2)}catch(e){}
+    trFood();if(TRL.el&&!TRL.el.hidden)trLabels()});
+  o.classList.add('show')};
+{const _r=shopRender;shopRender=function(note){_r(note);if(shopMode!=='chest'||shopTab!=='inv')return;const L=$('#shopList'),old=L.querySelector('.tr-tools');if(!old)return;const s=trS();
+  const lbl=old.previousElementSibling;if(lbl&&lbl.classList.contains('lbl'))lbl.textContent='Narzędzia';
+  old.outerHTML=`<div class="nw-tools">${Object.entries(TR_TOOLS).map(([k,t])=>{const d=s.tools[k]||0;return `<div class="nw-tl${d?'':' none'}">${trToolIco(k)}<div style="flex:1"><b>${t.name}</b><small>${d?`zostało ${d} z ${t.dur} wypraw`:'brak, kupisz na Targu'}</small><div class="nw-prog"><i style="width:${d/t.dur*100}%"></i></div></div></div>`}).join('')}</div>`}}
