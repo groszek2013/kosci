@@ -27,7 +27,7 @@ for(const [k,n] of Object.entries(_need))SCHEM[k].need=n;
 
 /* ---------- przeciwnicy: d = trudność, dice = ich kości specjalne (dobra robota), drops = d:kość / b:plansza / t:stół ---------- */
 var OPP_D={easy:{n:'łatwy',ch:120,gr:15,g:'easy'},normal:{n:'średni',ch:80,gr:25,g:'normal'},hard:{n:'trudny',ch:50,gr:40,g:'hard'},vhard:{n:'bardzo trudny',ch:30,gr:60,g:'hard'}};
-var OPP_PITY=15,OPP_RARE=150; /* schemat najpóźniej po 15 wygranych z danym przeciwnikiem; rarytas 15% (na 1000) */
+var OPP_PITY=15,OPP_RARE=150,OPP_RPITY=5; /* rarytas pewny najpóźniej przy 5. wygranej w danym miejscu */ /* schemat najpóźniej po 15 wygranych z danym przeciwnikiem; rarytas 15% (na 1000) */
 var OPP={
   puszcza:[{id:'bartnik',name:'Bartnik',d:'easy',dice:['pszczel'],drops:['d:pszczel','t:pszczel']},
     {id:'drwal',name:'Drwal',d:'easy',dice:['drwal'],drops:['d:drwal','b:bagdab']},
@@ -312,7 +312,7 @@ function oppGo(k,oid){const p=TR_PLACES[k],s=oppS();if(trExp()||s.duel||trSily()
 /* ---------- partia z przeciwnikiem ---------- */
 var OPPG=null;
 {const _st=showStart;showStart=function(){const r=_st.apply(this,arguments);if(OPPG&&!(TOURN&&TOURN.opp))OPPG=null;return r}}
-function oppPlay(k,oid){const o=oppFind(oid);if(!o)return;OPPG={pl:k,o};trHide();try{$('#trOv').classList.remove('show')}catch(e){}
+function oppPlay(k,oid){const o=oppFind(oid);if(!o)return;{const s=oppS();delete s.duel;saveGame()} /* wyjście z partii = przegrana */OPPG={pl:k,o};trHide();try{$('#trOv').classList.remove('show')}catch(e){}
   TOURN={opp:1,bot:o.name};PENDING.stake=0;startMode('ai');TOURN={opp:1,bot:o.name};if(S){S.diff=OPP_D[o.d].g;S.target=T_TARGET}
   try{applySetFor(1);applySetFor(0)}catch(e){}$('#c1 h3').textContent=o.name;
   msg(`${o.name} (${OPP_D[o.d].n}) gra do ${T_TARGET} pkt. Rzuć kośćmi.`)}
@@ -325,7 +325,7 @@ function oppOver(won){const s=oppS(),o=OPPG.o,k=OPPG.pl;delete s.duel;let txt;
   saveGame();OPPG.note=txt;$('#endP').textContent+=' '+txt;const b=$('#again');b.disabled=false;b.textContent='Wróć na szlak';try{walletRender()}catch(e){}}
 function oppLoot(k,o){const s=oppS(),own=schOwned(),out=[],D=OPP_D[o.d],R=()=>Math.random()*1000;
   const gr=Math.round(D.gr*(.7+Math.random()*.6));SAVE.gr+=gr;stat('grEarned',gr);out.push(`sakiewka ${fmtGr(gr)}`);
-  if(OPPT.rare||R()<OPP_RARE){trAdd(RARE[k],1);out.push(`rarytas: ${TR_MAT[RARE[k]]}`)}
+  s.rpity=s.rpity||{};s.rpity[k]=(s.rpity[k]||0)+1;if(OPPT.rare||s.rpity[k]>=OPP_RPITY||R()<OPP_RARE){s.rpity[k]=0;trAdd(RARE[k],1);out.push(`rarytas: ${TR_MAT[RARE[k]]}`)}
   const left=o.drops.filter(d=>d[0]==='d'?!own[d.slice(2)]:!s.bsch[d]);
   if(left.length){s.pity[o.id]=(s.pity[o.id]||0)+1;
     if(OPPT.sure||s.pity[o.id]>=OPP_PITY||R()<D.ch){const d=left[Math.floor(Math.random()*left.length)];s.pity[o.id]=0;
@@ -612,7 +612,7 @@ oppSheet=function(k,note){const o=trOv(),sh=o.querySelector('.sheet'),p=TR_PLACE
       return `<div class="nw-opp"><div class="nw-opp-h"><b>${oo.name}</b><span class="nw-d ${oo.d}">${OPP_D[oo.d].n}</span></div>
         <div class="nw-lab">Gra kośćmi</div><div class="nw-dice">${[...new Set(oo.dice)].map(x=>`<img src="${nwDieImg(x)}" alt=""><span>${SPECIAL[x].name.replace(/^Kość /,'')}</span>`).join('')}</div>
         <div class="nw-lab">Może dać schemat</div><div class="nw-drops">${oo.drops.map(d=>NW_DROP(d,s,own)).join('')}</div>
-        <p class="nw-note">${left?`Szansa na schemat po wygranej: ${OPP_D[oo.d].ch/10}%. Pech: ${pity}/${OPP_PITY} (przy ${OPP_PITY} schemat pewny).`:'Masz już wszystkie jego schematy. Zostają rarytas i grosze.'} Wygrane: ${s.wins[oo.id]||0}.</p>
+        <p class="nw-note">${left?`Szansa na schemat po wygranej: ${OPP_D[oo.d].ch/10}%. Pech: ${pity}/${OPP_PITY} (przy ${OPP_PITY} schemat pewny).`:'Masz już wszystkie jego schematy. Zostają rarytas i grosze.'} Rarytas: ${OPP_RARE/10}%, najpóźniej przy ${OPP_RPITY}. wygranej tutaj (${(s.rpity&&s.rpity[k])||0}/${OPP_RPITY}). Wygrane: ${s.wins[oo.id]||0}.</p>
         ${KTEST?`<button type="button" class="btn p" data-iw="${oo.id}">Łup od razu (test)</button>`:`<button type="button" class="btn ${dis?'':'p'}" data-go="${oo.id}" ${dis?'disabled':''}>Wyrusz do: ${oo.name}</button>`}</div>`}).join('')}
   sh.innerHTML=`<div class="nw">${h}<button type="button" class="btn nw-back" data-a="close">Wróć do mapy</button></div>`;
   sh.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>oppGo(k,b.dataset.go));
@@ -821,7 +821,7 @@ document.querySelectorAll('#modes .btn,#loanBtn').forEach(b=>{if(b.querySelector
 
 /* ================= STOJAK NA NARZĘDZIA: naprawa, żelazne i stalowe narzędzia ================= */
 var TT_MAX=[10,20,30],TT_NAME=['Zwykł','Żelazn','Stalow'],TT_FEM={wedka:1,dymiarka:1};
-var TT_COST={fix:{zelazo:1,wegiel:1},1:{zelazo:3,drewno:2},2:{stal:2,zelazo:1,drewno:2}};
+var TT_FIX=[{zelazo:1,wegiel:1},{zelazo:2,wegiel:1},{stal:1,zelazo:1}];var TT_COST={fix:{zelazo:1,wegiel:1},1:{zelazo:3,drewno:2},2:{stal:2,zelazo:1,drewno:2}};
 function ttTier(k){const s=trS();s.ttier=s.ttier||{};return s.tools[k]>0?(s.ttier[k]||0):0}
 function ttMax(k){return TT_MAX[ttTier(k)]}
 function ttName(k,t){t=t==null?ttTier(k):t;const n=TR_TOOLS[k].name;return t?`${TT_NAME[t]}${TT_FEM[k]?'a':'y'} ${n.toLowerCase()}`:n}
@@ -834,14 +834,14 @@ function stSheet(note){const o=trOv(),sh=o.querySelector('.sheet'),s=trS();
   const costRow=c=>`<div class="nw-cost" style="justify-content:flex-start">${Object.entries(c).map(([m,n])=>`<span class="${trHave(m)>=n?'':'no'}">${matIco(m)}${n}</span>`).join('')}</div>`;
   const card=k=>{const t=ttTier(k),d=s.tools[k]||0,mx=TT_MAX[t];
     const row=(lab,sub,c,attr)=>`<div class="nw-act"><div><b>${lab}</b>${sub?`<small>${sub}</small>`:''}${costRow(c)}</div><button type="button" class="btn ${ttCan(c)?'p':''}" ${attr} ${ttCan(c)?'':'disabled'}>${attr.startsWith('data-fix')?'Napraw':'Wykuj'}</button></div>`;
-    const acts=[];if(d>0&&d<mx)acts.push(row(`Naprawa do ${mx} wypraw`,'',TT_COST.fix,`data-fix="${k}"`));
+    const acts=[];if(d>0&&d<mx)acts.push(row(`Naprawa do ${mx} wypraw`,'',TT_FIX[t],`data-fix="${k}"`));
     for(const nt of [1,2])if(nt>t)acts.push(row(ttName(k,nt),`${TT_MAX[nt]} wypraw · łup +${nt}`,TT_COST[nt],`data-up="${k}" data-t="${nt}"`));
     return `<div class="nw-opp"><div class="nw-tl${d?'':' none'}" style="background:none;border:0;padding:0">${trToolIco(k)}<div style="flex:1"><b style="font-size:16px">${d?ttName(k):TR_TOOLS[k].name}</b><small>${d?`zostało ${d} z ${mx} wypraw${t?` · łup +${t}`:''}`:'brak (zwykłe kupisz na Targu albo wykuj tutaj)'}</small><div class="nw-prog"><i style="width:${d/mx*100}%"></i></div></div></div>
       ${acts.length?acts.join(''):'<p class="nw-note">Najlepsze narzędzie, w pełni sprawne.</p>'}</div>`};
   sh.innerHTML=`<div class="nw">${nwHd(trToolIco('toporek').replace('<svg','<svg class="mi" style="color:#d8c8a8;fill:currentColor"'),'Stojak na narzędzia','Naprawiasz tu narzędzia i wykuwasz lepsze. Żelazne i stalowe dłużej służą i przynoszą więcej z każdej wyprawy.')}
     ${note?nwSt(note,'good'):''}<div class="nw-card"><h4>Masz w zapasach</h4><div class="nw-grid">${['drewno','wegiel','zelazo','stal'].map(m=>nwMat(m,trHave(m))).join('')}</div></div>
     ${Object.keys(TR_TOOLS).map(card).join('')}<button type="button" class="btn nw-back" data-a="close">Wróć do Kuźni</button></div>`;
-  sh.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>{const k=b.dataset.fix;if(!ttCan(TT_COST.fix)||!(s.tools[k]>0))return;ttPay(TT_COST.fix);s.tools[k]=ttMax(k);saveGame();try{coinSfx(2);vibe(20)}catch(e){}stSheet(`${ttName(k)}: naprawiony, ${ttMax(k)} wypraw.`)});
+  sh.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>{const k=b.dataset.fix;if(!(s.tools[k]>0)||!ttCan(TT_FIX[ttTier(k)]))return;ttPay(TT_FIX[ttTier(k)]);s.tools[k]=ttMax(k);saveGame();try{coinSfx(2);vibe(20)}catch(e){}stSheet(`${ttName(k)}: naprawiony, ${ttMax(k)} wypraw.`)});
   sh.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const k=b.dataset.up,t=+b.dataset.t;if(!ttCan(TT_COST[t]))return;ttPay(TT_COST[t]);s.ttier=s.ttier||{};s.tools[k]=TT_MAX[t];s.ttier[k]=t;saveGame();try{coinSfx(4);vibe(30)}catch(e){}stSheet(`Wykute: ${ttName(k)}. Służy ${TT_MAX[t]} wypraw.`)});
   sh.querySelector('[data-a=close]').onclick=()=>o.classList.remove('show');o.classList.add('show')}
 {const _ft=forgeTap;forgeTap=function(k){if(k==='stojak')return stSheet();return _ft(k)}}
@@ -852,3 +852,26 @@ if(typeof KUZ_SPOTS!=='undefined'&&KUZ_SPOTS.stojak)KUZ_SPOTS.stojak.sub='Napraw
   if(t&&tiles[0])tiles[0].innerHTML=Object.entries(p.loot).map(([m,[a,b]])=>nwMat(m,`${a+t}–${b+t}`,'out')).join('')}}
 {const _r=shopRender;shopRender=function(note){_r(note);if(shopMode!=='chest'||shopTab!=='inv')return;const s=trS();const box=$('#shopList .nw-tools');if(!box)return;
   box.innerHTML=Object.entries(TR_TOOLS).map(([k,t])=>{const d=s.tools[k]||0,mx=ttMax(k);return `<div class="nw-tl${d?'':' none'}">${trToolIco(k)}<div style="flex:1"><b>${d?ttName(k):t.name}</b><small>${d?`zostało ${d} z ${mx} wypraw`:'brak, kupisz na Targu'}</small><div class="nw-prog"><i style="width:${d/mx*100}%"></i></div></div></div>`}).join('')}}
+
+/* ================= poprawki ekonomii (przegląd 5.12) ================= */
+/* skup duplikatów Kości kowala: było 100/200/400 = nieskończone grosze */
+KU_REFUND=[20,40,80];
+/* łatwy karczmarz: przy ×1,2 nawet dobra gra traciła grosze */
+DIFF.easy.mult=1.6;DIFF.easy.desc='Karczmarz gra nieuważnie. Wygrana: stawka × 1,6. Zakład najwyżej 50 gr.';
+/* nowe wagi oczek (symulacja, 3 kości mistrzowskie, pkt na turę względem zwykłych): zwykłe +3–6%, rzadkie +8–12%, legendarne +15–23% */
+var ECO_W={kowal:[[1.15,1,1,1,1.15,1],'Jedynka i piątka wypadają odrobinę częściej.'],
+  pielgrzym:[[1.25,1.15,1.15,1.15,1.1,.4]],
+  drwal:[[1.5,1.3,1.3,1,1.1,1],'Dwójka i trójka wypadają częściej, jedynka też. Dobra do trójek.'],
+  rybak:[[1.4,1.2,1,1.2,1.15,1.2],'Parzyste oczka i jedynka wypadają częściej.'],
+  gornik:[[1.4,1,1,1.9,1.2,1],'Czwórka wypada prawie dwa razy częściej, jedynka też trochę częściej. Trzy czwórki to 400 punktów.'],
+  parobek:[[1.35,1,1.7,1,1.3,1],'Trójka wypada prawie dwa razy częściej, jedynka i piątka trochę częściej.'],
+  kupiec:[[1.2,1,1,1,2.1,1],'Piątka wypada dwa razy częściej, jedynka odrobinę częściej.'],
+  mnich:[[1.55,1,1.3,1,1.5,1]],
+  diabel:[[1.3,1,1,1,1,2.6],'Szóstka wypada ponad dwa razy częściej, jedynka też trochę częściej. Najlepsza w parze lub trójce.'],
+  zboj:[[0,1,1,1,2.8,2.4]],
+  najem:[[1.3,1,1,1,1.7,1.7],'Jedynka, piątka i szóstka wypadają częściej.'],
+  rycerz:[[1.9,1,1,1,1.4,1.7]]};
+for(const [k,[w,d]] of Object.entries(ECO_W)){
+  if(k==='kowal'){if(d)SCHEM.kowal.desc=d;for(const q of [0,1,2]){const x=SPECIAL['kowal'+q];x.w=kuW(W6(w),q);x.desc=x.desc.replace(/Jedynka i piątka wypadają częściej\./,d)}continue}
+  const b=SPECIAL[k];b.w=W6(w);if(d){b.desc=d;SCHEM[k].desc=d}
+  for(const q of [0,1,2]){const x=SPECIAL[k+'_k'+q];if(!x)continue;x.w=kuW(b.w,q);x.desc=b.desc+' Wykuta w Twojej kuźni. Siła bonusu: '+Math.round(KU_PWR[q]*100)+'%.'}}
