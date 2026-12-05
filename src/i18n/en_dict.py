@@ -1057,3 +1057,5 @@ D.update({"czas": "time"})
 D.update({"Warsztat stolarza": "Carpenter's workshop", "Stół stolarski": "Workbench", "(zrobisz w Warsztacie stolarza we wsi)": "(make it at the Carpenter's workshop in the village)",
 "Za wygrany turniej: schemat Planszy zwycięzcy! Zrobisz ją w Warsztacie stolarza we wsi.": "For winning the tournament: the Champion's board blueprint! Make it at the Carpenter's workshop in the village.",
 "Wróć do wioski": "Back to the village", "Wyjście na plac": "Out to the square"})
+D.update({"Schematy plansz i stołów": "Board and table blueprints", "Przepisy na plansze i stoły": "Recipes for boards and tables", "Plansze": "Boards", "Stoły": "Tables",
+". Dotknij schematu, żeby od razu iść z nim do stołu stolarskiego.": ". Tap a blueprint to take it straight to the workbench."})

@@ -4681,7 +4681,7 @@ wsSheet=function(note){const o=trOv(),sh=o.querySelector('.sheet'),s=oppS();
   if(KTEST&&s.ws&&trNow()>=s.ws.t1){const k=s.ws.k,kind=btKind(k);SAVE.owned[kind]=SAVE.owned[kind]||{};SAVE.owned[kind][btId(k)]=1;delete s.ws;saveGame();note=`Gotowe od razu: ${BT[k].name}. Leży w skrzyni, załóż ją tam.`}
   const j=s.ws,ks=Object.keys(BT).filter(k=>s.bsch[k]).sort((a,b)=>(a[0]===b[0]?BT[a].r-BT[b].r:a[0]<b[0]?-1:1));if(!ks.includes(WS_SEL))WS_SEL=ks[0];const k=WS_SEL;
   const tn=k0=>(k0[0]==='t'?['Zwykły','Rzadki','Legendarny']:SCH_R)[BT[k0].r];
-  let h=nwHd(k?`<img src="${preview(btKind(k),btId(k))}" alt="" style="width:46px;height:46px;border-radius:10px;object-fit:cover">`:`<svg viewBox="0 0 24 24" style="width:30px;height:30px;color:#e9c873">${PICON.saw}</svg>`,'Warsztat','Robisz tu plansze i stoły ze schematów od przeciwników. Gotowe trafiają do skrzyni w chacie.');
+  let h=nwHd(k?`<img src="${preview(btKind(k),btId(k))}" alt="" style="width:46px;height:46px;border-radius:10px;object-fit:cover">`:`<svg viewBox="0 0 24 24" style="width:30px;height:30px;color:#e9c873">${PICON.saw}</svg>`,'Stół stolarski','Robisz tu plansze i stoły ze schematów od przeciwników. Gotowe trafiają do skrzyni w chacie.');
   if(note)h+=nwSt(note,'good');
   if(j){const it=BT[j.k],left=j.t1-trNow();h+=`<div class="nw-card nw-out"><h4>${left>0?'W robocie':'Gotowe'}</h4><div class="nw-big"><img src="${preview(btKind(j.k),btId(j.k))}" alt=""><div><b>${it.name}</b><p>${left>0?'Gotowe za '+trLeft(left)+'.':'Możesz odebrać.'}</p></div></div></div>${left>0?'':'<button type="button" class="btn p nw-go" data-a="take">Odbierz</button>'}`}
   if(!ks.length)h+=nwSt('Nie masz jeszcze żadnego schematu planszy ani stołu. Zdobędziesz je od przeciwników w miejscach specjalnych na szlaku.','bad');
@@ -4944,7 +4944,7 @@ function wskBuild(){if(WSK.el)return;const el=document.createElement('div');el.i
   el.innerHTML=`<div class="vp-bg"></div><div class="tv-img"><img alt="Warsztat stolarza"></div><div class="tv-labels"></div><div class="tv-top"><button type="button" class="tv-back" id="wskBack">← Wioska</button><span class="tv-purse" id="wskPurse"></span></div><div class="tv-name">Warsztat stolarza</div>`;
   document.body.appendChild(el);WSK.el=el;const img=el.querySelector('.tv-img');
   for(const [k,sp] of Object.entries(WSK_SPOTS)){const h=document.createElement('button');h.type='button';h.className='vp-hit';h.setAttribute('aria-label',sp.name);const [x0,y0,x1,y1]=sp.r;Object.assign(h.style,{left:x0*100+'%',top:y0*100+'%',width:(x1-x0)*100+'%',height:(y1-y0)*100+'%'});h.onclick=()=>wskTap(k);img.appendChild(h);
-    const b=document.createElement('button');b.type='button';b.className='vl pl';b.innerHTML=`<b><svg viewBox="0 0 24 24" aria-hidden="true">${sp.icon==='door'?KUZ_ICON.door:PICON.saw}</svg>${sp.name}</b><small>${sp.sub}</small>`;b.onclick=()=>wskTap(k);el.querySelector('.tv-labels').appendChild(b);WSK.labels[k]=b}
+    const b=document.createElement('button');b.type='button';b.className='vl pl';b.innerHTML=`<b><svg viewBox="0 0 24 24" aria-hidden="true">${sp.icon==='door'?KUZ_ICON.door:sp.icon==='scroll'?KUZ_ICON.scroll:PICON.saw}</svg>${sp.name}</b><small>${sp.sub}</small>`;b.onclick=()=>wskTap(k);el.querySelector('.tv-labels').appendChild(b);WSK.labels[k]=b}
   $('#wskBack').onclick=wskHide;const im=el.querySelector('img');im.onload=wskLayout;im.src='v/warsztat.jpg?v='+VERSION;addEventListener('resize',()=>setTimeout(wskLayout,120))}
 function wskLayout(){if(!WSK.el||WSK.el.hidden)return;const W=innerWidth,H=innerHeight,ar=941/1672,box=WSK.el.querySelector('.tv-img');let w,h;if(W/H<ar){w=W*1.03;h=w/ar;if(h>H*1.15){h=H*1.15;w=h*ar}}else{h=H;w=h*ar}
   const x=(W-w)/2,y=(H-h)*.5;Object.assign(box.style,{width:w+'px',height:h+'px',left:x+'px',top:y+'px'});
@@ -4955,6 +4955,18 @@ function wskHide(){if(!WSK.el)return;WSK.el.hidden=true;document.body.classList.
 function wskTap(k){try{sfxUI()}catch(e){}if(k==='door')return wskHide();if(k==='stol')return wsSheet()}
 {const _ob=openBuilding;openBuilding=function(b){if(b==='warsztat')return wskOpen();return _ob(b)}}
 {const _hs=hideScenes;hideScenes=function(){try{wskHide()}catch(e){}return _hs()}}
+/* schematy plansz i stołów: siatka kart jak w Kuźni, na regale w warsztacie */
+function btSchSheet(){const o=trOv(),sh=o.querySelector('.sheet'),s=oppS(),E=Object.entries(BT),n=E.filter(([k])=>s.bsch[k]).length;
+  const tn=k=>(k[0]==='t'?['Zwykły','Rzadki','Legendarny']:SCH_R)[BT[k].r];
+  const card=([k,v])=>{const r=v.r;if(!s.bsch[k])return `<div class="nw-sc r${r} lock"><div class="nw-q-ico">?</div><span class="nw-tag r${r}">${tn(k)}</span><p>${btFrom(k)||'Od przeciwników na szlaku'}</p></div>`;
+    const have=owned(btKind(k),btId(k));return `<div class="nw-sc r${r}" data-bk="${k}"><img src="${preview(btKind(k),btId(k))}" alt="" style="object-fit:cover;border-radius:8px"><b>${v.name}</b><span class="nw-tag r${r}">${tn(k)}</span><p>${have?'Masz już w skrzyni':v.desc}</p>${have?'':nwCost(v.need)}</div>`};
+  const grp=(p,t)=>`<div class="nw-lab" style="margin-top:12px">${t}</div><div class="nw-sgrid">${E.filter(([k])=>k[0]===p).sort((a,b)=>(a[1].r-b[1].r)||((s.bsch[b[0]]?1:0)-(s.bsch[a[0]]?1:0))).map(card).join('')}</div>`;
+  sh.innerHTML=`<div class="nw">${nwHd(`<svg viewBox="0 0 24 24" style="width:30px;height:30px;color:#e9c873">${PICON.saw}</svg>`,'Schematy plansz i stołów',`Znalezione: ${n} z ${E.length}. Dotknij schematu, żeby od razu iść z nim do stołu stolarskiego.`)}
+    ${grp('b','Plansze')}${grp('t','Stoły')}<button type="button" class="btn nw-back" data-a="close">Wróć</button></div>`;
+  sh.querySelectorAll('[data-bk]').forEach(b=>b.onclick=()=>{WS_SEL=b.dataset.bk;wsSheet()});
+  sh.querySelector('[data-a=close]').onclick=()=>o.classList.remove('show');o.classList.add('show')}
+WSK_SPOTS=Object.assign({schematy:{r:[.30,.22,.62,.52],a:[.47,.29],icon:'scroll',name:'Schematy',sub:'Przepisy na plansze i stoły'}},WSK_SPOTS);
+{const _wt=wskTap;wskTap=function(k){if(k==='schematy'){try{sfxUI()}catch(e){}return btSchSheet()}return _wt(k)}}
 
 }
 </script>
