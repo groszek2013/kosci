@@ -355,7 +355,7 @@ HOM_SPOTS.warsztat={r:[.42,.6,.62,.7],a:[.62,.52],icon:'gear',name:'Warsztat',su
 HOM_ICON.saw='<path d="M3 15l12-12 3 3L6 18zM9 9l2 2M12 6l2 2M6 12l2 2M15 15l6 6" fill="none" stroke="currentColor" stroke-width="2"/>';HOM_SPOTS.warsztat.icon='saw';
 {const _ht=homTap;homTap=function(k){if(k==='warsztat'){try{sfxUI()}catch(e){}return wsSheet()}return _ht(k)}}
 function wsSheet(note){const o=trOv(),sh=o.querySelector('.sheet'),s=oppS();
-  if(KTEST&&s.ws&&trNow()>=s.ws.t1){const k=s.ws.k,kind=btKind(k);SAVE.owned[kind]=SAVE.owned[kind]||{};SAVE.owned[kind][btId(k)]=1;delete s.ws;saveGame();note=`Gotowe od razu: ${BT[k].name}. Leży w skrzyni, załóż ją tam.`}
+  if(KTEST&&s.ws&&trNow()>=s.ws.t1){const k=s.ws.k,kind=btKind(k);SAVE.owned[kind]=SAVE.owned[kind]||{};SAVE.owned[kind][btId(k)]=1;s.bq=s.bq||{};s.bq[btId(k)]=Math.max(s.bq[btId(k)]||0,s.ws.q||0);delete s.ws;qualRefresh();saveGame();note=`Gotowe od razu: ${BT[k].name}. Leży w skrzyni, załóż ją tam.`}
   const j=s.ws;
   let h=`<h2>Warsztat</h2><p class="acctmsg">Tu robisz plansze i stoły według schematów od przeciwników na szlaku. Gotowe trafiają do skrzyni.</p>${note?`<p class="tr-st">${note}</p>`:''}`;
   if(j){const it=BT[j.k],left=j.t1-trNow();h+=`<p class="tr-st">Robota: <b>${it.name}</b>. ${left>0?'Gotowe za '+trLeft(left)+'.':'Gotowe!'}</p>${left>0?'':'<button type="button" class="btn p" data-a="take">Odbierz</button>'}`}
@@ -366,10 +366,11 @@ function wsSheet(note){const o=trOv(),sh=o.querySelector('.sheet'),s=oppS();
     return `<div class="item sch-r${v.r}"><img src="${preview(btKind(k),id)}" alt="" style="width:64px;height:64px;border-radius:8px;object-fit:cover"><div class="info"><b>${v.name}</b>${tag}<small>${v.desc}</small><div class="fg-have">${kuNeed(v.need)}</div><small>Czas: ${OTQ?trDur(BT_MIN[v.r]):'od razu'}.</small>
       <button type="button" class="btn ${have||j||!can?'':'p'}" data-mk="${k}" ${have||j||!can?'disabled':''}>${have?'Masz już w skrzyni':j?'Warsztat zajęty':can?'Zrób':'Brakuje materiałów'}</button></div></div>`}).join('')+'</div>';
   sh.innerHTML=h+'<button type="button" class="btn" data-a="close">Wróć</button>';
-  sh.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{const k=b.dataset.mk,v=BT[k];if(s.ws||!Object.entries(v.need).every(([m,c])=>trHave(m)>=c))return;for(const [m,c] of Object.entries(v.need))for(let i=0;i<c;i++)trTake(m);
-    const n=trNow();s.ws={k,t0:n,t1:n+BT_MIN[v.r]*OTQ*60000};saveGame();wsSheet()});
+  sh.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{const k=b.dataset.mk,v=BT[k];if(s.ws||!Object.entries(v.need).every(([m,c])=>trHave(m)>=c))return;for(const [m,c] of Object.entries(v.need))for(let i=0;i<c;i++)trTake(m);saveGame();o.classList.remove('show');
+    wsGame(k,q=>{if(q<0){const main=v.need.kamien?'kamien':'drewno';for(const [m,c] of Object.entries(v.need))trAdd(m,m===main?Math.floor(c/2):c);saveGame();return wsSheet(`Nieudana robota. ${TR_MAT[main]||main}: ${v.need[main]-Math.floor(v.need[main]/2)} szt. poszło na odpad, reszta materiałów wróciła do zapasów.`)}
+      const n=trNow();s.ws={k,q,t0:n,t1:n+BT_MIN[v.r]*OTQ*60000};saveGame();wsSheet(`${v.name}: ${WQ_N[q]} robota.`)})});
   sh.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='close')return o.classList.remove('show');
-    if(a==='take'){if(!s.ws||trNow()<s.ws.t1)return;const k=s.ws.k,kind=btKind(k);SAVE.owned[kind]=SAVE.owned[kind]||{};SAVE.owned[kind][btId(k)]=1;delete s.ws;stat('crafted');saveGame();try{coinSfx(4)}catch(e){}wsSheet(`Gotowe: ${BT[k].name}. Leży w skrzyni, załóż ją tam.`)}});
+    if(a==='take'){if(!s.ws||trNow()<s.ws.t1)return;const k=s.ws.k,kind=btKind(k);SAVE.owned[kind]=SAVE.owned[kind]||{};SAVE.owned[kind][btId(k)]=1;s.bq=s.bq||{};s.bq[btId(k)]=Math.max(s.bq[btId(k)]||0,s.ws.q||0);delete s.ws;qualRefresh();stat('crafted');saveGame();try{coinSfx(4)}catch(e){}wsSheet(`Gotowe: ${BT[k].name}. Leży w skrzyni, załóż ją tam.`)}});
   o.classList.add('show')}
 
 /* ---------- PANEL TESTOWY ---------- */
@@ -642,26 +643,27 @@ schSheet=function(){const o=trOv(),sh=o.querySelector('.sheet'),own=schOwned(),E
 /* warsztat: wybór schematu planszy lub stołu, duży podgląd, potrzeba, jedna robota naraz */
 var WS_SEL=null;
 wsSheet=function(note){const o=trOv(),sh=o.querySelector('.sheet'),s=oppS();
-  if(KTEST&&s.ws&&trNow()>=s.ws.t1){const k=s.ws.k,kind=btKind(k);SAVE.owned[kind]=SAVE.owned[kind]||{};SAVE.owned[kind][btId(k)]=1;delete s.ws;saveGame();note=`Gotowe od razu: ${BT[k].name}. Leży w skrzyni, załóż ją tam.`}
+  if(KTEST&&s.ws&&trNow()>=s.ws.t1){const k=s.ws.k,kind=btKind(k);SAVE.owned[kind]=SAVE.owned[kind]||{};SAVE.owned[kind][btId(k)]=1;s.bq=s.bq||{};s.bq[btId(k)]=Math.max(s.bq[btId(k)]||0,s.ws.q||0);delete s.ws;qualRefresh();saveGame();note=`Gotowe od razu: ${BT[k].name}. Leży w skrzyni, załóż ją tam.`}
   const j=s.ws,ks=Object.keys(BT).filter(k=>s.bsch[k]).sort((a,b)=>(a[0]===b[0]?BT[a].r-BT[b].r:a[0]<b[0]?-1:1));if(!ks.includes(WS_SEL))WS_SEL=ks[0];const k=WS_SEL;
   const tn=k0=>(k0[0]==='t'?['Zwykły','Rzadki','Legendarny']:SCH_R)[BT[k0].r];
   let h=nwHd(k?`<img src="${preview(btKind(k),btId(k))}" alt="" style="width:46px;height:46px;border-radius:10px;object-fit:cover">`:`<svg viewBox="0 0 24 24" style="width:30px;height:30px;color:#e9c873">${PICON.saw}</svg>`,'Stół stolarski','Robisz tu plansze i stoły ze schematów od przeciwników. Gotowe trafiają do skrzyni w chacie.');
   if(note)h+=nwSt(note,'good');
   if(j){const it=BT[j.k],left=j.t1-trNow();h+=`<div class="nw-card nw-out"><h4>${left>0?'W robocie':'Gotowe'}</h4><div class="nw-big"><img src="${preview(btKind(j.k),btId(j.k))}" alt=""><div><b>${it.name}</b><p>${left>0?'Gotowe za '+trLeft(left)+'.':'Możesz odebrać.'}</p></div></div></div>${left>0?'':'<button type="button" class="btn p nw-go" data-a="take">Odbierz</button>'}`}
   if(!ks.length)h+=nwSt('Nie masz jeszcze żadnego schematu planszy ani stołu. Zdobędziesz je od przeciwników w miejscach specjalnych na szlaku.','bad');
-  else{const v=BT[k],id=btId(k),have=owned(btKind(k),id),can=Object.entries(v.need).every(([m,c])=>trHave(m)>=c);
+  else{const v=BT[k],id=btId(k),hq=(s.bq||{})[id]||0,have=owned(btKind(k),id)&&hq>=2,can=Object.entries(v.need).every(([m,c])=>trHave(m)>=c);
     h+=`<div class="nw-card"><h4>Twoje schematy (${ks.length} z ${Object.keys(BT).length})</h4><div class="nw-schs">${ks.map(x=>`<button type="button" data-ws="${x}" class="nw-sch r${BT[x].r}${x===k?' on':''}"><img src="${preview(btKind(x),btId(x))}" alt="" style="object-fit:cover">${BT[x].name.replace(/^(Plansza|Stół) /,'')}</button>`).join('')}</div></div>
       <div class="nw-card"><div class="nw-big"><img src="${preview(btKind(k),id)}" alt=""><div><b>${v.name}</b><br><span class="nw-tag r${v.r}" style="margin:4px 0 0">${tn(k)} · ${k[0]==='b'?'plansza':'stół'}</span><p>${v.desc}</p></div></div></div>
       <div class="nw-card ${can||have?'':'nw-in'}"><h4>Potrzeba (masz / trzeba)</h4><div class="nw-grid">${Object.entries(v.need).map(([m,c])=>nwMat(m,trHave(m)+' / '+c,trHave(m)>=c?'ok':'no')).join('')}</div></div>
       <div class="nw-time">${NW_TIME}<span>Czas pracy: <b>${OTQ?trDur(BT_MIN[v.r]):'od razu'}</b></span></div>
-      <button type="button" class="btn ${have||j||!can?'':'p'} nw-go" data-mk="${k}" ${have||j||!can?'disabled':''}>${have?'Masz już w skrzyni':j?'Warsztat zajęty':can?'Zrób: '+v.name:'Brakuje materiałów'}</button>`}
+      <button type="button" class="btn ${have||j||!can?'':'p'} nw-go" data-mk="${k}" ${have||j||!can?'disabled':''}>${have?'Masz mistrzowską robotę':j?'Warsztat zajęty':can?(owned(btKind(k),id)?'Zrób lepiej (masz: '+WQ_N[hq]+')':'Zrób: '+v.name):'Brakuje materiałów'}</button>`}
   sh.innerHTML=`<div class="nw">${h}<button type="button" class="btn nw-back" data-a="close">Wróć</button></div>`;
   const strip=sh.querySelector('.nw-schs'),on=strip&&strip.querySelector('.on');if(on)strip.scrollLeft=on.offsetLeft-strip.clientWidth/2+on.clientWidth/2;
   sh.querySelectorAll('[data-ws]').forEach(b=>b.onclick=()=>{WS_SEL=b.dataset.ws;wsSheet()});
-  sh.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{const k=b.dataset.mk,v=BT[k];if(s.ws||!Object.entries(v.need).every(([m,c])=>trHave(m)>=c))return;for(const [m,c] of Object.entries(v.need))for(let i=0;i<c;i++)trTake(m);
-    const n=trNow();s.ws={k,t0:n,t1:n+BT_MIN[v.r]*OTQ*60000};saveGame();wsSheet()});
+  sh.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{const k=b.dataset.mk,v=BT[k];if(s.ws||!Object.entries(v.need).every(([m,c])=>trHave(m)>=c))return;for(const [m,c] of Object.entries(v.need))for(let i=0;i<c;i++)trTake(m);saveGame();o.classList.remove('show');
+    wsGame(k,q=>{if(q<0){const main=v.need.kamien?'kamien':'drewno';for(const [m,c] of Object.entries(v.need))trAdd(m,m===main?Math.floor(c/2):c);saveGame();return wsSheet(`Nieudana robota. ${TR_MAT[main]||main}: ${v.need[main]-Math.floor(v.need[main]/2)} szt. poszło na odpad, reszta materiałów wróciła do zapasów.`)}
+      const n=trNow();s.ws={k,q,t0:n,t1:n+BT_MIN[v.r]*OTQ*60000};saveGame();wsSheet(`${v.name}: ${WQ_N[q]} robota.`)})});
   sh.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='close')return o.classList.remove('show');
-    if(a==='take'){if(!s.ws||trNow()<s.ws.t1)return;const k=s.ws.k,kind=btKind(k);SAVE.owned[kind]=SAVE.owned[kind]||{};SAVE.owned[kind][btId(k)]=1;delete s.ws;stat('crafted');saveGame();try{coinSfx(4)}catch(e){}wsSheet(`Gotowe: ${BT[k].name}. Leży w skrzyni, załóż ją tam.`)}});
+    if(a==='take'){if(!s.ws||trNow()<s.ws.t1)return;const k=s.ws.k,kind=btKind(k);SAVE.owned[kind]=SAVE.owned[kind]||{};SAVE.owned[kind][btId(k)]=1;s.bq=s.bq||{};s.bq[btId(k)]=Math.max(s.bq[btId(k)]||0,s.ws.q||0);delete s.ws;qualRefresh();stat('crafted');saveGame();try{coinSfx(4)}catch(e){}wsSheet(`Gotowe: ${BT[k].name}. Leży w skrzyni, załóż ją tam.`)}});
   o.classList.add('show')};
 
 /* ---------- nowa Skrzynia i Targ: zakładki w jednym rzędzie, siatka kart, szczegóły wybranej rzeczy, zestaw na stole ---------- */
@@ -953,3 +955,86 @@ function wskIdle(){clearTimeout(WSK.T.timer);WSK.T.timer=setTimeout(()=>{if(WSK.
   Object.assign(p.style,{left:'26%',top:'38%',width:'26%',height:'38%',zIndex:2});p.onclick=()=>{wskSay(wskPick(WSK_TALK.poke));wskIdle()};img.appendChild(p)}}
 {const _wo=wskOpen;wskOpen=function(){_wo();if(WSK.el&&!WSK.el.hidden){setTimeout(()=>wskSay(wskPick(WSK_TALK.hello)),700);wskIdle()}}}
 {const _wh=wskHide;wskHide=function(){clearTimeout(WSK.T&&WSK.T.timer);_wh()}}
+/* ---------- minigra przy stole stolarskim: piłowanie po linii + struganie w rytm; wynik = jakość roboty ---------- */
+var WQ_N=['zwykła','dobra','mistrzowska'];
+{const st=document.createElement('style');st.textContent=`
+#wsg{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 30%,#3a2614,#120a05 75%);display:flex;flex-direction:column;align-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
+#wsg[hidden]{display:none}
+#wsg .wg-top{width:100%;max-width:520px;padding:calc(10px + env(safe-area-inset-top)) 16px 6px;text-align:center;color:#f3e3c0}
+#wsg .wg-top b{display:block;font:700 22px/1.1 "Alegreya SC",serif;color:#f0cf7a}
+#wsg .wg-top span{font:500 14px/1.3 "Alegreya Sans";color:#e2d2b0}
+#wsg .wg-steps{display:flex;gap:6px;justify-content:center;margin:6px 0 0}
+#wsg .wg-steps i{width:34px;height:5px;border-radius:3px;background:#5a4128}#wsg .wg-steps i.on{background:#e9c873}
+#wsg canvas{flex:1;width:100%;max-width:520px;min-height:0;display:block}
+#wsg .wg-res{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,86vw);background:linear-gradient(#3b2614,#26170b);border:2px solid #b8892e;border-radius:16px;padding:18px;text-align:center;color:#f3e3c0;box-shadow:0 10px 40px #000c}
+#wsg .wg-res b{display:block;font:700 22px/1.15 "Alegreya SC",serif;margin:0 0 6px}
+#wsg .wg-res p{margin:0 0 12px;font:500 14px/1.35 "Alegreya Sans"}
+#wsg .wg-res .q0{color:#e8dcc4}#wsg .wg-res .q1{color:#9fd0ff}#wsg .wg-res .q2{color:#f3c75a}#wsg .wg-res .qf{color:#ff8a7a}
+#wsg .wg-bar{height:8px;border-radius:4px;background:#2a1a0c;margin:0 0 12px;overflow:hidden}#wsg .wg-bar i{display:block;height:100%;background:linear-gradient(90deg,#c0583a,#e9c873,#f6e08a)}
+.nw-q3.q1{color:#9fd0ff}.nw-q3.q2{color:#f3c75a}`;document.head.appendChild(st)}
+function wsGame(k,done){const v=BT[k],stone=!!v.need.kamien,el=document.createElement('div');el.id='wsg';
+  el.innerHTML=`<div class="wg-top"><b>${v.name}</b><span class="wg-t"></span><div class="wg-steps"><i class="on"></i><i></i></div></div><canvas></canvas>`;document.body.appendChild(el);
+  const cv=el.querySelector('canvas'),g=cv.getContext('2d'),T1=el.querySelector('.wg-t'),dpr=Math.min(2,devicePixelRatio||1);let W=0,H=0;
+  const size=()=>{const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0)};size();
+  const plank=woodTex(1024,256,stone?{planks:1,h:30,s:6,l:62,lv:6,seed:5,knots:false,nails:false,gap:5,lw:.5,blot:4,scratch:30,seam:0}:{planks:1,h:30,s:46,l:44,lv:6,seed:5,knots:true,nails:false,gap:2.4,lw:1.2,blot:3,scratch:4,seam:0});
+  const R=rng(Date.now()%9973),ph=[R()*6,R()*6],amp=[.16+R()*.06,.07+R()*.04];let raf=0,stage=1,px=null,acc=[],path=[],t0=0,dust=[],s1=0,s2=0,strokes=[],last=0;
+  const lineX=(y,pw)=>W/2+pw*(amp[0]*Math.sin(y/H*5.2+ph[0])+amp[1]*Math.sin(y/H*13+ph[1]));
+  const pt=e=>{const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
+  cv.onpointerdown=e=>{cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);px=pt(e).x;if(stage===2)plane()};cv.onpointermove=e=>{if(stage===1&&(e.buttons||e.pointerType==='touch'))px=pt(e).x};
+  /* etap 1: piła sama idzie w dół, palcem trzymasz ją na linii ołówka */
+  const DUR=7000;
+  function saw(ts){if(!t0){t0=ts;last=ts}const t=Math.min(1,(ts-t0)/DUR),pw=Math.min(W*.62,300),x0=W/2-pw/2,top=H*.06,bot=H*.94,y=top+(bot-top)*t;
+    if(px===null)px=lineX(top,pw);const lx=lineX(y,pw);cv.__lx=lineX(y+(bot-top)/DUR*60,pw);const err=Math.abs(px-lx),a=Math.max(0,1-err/(pw*.11));if(ts-t0>250){acc.push(a);path.push([px,y])}
+    if(ts-last>140){last=ts;try{sfxTick(a>.6)}catch(e){}}if(R()<.7)dust.push({x:px,y:y+4,vx:(R()-.5)*2.4,vy:-R()*1.5,l:1});
+    g.clearRect(0,0,W,H);g.save();g.shadowColor='#000a';g.shadowBlur=18;g.translate(W/2,(top+bot)/2);g.rotate(Math.PI/2);g.drawImage(plank,-(bot-top+H*.06)/2,-pw/2,bot-top+H*.06,pw);g.restore();
+    g.strokeStyle='rgba(30,20,10,.55)';g.lineWidth=2;g.setLineDash([7,6]);g.beginPath();for(let yy=top;yy<=bot;yy+=6){const xx=lineX(yy,pw);yy===top?g.moveTo(xx,yy):g.lineTo(xx,yy)}g.stroke();g.setLineDash([]);
+    g.strokeStyle='#160c05';g.lineWidth=3.2;g.beginPath();path.forEach(([xx,yy],i)=>i?g.lineTo(xx,yy):g.moveTo(xx,yy));g.stroke();
+    dust=dust.filter(d=>(d.l-=.03)>0);dust.forEach(d=>{d.x+=d.vx;d.y+=d.vy;d.vy+=.12;g.fillStyle=stone?`rgba(220,215,200,${d.l})`:`rgba(232,196,140,${d.l})`;g.fillRect(d.x,d.y,2.4,2.4)});
+    const wob=Math.sin(ts/45)*7;g.save();g.translate(px,y);g.fillStyle='#c9ccd2';g.strokeStyle='#5c5f66';g.lineWidth=1.5;g.beginPath();g.moveTo(-3,-4+wob);g.lineTo(3,-4+wob);g.lineTo(16,-90+wob);g.lineTo(-8,-90+wob);g.closePath();g.fill();g.stroke();g.strokeStyle='#8a8d94';g.lineWidth=1;g.beginPath();for(let i=0;i<9;i++){const yy=-8-i*9+wob;g.moveTo(-3-i*.6,yy);g.lineTo(-6-i*.6,yy-4)}g.stroke();
+    g.fillStyle='#7a4a22';g.beginPath();g.roundRect?g.roundRect(-10,-124+wob,34,38,10):g.rect(-10,-124+wob,34,38);g.fill();g.fillStyle='#2a1608';g.fillRect(-1,-116+wob,16,20);g.restore();
+    g.fillStyle=a>.75?'#9be07a':a>.4?'#f0cf7a':'#ff7a6a';g.beginPath();g.arc(lx,y,5,0,7);g.fill();
+    if(t<1){raf=requestAnimationFrame(saw);return}s1=acc.length?acc.reduce((p,c)=>p+c,0)/acc.length:0;toPlane()}
+  /* etap 2: struganie, stuknij, gdy wskaźnik jest w złotym polu (5 pociągnięć) */
+  const N=5;let mk=0,zone=.5,zw=.13,spd=1,shav=[];
+  function toPlane(){stage=2;el.querySelectorAll('.wg-steps i')[1].classList.add('on');T1.textContent='Struganie: stuknij, gdy znacznik jest w złotym polu. Pociągnięcie '+(strokes.length+1)+' z '+N+'.';newZone();t0=0;raf=requestAnimationFrame(planeDraw)}
+  function newZone(){zone=.2+R()*.6;zw=Math.max(.07,.13-strokes.length*.012);spd=1+strokes.length*.18}
+  function plane(){if(strokes.length>=N)return;const d=Math.abs(mk-zone),sc=d<zw/2?1:d<zw*1.4?.6:.15;strokes.push(sc);try{sc>.9?coinSfx(1):sfxTick(sc>.5)}catch(e){}
+    for(let i=0;i<(sc>.9?14:6);i++)shav.push({x:W*(.25+R()*.5),y:H*.5,vx:(R()-.5)*5,vy:-2-R()*4,r:R()*6.3,l:1,c:sc});newZone();
+    if(strokes.length<N)T1.textContent='Struganie: stuknij, gdy znacznik jest w złotym polu. Pociągnięcie '+(strokes.length+1)+' z '+N+'.';else{s2=strokes.reduce((p,c)=>p+c,0)/N;setTimeout(finish,600)}}
+  function planeDraw(ts){if(!t0)t0=ts;mk=.5+.5*Math.sin((ts-t0)/1000*2.6*spd);cv.__mk=[mk,zone,zw];g.clearRect(0,0,W,H);const pw=Math.min(W*.86,440),ph2=H*.22,x0=W/2-pw/2,y0=H*.4;
+    g.save();g.shadowColor='#000a';g.shadowBlur=18;g.drawImage(plank,x0,y0,pw,ph2);g.restore();
+    const good=strokes.filter(x=>x>.9).length;g.fillStyle=`rgba(255,235,190,${.05+good*.06})`;g.fillRect(x0,y0,pw,ph2);
+    const by=y0+ph2+40,bw=pw,bx=x0;g.fillStyle='#2a1a0c';g.fillRect(bx,by,bw,16);g.fillStyle='#8a6a2a';g.fillRect(bx+bw*(zone-zw*1.4),by,bw*zw*2.8,16);g.fillStyle='#f0cf7a';g.fillRect(bx+bw*(zone-zw/2),by,bw*zw,16);
+    g.fillStyle='#fff';g.fillRect(bx+bw*mk-2,by-6,4,28);
+    const hx=bx+bw*mk;g.fillStyle='#6a4020';g.fillRect(hx-30,y0+ph2*.3,60,ph2*.4);g.fillStyle='#b9bcc2';g.fillRect(hx-4,y0+ph2*.25,8,ph2*.5);g.fillStyle='#4a2a12';g.beginPath();g.arc(hx+22,y0+ph2*.3,9,0,7);g.fill();
+    shav=shav.filter(s=>(s.l-=.016)>0);shav.forEach(s=>{s.x+=s.vx;s.y+=s.vy;s.vy+=.2;s.r+=.1;g.strokeStyle=stone?`rgba(210,205,190,${s.l})`:`rgba(236,200,140,${s.l})`;g.lineWidth=2;g.beginPath();g.arc(s.x,s.y,4+s.c*3,s.r,s.r+4);g.stroke()});
+    g.fillStyle='#e2d2b0';g.font='600 15px "Alegreya Sans"';g.textAlign='center';g.fillText(strokes.map(x=>x>.9?'★':x>.5?'●':'○').join('  ')+'  '+'·  '.repeat(N-strokes.length),W/2,by+52);
+    if(stage===2)raf=requestAnimationFrame(planeDraw)}
+  function finish(){stage=3;cancelAnimationFrame(raf);const sc=.6*s1+.4*s2,q=sc>=.82?2:sc>=.6?1:sc>=.35?0:-1;
+    const box=document.createElement('div');box.className='wg-res';
+    box.innerHTML=q<0?`<b class="qf">Nieudana robota</b><div class="wg-bar"><i style="width:${Math.round(sc*100)}%"></i></div><p>Krzywe cięcie. Część ${stone?'kamienia':'desek'} poszła na odpad, reszta materiałów wraca do zapasów.</p><button type="button" class="btn p">Szkoda</button>`
+      :`<b class="q${q}">${WQ_N[q][0].toUpperCase()+WQ_N[q].slice(1)} robota</b><div class="wg-bar"><i style="width:${Math.round(sc*100)}%"></i></div><p>${q===2?'Równe cięcie i gładka jak lustro. Złota ramka i mocny połysk.':q===1?'Porządna robota. Mosiężna ramka i ładny połysk.':'Da się na tym grać. Następnym razem prowadź piłę równiej.'}</p><button type="button" class="btn p">Do roboty</button>`;
+    el.appendChild(box);try{q<0?sfxLose():q===2?sfxWin():coinSfx(2)}catch(e){}box.querySelector('button').onclick=()=>{el.remove();removeEventListener('resize',size);done(q,sc)}}
+  addEventListener('resize',size);T1.textContent='Piłowanie: trzymaj piłę palcem na linii ołówka, aż dojdzie do końca deski.';
+  setTimeout(()=>{raf=requestAnimationFrame(saw)},700)}
+/* jakość roboty na stole: dobra = mosiężna ramka i połysk, mistrzowska = złota ramka, złote ćwieki i mocny połysk */
+var qGB=null,qGT=null,qKey='';
+const Q_R0={side:sideM.roughness,end:endM.roughness};
+function qualOf(id){const s=oppS();return BT['b:'+String(id).slice(3)]||BT['t:'+String(id).slice(3)]?((s.bq||{})[id]||0):0}
+function qualRefresh(){const qb=qualOf(curBoard),qt=qualOf(curTable),key=curBoard+qb+curTable+qt;if(key===qKey)return;qKey=key;
+  const kill=G=>{if(G){scene.remove(G);G.traverse(o=>{if(o.geometry)o.geometry.dispose()})}return null};qGB=kill(qGB);qGT=kill(qGT);
+  const box=(G,w,h,d,m,x,y,z)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=true;G.add(o);return o};
+  sideM.roughness=qb===2?.5:qb===1?.64:Q_R0.side;endM.roughness=qb===2?.5:qb===1?.64:Q_R0.end;sideM.needsUpdate=endM.needsUpdate=true;
+  if(qb){qGB=new T.Group();scene.add(qGB);const m=qb===2?DM.gold:DM.brass,ix=FW/2+.1,iz=FL/2+.1;
+    const bw=qb===2?.16:.11;for(const sx of [-1,1])box(qGB,bw,.02,FL+.2+bw,m,sx*(ix+bw/2-.03),RH+.01,0);for(const sz of [-1,1])box(qGB,FW+.2+bw*2,.02,bw,m,0,RH+.01,sz*(iz+bw/2-.03));
+    if(qb===2)for(const sx of [-1,1])for(const sz of [-1,1]){const b=new T.Mesh(new T.SphereGeometry(.09,14,8),m);b.position.set(sx*(ix+.05),RH+.04,sz*(iz+.05));b.scale.setScalar(1.6);b.scale.y=.9;qGB.add(b)}}
+  const tb=TABLES[curTable]||{};if(!tb.prop)tableM.roughness=qt===2?.6:qt===1?.75:(tb.stone?.7:.9);tableM.needsUpdate=true;
+  if(qt){qGT=new T.Group();scene.add(qGT);const m=qt===2?DM.gold:DM.brass,ox=BW/2+.5,oz=BL/2+.5,w=qt===2?.26:.2;
+    for(const sx of [-1,1])box(qGT,w,.012,BL+.9+w,m,sx*ox,BASE+.006,0);for(const sz of [-1,1])box(qGT,BW+.9+w,.012,w,m,0,BASE+.006,sz*oz);
+    if(qt===2){const ox2=ox+.42,oz2=oz+.42;for(const sx of [-1,1])box(qGT,.1,.012,BL+1.94,m,sx*ox2,BASE+.006,0);for(const sz of [-1,1])box(qGT,BW+1.94,.012,.1,m,0,BASE+.006,sz*oz2)}}}
+{const _ab=applyBoard;applyBoard=function(id){_ab(id);qualRefresh()}}
+{const _at=applyTable;applyTable=function(id){_at(id);qualRefresh()}}
+/* znaczek jakości na kartach plansz i stołów w skrzyni i w szczegółach */
+{const _r=shopRender;shopRender=function(note){_r(note);if(shopTab!=='board'&&shopTab!=='table')return;const L=$('#shopList');if(!L)return;
+  L.querySelectorAll('[data-sel]').forEach(b=>{const id=b.dataset.sel;if(!owned(shopTab,id)||!(BT['b:'+id.slice(3)]||BT['t:'+id.slice(3)])||b.querySelector('.nw-q3'))return;const q=qualOf(id);b.insertAdjacentHTML('beforeend',`<span class="nw-q3 q${q}">${WQ_N[q]}</span>`)});
+  const det=L.querySelector('.nw-det b'),sel=L.querySelector('[data-sel].on');if(det&&sel&&owned(shopTab,sel.dataset.sel)&&(BT['b:'+sel.dataset.sel.slice(3)]||BT['t:'+sel.dataset.sel.slice(3)])){const q=qualOf(sel.dataset.sel);det.insertAdjacentHTML('afterend',`<div class="nw-q3 q${q}">${WQ_N[q]} robota</div>`)}}}
