@@ -332,7 +332,7 @@ function oppLoot(k,o){const s=oppS(),own=schOwned(),out=[],D=OPP_D[o.d],R=()=>Ma
   const left=o.drops.filter(d=>d[0]==='d'?!own[d.slice(2)]:!s.bsch[d]);
   if(left.length){s.pity[o.id]=(s.pity[o.id]||0)+1;
     if(OPPT.sure||s.pity[o.id]>=OPP_PITY||R()<D.ch){const d=left[Math.floor(Math.random()*left.length)];s.pity[o.id]=0;
-      if(d[0]==='d'){own[d.slice(2)]=1;stat('schemFound');out.push(`SCHEMAT: ${SPECIAL[d.slice(2)].name} (wykujesz w Kuźni)`)}else{s.bsch[d]=1;out.push(`SCHEMAT: ${BT[d].name} (zrobisz w warsztacie w chacie)`)}
+      if(d[0]==='d'){own[d.slice(2)]=1;stat('schemFound');out.push(`SCHEMAT: ${SPECIAL[d.slice(2)].name} (wykujesz w Kuźni)`)}else{s.bsch[d]=1;out.push(`SCHEMAT: ${BT[d].name} (zrobisz w Warsztacie stolarza we wsi)`)}
       setTimeout(()=>{try{vibe([40,30,40]);coinSfx(6)}catch(e){}},800)}}
   return out}
 
@@ -645,7 +645,7 @@ wsSheet=function(note){const o=trOv(),sh=o.querySelector('.sheet'),s=oppS();
   if(KTEST&&s.ws&&trNow()>=s.ws.t1){const k=s.ws.k,kind=btKind(k);SAVE.owned[kind]=SAVE.owned[kind]||{};SAVE.owned[kind][btId(k)]=1;delete s.ws;saveGame();note=`Gotowe od razu: ${BT[k].name}. Leży w skrzyni, załóż ją tam.`}
   const j=s.ws,ks=Object.keys(BT).filter(k=>s.bsch[k]).sort((a,b)=>(a[0]===b[0]?BT[a].r-BT[b].r:a[0]<b[0]?-1:1));if(!ks.includes(WS_SEL))WS_SEL=ks[0];const k=WS_SEL;
   const tn=k0=>(k0[0]==='t'?['Zwykły','Rzadki','Legendarny']:SCH_R)[BT[k0].r];
-  let h=nwHd(`<img src="${k?preview(btKind(k),btId(k)):''}" alt="" style="width:46px;height:46px;border-radius:10px;object-fit:cover">`,'Warsztat','Robisz tu plansze i stoły ze schematów od przeciwników. Gotowe trafiają do skrzyni w chacie.');
+  let h=nwHd(k?`<img src="${preview(btKind(k),btId(k))}" alt="" style="width:46px;height:46px;border-radius:10px;object-fit:cover">`:`<svg viewBox="0 0 24 24" style="width:30px;height:30px;color:#e9c873">${PICON.saw}</svg>`,'Warsztat','Robisz tu plansze i stoły ze schematów od przeciwników. Gotowe trafiają do skrzyni w chacie.');
   if(note)h+=nwSt(note,'good');
   if(j){const it=BT[j.k],left=j.t1-trNow();h+=`<div class="nw-card nw-out"><h4>${left>0?'W robocie':'Gotowe'}</h4><div class="nw-big"><img src="${preview(btKind(j.k),btId(j.k))}" alt=""><div><b>${it.name}</b><p>${left>0?'Gotowe za '+trLeft(left)+'.':'Możesz odebrać.'}</p></div></div></div>${left>0?'':'<button type="button" class="btn p nw-go" data-a="take">Odbierz</button>'}`}
   if(!ks.length)h+=nwSt('Nie masz jeszcze żadnego schematu planszy ani stołu. Zdobędziesz je od przeciwników w miejscach specjalnych na szlaku.','bad');
@@ -885,4 +885,36 @@ for(const [k,[w,d]] of Object.entries(ECO_W)){
     if(s.duel&&s.duel.p===k)st='Przeciwnik czeka!';else if(e&&e.p===k)st=trNow()>=e.t1?'Na miejscu!':'W drodze, '+trLeft(e.t1-trNow());else continue;
     b.classList.toggle('hot',st!==''&&!st.startsWith('W drodze'));b.innerHTML=`<b>${p.name}</b><small>${st}</small>`}}}
 /* Plansza zwycięzcy: schemat za wygrany turniej (stat 'tournWins' idzie przez questTick) */
-{const _qt=questTick;questTick=function(k,n){if(k==='tournWins'){const s=oppS();if(!s.bsch['b:zwyc']){s.bsch['b:zwyc']=1;setTimeout(()=>toast('Za wygrany turniej: schemat Planszy zwycięzcy! Zrobisz ją w Warsztacie w chacie.',6000),2500)}}return _qt(k,n)}}
+{const _qt=questTick;questTick=function(k,n){if(k==='tournWins'){const s=oppS();if(!s.bsch['b:zwyc']){s.bsch['b:zwyc']=1;setTimeout(()=>toast('Za wygrany turniej: schemat Planszy zwycięzcy! Zrobisz ją w Warsztacie stolarza we wsi.',6000),2500)}}return _qt(k,n)}}
+
+/* ================= WARSZTAT STOLARZA: osobny budynek we wsi (dom po lewej, między Kuźnią a Targiem) ================= */
+delete HOM_SPOTS.warsztat;
+BLD_INFO.warsztat={name:'Warsztat stolarza',sub:'Plansze i stoły'};
+PICON.saw='<path d="M3 15l12-12 3 3L6 18zM9 9l2 2M12 6l2 2M6 12l2 2M15 15l6 6" fill="none" stroke="currentColor" stroke-width="2"/>';
+PSPOTS.warsztat={r:[0,.483,.37,.545],a:[.15,.492],icon:'saw'};
+(function wskSpot(){const V=VIL,img=document.querySelector('#vPaint .vp-img');if(!V||!V.paint||!img)return; /* wioska już zbudowana: dołóż strefę i tabliczkę */
+  if(img.querySelector('.vp-hit[data-k=warsztat]'))return;const h=document.createElement('button');h.type='button';h.className='vp-hit';h.dataset.k='warsztat';h.setAttribute('aria-label',BLD_INFO.warsztat.name);
+  const [x0,y0,x1,y1]=PSPOTS.warsztat.r;Object.assign(h.style,{left:x0*100+'%',top:y0*100+'%',width:(x1-x0)*100+'%',height:(y1-y0)*100+'%'});h.onclick=()=>vTap('warsztat');img.appendChild(h);V.bld.warsztat={anchor:null};
+  if(V.loaded){vPaintLabels();vPaintLayout();try{vBadges()}catch(e){}}})();
+/* wnętrze: obrazek v/warsztat.jpg (pion 941×1672); dopóki go nie ma, okno warsztatu otwiera się prosto z mapy */
+var WSK_SPOTS={
+  stol:{r:[0,.50,.47,.76],a:[.25,.50],icon:'saw',name:'Stół stolarski',sub:'Plansze i stoły ze schematów'},
+  door:{r:[.3,.86,.7,1],a:[.5,.93],icon:'door',name:'Wróć do wioski',sub:'Wyjście na plac'}};
+var WSK={el:null,labels:{},img:null};
+(function(){const im=new Image();im.onload=()=>{WSK.img=true};im.onerror=()=>{WSK.img=false};im.src='v/warsztat.jpg?v='+VERSION})();
+{const st=document.createElement('style');st.textContent='#wsk{position:fixed;inset:0;z-index:3;overflow:hidden;background:#0c0705}#wsk .vp-bg{position:absolute;inset:-40px;background:#1a0e07 url(v/warsztat.jpg) center/cover;filter:blur(26px) brightness(.4)}body.inwsk #herald{display:none}';document.head.appendChild(st)}
+function wskBuild(){if(WSK.el)return;const el=document.createElement('div');el.id='wsk';el.hidden=true;
+  el.innerHTML=`<div class="vp-bg"></div><div class="tv-img"><img alt="Warsztat stolarza"></div><div class="tv-labels"></div><div class="tv-top"><button type="button" class="tv-back" id="wskBack">← Wioska</button><span class="tv-purse" id="wskPurse"></span></div><div class="tv-name">Warsztat stolarza</div>`;
+  document.body.appendChild(el);WSK.el=el;const img=el.querySelector('.tv-img');
+  for(const [k,sp] of Object.entries(WSK_SPOTS)){const h=document.createElement('button');h.type='button';h.className='vp-hit';h.setAttribute('aria-label',sp.name);const [x0,y0,x1,y1]=sp.r;Object.assign(h.style,{left:x0*100+'%',top:y0*100+'%',width:(x1-x0)*100+'%',height:(y1-y0)*100+'%'});h.onclick=()=>wskTap(k);img.appendChild(h);
+    const b=document.createElement('button');b.type='button';b.className='vl pl';b.innerHTML=`<b><svg viewBox="0 0 24 24" aria-hidden="true">${sp.icon==='door'?KUZ_ICON.door:PICON.saw}</svg>${sp.name}</b><small>${sp.sub}</small>`;b.onclick=()=>wskTap(k);el.querySelector('.tv-labels').appendChild(b);WSK.labels[k]=b}
+  $('#wskBack').onclick=wskHide;const im=el.querySelector('img');im.onload=wskLayout;im.src='v/warsztat.jpg?v='+VERSION;addEventListener('resize',()=>setTimeout(wskLayout,120))}
+function wskLayout(){if(!WSK.el||WSK.el.hidden)return;const W=innerWidth,H=innerHeight,ar=941/1672,box=WSK.el.querySelector('.tv-img');let w,h;if(W/H<ar){w=W*1.03;h=w/ar;if(h>H*1.15){h=H*1.15;w=h*ar}}else{h=H;w=h*ar}
+  const x=(W-w)/2,y=(H-h)*.5;Object.assign(box.style,{width:w+'px',height:h+'px',left:x+'px',top:y+'px'});
+  for(const [k,b] of Object.entries(WSK.labels)){const [ax,ay]=WSK_SPOTS[k].a;let lx=x+ax*w,ly=y+ay*h;const bw=(b.offsetWidth||150)/2+6;lx=Math.max(bw,Math.min(W-bw,lx));ly=Math.max(70,Math.min(H-60,ly));b.style.left=lx+'px';b.style.top=ly+'px'}
+  $('#wskPurse').textContent=fmtGr(SAVE.gr)}
+function wskOpen(){if(WSK.img!==true){try{sfxUI()}catch(e){}return wsSheet()}wskBuild();WSK.el.hidden=false;document.body.classList.add('inwsk');wskLayout();requestAnimationFrame(wskLayout);try{sfxUI()}catch(e){}}
+function wskHide(){if(!WSK.el)return;WSK.el.hidden=true;document.body.classList.remove('inwsk')}
+function wskTap(k){try{sfxUI()}catch(e){}if(k==='door')return wskHide();if(k==='stol')return wsSheet()}
+{const _ob=openBuilding;openBuilding=function(b){if(b==='warsztat')return wskOpen();return _ob(b)}}
+{const _hs=hideScenes;hideScenes=function(){try{wskHide()}catch(e){}return _hs()}}
