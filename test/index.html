@@ -5127,6 +5127,16 @@ var ON_CAP=500;
   document.addEventListener('input',e=>{if(e.target&&e.target.id==='rmStake')clamp()});
   const n=document.querySelector('#rmCreate .acctmsg:not(#rmCreateT)');if(n)n.textContent='Zwycięzca bierze całą pulę. Zakład najwyżej '+ON_CAP+' gr. Wpisz 0, żeby grać bez zakładu.'}
 
+/* minigra stolarza w 3D (kuc/stolarz.html), tak jak kucie w kuźni; stara płaska wersja zostaje tylko jako zapas */
+var WSG={el:null,cb:null,q:null};
+{const _wg=wsGame;wsGame=function(k,done){let el=WSG.el;WSG.cb=done;WSG.q=null;
+  if(!el){el=document.createElement('div');el.id='kuPlay';el.className='ws3d';el.innerHTML='<iframe title="Stół stolarski" allow="autoplay"></iframe><button type="button" class="ku-x" aria-label="Przerwij robotę">✕</button>';document.body.appendChild(el);WSG.el=el;
+    el.querySelector('.ku-x').onclick=()=>{if(WSG.q==null){WSG.q=-1;toast('Robota przerwana. Połowa materiału poszła na odpad.')}wsgClose()}}
+  el.querySelector('iframe').src='kuc/stolarz.html?embed=1'+(BT[k].need.kamien?'&stone=1':'')+'&v='+VERSION;el.hidden=false;document.body.classList.add('inkucie');try{if(typeof bgm!=='undefined'&&bgm&&bgm.pause)bgm.pause()}catch(e){}}}
+function wsgClose(){if(!WSG.el)return;WSG.el.hidden=true;WSG.el.querySelector('iframe').src='about:blank';document.body.classList.remove('inkucie');const cb=WSG.cb;WSG.cb=null;if(cb)cb(WSG.q==null?-1:WSG.q)}
+addEventListener('message',e=>{const d=e.data||{};if(!WSG.el||WSG.el.hidden||e.source!==WSG.el.querySelector('iframe').contentWindow)return;
+  if(d.type==='stolarz'&&WSG.q==null)WSG.q=Math.max(-1,Math.min(2,d.q|0));if(d.type==='stolarz-close')wsgClose()});
+
 }
 </script>
 </body>
