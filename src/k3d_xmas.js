@@ -1,0 +1,62 @@
+/* ================= MIKOŁAJKI 2026 =================
+   6 grudnia: prezent na tablicy (300 gr + wzór kości „Mikołajkowy”, którego nie ma w sklepie).
+   5–7 grudnia: śnieg w wiosce i przy tablicy, herold ogłasza prezenty.
+   Podgląd tylko pod linkiem z ?mikolaj=podglad: wszystko widać i prezent da się otworzyć, ale nic się nie zapisuje. */
+const XMAS={eve:'2026-12-05',eveHour:18,open:['2026-12-06','2026-12-07'],from:'2026-12-05',to:'2026-12-07',gift:300,skin:'xmas',flag:'xmas2026'};
+const XPREV=/[?&]mikolaj=podglad\b/.test(location.search);
+let XPREV_OPENED=false;
+function xmasToday(){const p=tWawParts(tNow());return `${p.y}-${String(p.m).padStart(2,'0')}-${String(p.d).padStart(2,'0')}`}
+const xmasSnow=()=>XPREV||(xmasToday()>=XMAS.from&&xmasToday()<=XMAS.to);
+const xmasClaimed=()=>!!(SAVE.gifts&&SAVE.gifts[XMAS.flag]);
+function xmasPhase(){if(XPREV)return 'open';const d=xmasToday();if(XMAS.open.includes(d))return 'open';if(d===XMAS.eve&&tWawParts(tNow()).h>=XMAS.eveHour)return 'eve';return ''}
+function xmasGiftAvail(){if(XPREV)return !XPREV_OPENED;return xmasPhase()==='open'&&!xmasClaimed()}
+const xmasEve=()=>!XPREV&&xmasPhase()==='eve'&&!xmasClaimed();
+
+/* --- herold i tablica --- */
+const _xHeraldText=heraldText;
+heraldText=function(){if(xmasEve()){HER_KEY=XMAS.flag+'-wigilia';return 'Wieść z karczmy: tej nocy przybędzie Mikołaj! Jutro prezenty na tablicy, a o 20:00 turniej o dzwonki Mikołaja.'}if(xmasGiftAvail()){HER_KEY=XMAS.flag+(XPREV?'-podglad':'');return 'Mikołaj zostawił prezenty na tablicy ogłoszeń!'+((typeof trophyDay==='function'&&trophyDay(Date.now())===TROPHY_XMAS_DAY)?' A dziś o 20:00 turniej mikołajkowy: najlepsza trójka dostanie dzwonki Mikołaja.':' Zajrzyj tam po swój.')}return _xHeraldText()};
+const _xBoardNotes=boardNotes;
+boardNotes=function(){let a=_xBoardNotes();if(xmasEve()){a=a.filter(n=>n.k!=='her');a.unshift({k:'giftlock',wide:1,t:'Prezent od Mikołaja',b:'Mikołaj już tu był! Prezent otworzysz jutro, 6 grudnia.',seal:'Jutro',tilt:1.2,gift:1})}if(xmasGiftAvail()){a=a.filter(n=>n.k!=='her');a.unshift({k:'gift',wide:1,t:'Prezent od Mikołaja',b:XPREV?'Podgląd: otwórz i zobacz, co dostaną gracze.':'Coś tu na Ciebie czeka. Otwórz!',seal:'Otwórz',tilt:1.2,gift:1})}return a};
+const _xBoardTap=boardTap;
+boardTap=function(k){if(k==='gift'){giftOpen();return}if(k==='giftlock'){toast('Cierpliwości! Prezent otworzysz 6 grudnia.');const n=document.querySelector('.bd-note[data-k=giftlock]');if(n){n.classList.remove('shake');void n.offsetWidth;n.classList.add('shake')}return}_xBoardTap(k)};
+
+/* --- śnieg --- */
+function xmasSnowBuild(){
+  if(!xmasSnow()||document.getElementById('snow'))return;
+  const s=document.createElement('div');s.id='snow';s.setAttribute('aria-hidden','true');const n=SAVE.lowgfx?28:60;
+  for(let i=0;i<n;i++){const f=document.createElement('i');const z=Math.random();f.style.left=(Math.random()*100)+'%';f.style.setProperty('--d',(7+Math.random()*9)+'s');f.style.setProperty('--x',((Math.random()-.5)*80)+'px');
+    f.style.setProperty('--s',(2+z*4)+'px');f.style.opacity=(.35+z*.6).toFixed(2);f.style.animationDelay=(-Math.random()*16)+'s';s.appendChild(f)}
+  document.body.appendChild(s);
+}
+
+/* --- prezent --- */
+function giftOpen(){
+  if(!xmasGiftAvail())return;
+  let ov=document.getElementById('giftOv');if(ov)ov.remove();
+  ov=document.createElement('div');ov.id='giftOv';
+  ov.innerHTML=`<div class="gf-stage"><button type="button" class="gf-box" aria-label="Otwórz prezent"><span class="gf-glow"></span><span class="gf-body"></span><span class="gf-lid"><i class="gf-bow l"></i><i class="gf-bow r"></i><i class="gf-knot"></i></span></button>
+    <p class="gf-hint">Stuknij prezent, żeby go otworzyć</p></div>
+    <div class="gf-fx"></div>
+    <div class="gf-card" hidden><h2>Wesołych Mikołajek!</h2><p class="gf-sub">Mikołaj zostawił dla Ciebie:</p>
+      <div class="gf-item"><span class="gf-coin"></span><b>+${fmtGr(XMAS.gift)}</b></div>
+      <div class="gf-item"><span class="gf-dice">${[5,3,1].map(v=>`<i class="gf-die" data-v="${v}">${Array.from({length:v},()=>'<u></u>').join('')}</i>`).join('')}</span><b>Wzór kości „Mikołajkowy”</b></div>
+      <p class="gf-note">${XPREV?'To tylko podgląd: nic nie zostało zapisane. Prawdziwy prezent gracze odbiorą 6 grudnia.':'Tego wzoru nie kupisz w sklepie. Założysz go w Skrzyni w swojej chacie.'}</p>
+      <div class="gf-btns">${XPREV?'<button type="button" class="btn s gf-try">Wypróbuj kości w grze</button>':'<button type="button" class="btn s gf-wear">Załóż od razu</button>'}<button type="button" class="btn p gf-close">Dzięki, Mikołaju!</button></div></div>`;
+  document.body.appendChild(ov);
+  const box=ov.querySelector('.gf-box');let opened=false;
+  box.onclick=()=>{if(opened)return;opened=true;box.classList.add('open');ov.querySelector('.gf-hint').hidden=true;try{sfxHot()}catch(e){}try{vibe(40)}catch(e){}
+    giftBurst(ov.querySelector('.gf-fx'));setTimeout(()=>{try{coinSfx(10)}catch(e){}},350);
+    if(!XPREV){SAVE.gifts=SAVE.gifts||{};SAVE.gifts[XMAS.flag]=1;SAVE.gr+=XMAS.gift;SAVE.owned.skin=SAVE.owned.skin||{};SAVE.owned.skin[XMAS.skin]=1;saveGame();try{checkAch()}catch(e){}walletRender()}
+    else XPREV_OPENED=true;
+    setTimeout(()=>{ov.querySelector('.gf-stage').classList.add('done');ov.querySelector('.gf-card').hidden=false;try{sfxWin()}catch(e){}},1100)};
+  const close=()=>{ov.remove();try{boardRender();vBadges()}catch(e){}};
+  ov.querySelector('.gf-close').onclick=close;
+  const tr=ov.querySelector('.gf-try');if(tr)tr.onclick=()=>{XSKIN_TRY=XMAS.skin;ov.remove();try{boardClose()}catch(e){}PENDING.stake=0;startMode('ai');toast('Podgląd: grasz kośćmi „Mikołajkowymi”. Nic nie zostaje zapisane.')};
+  const w=ov.querySelector('.gf-wear');if(w)w.onclick=()=>{SAVE.skin=XMAS.skin;saveGame();try{applySetFor(0)}catch(e){}toast('Założono wzór „Mikołajkowy”.');close()};
+}
+function giftBurst(fx){
+  for(let i=0;i<26;i++){const c=document.createElement('i');c.className=i%3?'gf-spark':'gf-flycoin';const a=-Math.PI/2+(Math.random()-.5)*2.2,r=120+Math.random()*170;
+    c.style.setProperty('--tx',Math.cos(a)*r+'px');c.style.setProperty('--ty',Math.sin(a)*r+'px');c.style.setProperty('--rot',(Math.random()*720-360)+'deg');c.style.animationDelay=(Math.random()*.25)+'s';fx.appendChild(c)}
+}
+xmasSnowBuild();
+if(XPREV)setTimeout(()=>toast('Tryb podglądu Mikołajek: widzisz to tylko Ty.'),2500);

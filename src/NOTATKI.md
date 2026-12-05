@@ -1,0 +1,52 @@
+# Kości w karczmie — notatki dla nowej rozmowy
+
+Gra: https://groszek2013.github.io/kosci/ (polska), `en.html` (angielska). Repozytorium: groszek2013/kosci (GitHub Pages z gałęzi głównej).
+Odpowiadaj zawsze po polsku.
+
+## Zasady współpracy
+- Żadnych haseł ani tokenów w czacie.
+- Zwykłe poprawki gry wrzucamy od razu (commit + push). Inne publikacje tylko po wyraźnym „tak”.
+- Nigdy nie nadpisujemy automatycznie danych graczy w chmurze.
+- Nie używamy grafik ani modeli z gry KCD (prawa autorskie).
+- Pobieranie plików z sieci tylko za zgodą.
+
+## Budowanie i wrzucanie
+1. Źródła są w `src/`: moduły `k3d_*.js`, szablon `k3d_template.html`, `parts/`.
+2. `python3 src/build.py` skleja moduły w `index.html` i robi `en.html` (słownik `src/i18n/en_dict.py`, słownik `D`).
+   `src/i18n/missing.json` po budowie powinien zawierać tylko „Język / Language”. Brakujące tłumaczenia dopisuj do `en_dict.py` (`D.update({...})`).
+   Tłumacz potrzebuje node oraz npm `acorn` i `acorn-walk` (ścieżka na górze `translate.py`).
+3. Podbij `VERSION` w `src/k3d_game.js` i `V='kosci-vX.XX'` w `sw.js` (service worker, PWA).
+4. Commit z dopiskiem Co-Authored-By, push. Strona odświeża się po ok. minucie.
+
+Kolejność modułów: game, paint, village, extra, tourn, tavern, market, hall, inn, home, kuz, board, xmas, trophy, trail
+(`k3d_camp.js`, `k3d_comic3d.js`, `k3d_kcd.js` nie są wkładane do gry).
+
+## Pułapki w kodzie
+- Cały kod gry siedzi w jednym bloku `{...}`: `const`/`let` NIE są globalne (testy nie widzą np. `SAVE`), deklaracje `function` są.
+- Strefa TDZ: zmienne używane przez funkcje wywoływane przy starcie muszą być `var` albo zdefiniowane wcześniej (tak padał przycisk Szlak w 2.00).
+- Czas wypraw i pieców tylko z serwera: `tNow()`/`trNow()` (offset z `.info/serverTimeOffset`), `trTimeOk()`.
+- Firebase (Realtime DB, plan Spark), three.js r128. Klucz `apiKey` w kodzie jest publiczny z założenia.
+
+## Testy
+`src/tests/*.py`: Playwright + `fbmock3.js` (atrapa Firebase). Chrome z flagami swiftshader, lokalny three.js.
+Najważniejsze: `trail.py` (szlak), `kuz2.py` (kuźnia), `forge.py` (kucie), `inn_top.py`, `troph.py`.
+Część starych testów (k3online, k3tourn) klika przyciski, których już nie ma: to nie są błędy gry.
+
+## Co jest w grze (wersja 2.11)
+- Wioska z malowanymi scenami: Karczma (gra z karczmarzem, zakłady do 50/200/500 gr), Targ (wzory, plansze, stoły, narzędzia; kości specjalne już NIE są sprzedawane), Ratusz (turniej, osiągnięcia), Zajazd (ranking top 5 na pergaminach, gra online), Twoja chata (skrzynia, konto, kot), Tablica (wieści, zadania, nagrody), Kuźnia.
+- Szlak (`k3d_trail.js`): mapa, wyprawy na czas (las, kopalnia, kamieniołom, jezioro, pasieka), siły (max 100, +10/h), narzędzia z trwałością, jedzenie w karczmie, surowa ryba i miód psują się po 48 h. Miejsca „Wkrótce”: puszcza, sztolnia, pole, obóz, klasztor, ruiny.
+- Kuźnia: mielerz (1 drewno → 1 węgiel), dymarka (1 ruda + 1 węgiel → 1 żelazo), palenisko (1 żelazo + 1 węgiel → 1 stal). Czas = baza + za sztukę, do 50 sztuk naraz, żywy licznik.
+- Kowadło: minigra 3D kucia (`kuc/kucie.html` w iframe; miech, kowadło, hartowanie). Wynik: nieudane / zwykła / dobra / mistrzowska robota. Każda kość ma swój wygląd, jakość dokłada wykończenie.
+- Schematy: na start tylko Kość kowala. Pozostałe 7 (krzywa, pielgrzyma, diabła, kupca, królewska, hazardzisty, szczęściarza) mają zdobywać się WYŁĄCZNIE od przeciwników na szlaku (jeszcze ich nie ma). Drop z wypraw jest w kodzie, ale wyłączony (`SCH_DROP=0`). Schematów nie sprzedajemy.
+- Trofea na półce w skrzyni: Mikołajki 1–3 miejsce, puchary turniejowe, Statuetka V.I.P.
+- Prezent VIP od Siemowita (1000 gr, wzór „Przyjaciel karczmy”, Statuetka V.I.P.) dla nicków Piotrek i Staszko. Podgląd: `?vip=podglad`.
+- „Twoja kolej!”: plansza, dźwięk, wibracja, świecący przycisk rzutu.
+- Instalacja PWA: przycisk na dole wioski w przeglądarce.
+
+## Plany i otwarte sprawy
+- Przeciwnicy na końcu wypraw, z nich schematy i rzadkie łupy.
+- Prawdziwe dźwięki do kucia (czekamy na pliki od użytkownika, np. BigSoundBank).
+- Do czego służy kamień — nierozstrzygnięte.
+- Mecze rankingowe i sezony, limit wagi online.
+- Dokument projektowy (rzemiosło, wyprawy, ranking): https://claude.ai/artifact/A17MqmQo8FVTLQiXFjkTPu
+- Model kuźni: CGTrader „Blacksmith Free Set”, zdecymowany skryptami z `src/model-tools/` (oryginalnego pliku nie trzymamy w repo).
