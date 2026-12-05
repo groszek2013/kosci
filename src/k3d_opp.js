@@ -224,9 +224,9 @@ if(KTEST){
   /* piece: wynik od razu, bez odbierania */
   {const _fg=fgSheet;fgSheet=function(k){const j=fgJobs()[k];if(j){const out=fgOut(k,j);for(const [m,c] of Object.entries(out))trAdd(m,c);delete fgJobs()[k];saveGame();setTimeout(()=>toast('Gotowe od razu: '+Object.entries(out).map(([m,c])=>c+' × '+TR_MAT[m]).join(', ')+'.'),50);try{if(typeof kuzInv==='function')kuzInv()}catch(e){}}return _fg(k)}}
   /* bez limitu groszy i sił */
-  const topUp=()=>{try{if(SAVE.gr<999999)SAVE.gr=999999;if(trSily()<TR_MAX)trSetSily(TR_MAX)}catch(e){}};topUp();setInterval(topUp,1000);
-  const bar=document.createElement('div');bar.id='ktestBar';bar.innerHTML='<b>TEST</b> · osobny zapis · czas 0 <button type="button">Panel testu</button>';document.body.appendChild(bar);
-  const st=document.createElement('style');st.textContent=`#ktestBar{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 4px);transform:translateX(-50%);z-index:90;background:#8a1c1cee;color:#fff;font:600 12px "Alegreya Sans",sans-serif;padding:4px 6px 4px 10px;border-radius:14px;white-space:nowrap;box-shadow:0 2px 8px #0008}#ktestBar button{margin-left:6px;font:700 12px "Alegreya Sans";border-radius:10px;border:0;padding:3px 8px;background:#fff;color:#8a1c1c}
+  const topUp=()=>{try{if(SAVE.gr<999999){SAVE.gr=999999;walletRender()}if(trSily()<TR_MAX)trSetSily(TR_MAX)}catch(e){}};topUp();setInterval(topUp,1000);
+  const bar=document.createElement('div');bar.id='ktestBar';bar.innerHTML='<b>TEST</b> <button type="button" data-k="trail">Szlak</button><button type="button" data-k="kuz">Kuźnia</button><button type="button" data-k="ws">Warsztat</button><button type="button" data-k="panel">Panel</button>';document.body.appendChild(bar);
+  const st=document.createElement('style');st.textContent=`#ktestBar{position:fixed;right:4px;top:42%;flex-direction:column;z-index:90;background:#8a1c1cee;color:#fff;font:600 12px "Alegreya Sans",sans-serif;padding:5px;border-radius:12px;white-space:nowrap;display:flex;gap:4px;align-items:center;box-shadow:0 2px 8px #0008}#ktestBar button{margin-left:2px;font:700 12px "Alegreya Sans";border-radius:10px;border:0;padding:3px 8px;background:#fff;color:#8a1c1c}
   .opp-drops{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.opp-drop{font-style:normal;text-transform:none;letter-spacing:0;padding:2px 7px;border-radius:9px;font-size:12px}.opp-drop.sch-r0{background:#eadcbc;color:#2a170a}.opp-drop.sch-r1{background:#2a4272;color:#e8eef8}.opp-drop.sch-r2{background:#b8892e;color:#fff3d6}.opp-drop.got{opacity:.55}
   .ku-add button{padding:6px 10px;border-radius:12px;font:700 13px "Alegreya Sans";background:#00000040;color:#e9d9b8;border:1px solid #8a6a3a55}.ku-add button.ok{color:#1a0f08;background:#e9c873}.ku-add button:disabled{opacity:.4}
   .ktest-p .btn{margin:4px 0}`;document.head.appendChild(st);
@@ -259,5 +259,8 @@ if(KTEST){
       if(t==='reset'){try{localStorage.removeItem('kosci-test-save')}catch(e){}location.reload();return}
       saveGame();try{walletRender();trLabels()}catch(e){}if(t!=='win'||n)panel(n)});
     o.classList.add('show')};
-  bar.querySelector('button').onclick=()=>panel();
+  bar.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;try{sfxUI()}catch(e){}document.querySelectorAll('.ov.show').forEach(o=>o.classList.remove('show'));
+    if(k==='panel')return panel();if(k==='ws')return wsSheet();
+    try{if(typeof homHide==='function')homHide();if(typeof kuzHide==='function')kuzHide();if(typeof trHide==='function')trHide()}catch(e){}
+    if(k==='trail')return trOpen();if(k==='kuz')return kuzOpen()});
 }

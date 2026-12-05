@@ -974,7 +974,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='2.18';
+const VERSION='2.19';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -3769,7 +3769,7 @@ function trLayout(){
   let w,h;if(W/H<ar){w=W*1.03;h=w/ar;if(h>H*1.15){h=H*1.15;w=h*ar}}else{h=H;w=h*ar}
   const x=(W-w)/2,y=(H-h)*.5;Object.assign(box.style,{width:w+'px',height:h+'px',left:x+'px',top:y+'px'});
   trLabels();
-  for(const [k,b] of Object.entries(TRL.labels)){const [ax,ay]=TR_PLACES[k].a;let lx=x+ax*w,ly=y+ay*h;const bw=(b.offsetWidth||110)/2+6;lx=Math.max(bw,Math.min(W-bw,lx));ly=Math.max(70,Math.min(H-50,ly));b.style.left=lx+'px';b.style.top=ly+'px'}
+  for(const [k,b] of Object.entries(TRL.labels)){const [ax,ay]=TR_PLACES[k].a;let lx=x+ax*w,ly=y+ay*h;const bw=(b.offsetWidth||110)/2+6;lx=Math.max(bw,Math.min(W-bw,lx));ly=Math.max(88,Math.min(H-50,ly));b.style.left=lx+'px';b.style.top=ly+'px'}
 }
 function trOpen(){
   trBuild();const im=TRL.el.querySelector('img'),src=trNight()?'v/mapa-noc.jpg':'v/mapa.jpg';

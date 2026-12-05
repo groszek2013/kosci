@@ -77,7 +77,7 @@ function trLayout(){
   let w,h;if(W/H<ar){w=W*1.03;h=w/ar;if(h>H*1.15){h=H*1.15;w=h*ar}}else{h=H;w=h*ar}
   const x=(W-w)/2,y=(H-h)*.5;Object.assign(box.style,{width:w+'px',height:h+'px',left:x+'px',top:y+'px'});
   trLabels();
-  for(const [k,b] of Object.entries(TRL.labels)){const [ax,ay]=TR_PLACES[k].a;let lx=x+ax*w,ly=y+ay*h;const bw=(b.offsetWidth||110)/2+6;lx=Math.max(bw,Math.min(W-bw,lx));ly=Math.max(70,Math.min(H-50,ly));b.style.left=lx+'px';b.style.top=ly+'px'}
+  for(const [k,b] of Object.entries(TRL.labels)){const [ax,ay]=TR_PLACES[k].a;let lx=x+ax*w,ly=y+ay*h;const bw=(b.offsetWidth||110)/2+6;lx=Math.max(bw,Math.min(W-bw,lx));ly=Math.max(88,Math.min(H-50,ly));b.style.left=lx+'px';b.style.top=ly+'px'}
 }
 function trOpen(){
   trBuild();const im=TRL.el.querySelector('img'),src=trNight()?'v/mapa-noc.jpg':'v/mapa.jpg';
