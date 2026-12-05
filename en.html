@@ -3909,13 +3909,14 @@ function fgDone(){const J=fgJobs();return Object.values(J).some(j=>trNow()>=j.t1
 
 /* ================= KOWADŁO: kucie kości według schematów ================= */
 var SCHEM={kowal:{name:''Smith\'s die'need:{stal:2,wegiel:2},start:1,r:0,desc:''Ones and fives come up more often.',
-  /* r: 0 = zwykła, 1 = rzadka, 2 = legendarna; at: skąd wypada (przeciwnicy na szlaku, wkrótce) */
-  krzywa:{need:{stal:2,wegiel:2},r:0},pielgrzym:{need:{stal:2,wegiel:3},r:0},
-  drwal:{need:{stal:2,wegiel:2,drewno:4},r:0,at:'puszcza'},pszczel:{need:{stal:2,wegiel:2,miod:2},r:0,at:'pasieka'},rybak:{need:{stal:2,wegiel:2,ryba:2},r:0,at:'jezioro'},
+  /* r: 0 = zwykła, 1 = rzadka, 2 = legendarna; at: miejsce na szlaku, z którego przeciwnika wypada.
+     Schematy TYLKO z 6 miejsc specjalnych (puszcza, sztolnia, pole, oboz, klasztor, ruiny), nigdy z miejsc wydobycia. */
+  krzywa:{need:{stal:2,wegiel:2},r:0,at:'puszcza'},pielgrzym:{need:{stal:2,wegiel:3},r:0,at:'klasztor'},
+  drwal:{need:{stal:2,wegiel:2,drewno:4},r:0,at:'puszcza'},pszczel:{need:{stal:2,wegiel:2,miod:2},r:0,at:'puszcza'},rybak:{need:{stal:2,wegiel:2,ryba:2},r:0,at:'klasztor'},
   gornik:{need:{stal:2,zelazo:1,ruda:3},r:0,at:'sztolnia'},parobek:{need:{stal:2,wegiel:2,kamien:3},r:0,at:'pole'},
-  diabel:{need:{stal:3,zelazo:2},r:1},kupiec:{need:{stal:3,zelazo:2,wegiel:2},r:1},
-  mnich:{need:{stal:3,zelazo:2,wegiel:2},r:1,at:'klasztor'},zboj:{need:{stal:3,zelazo:3},r:1,at:'oboz'},najem:{need:{stal:4,zelazo:3},r:1,at:'oboz'},
-  krol:{need:{stal:6,zelazo:4},r:2},hazard:{need:{stal:6,zelazo:4,kosc:4},r:2},szczesc:{need:{stal:8,zelazo:4,kosc:6},r:2},
+  diabel:{need:{stal:3,zelazo:2},r:1,at:'pole'},kupiec:{need:{stal:3,zelazo:2,wegiel:2},r:1,at:'sztolnia'},
+  mnich:{need:{stal:3,zelazo:2,wegiel:2},r:1,at:'klasztor'},zboj:{need:{stal:3,zelazo:3},r:1,at:'oboz'},najem:{need:{stal:4,zelazo:3},r:1,at:'pole'},
+  krol:{need:{stal:6,zelazo:4},r:2,at:'ruiny'},hazard:{need:{stal:6,zelazo:4,kosc:4},r:2,at:'oboz'},szczesc:{need:{stal:8,zelazo:4,kosc:6},r:2,at:'ruiny'},
   rycerz:{need:{stal:7,zelazo:4,kamien:4},r:2,at:'ruiny'},upior:{need:{stal:8,zelazo:4,kosc:6},r:2,at:'ruiny'}};
 var SCH_R=[''Common'''Rare'''Legendary';
 for(const [k,v] of Object.entries(SCHEM))if(!v.name){v.name=SPECIAL[k].name;v.desc=SPECIAL[k].desc}
