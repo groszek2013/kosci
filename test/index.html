@@ -5073,6 +5073,22 @@ function qualRefresh(){const qb=qualOf(curBoard),qt=qualOf(curTable),key=curBoar
 {const _r=shopRender;shopRender=function(note){_r(note);if(shopTab!=='board'&&shopTab!=='table')return;const L=$('#shopList');if(!L)return;
   L.querySelectorAll('[data-sel]').forEach(b=>{const id=b.dataset.sel;if(!owned(shopTab,id)||!(BT['b:'+id.slice(3)]||BT['t:'+id.slice(3)])||b.querySelector('.nw-q3'))return;const q=qualOf(id);b.insertAdjacentHTML('beforeend',`<span class="nw-q3 q${q}">${WQ_N[q]}</span>`)});
   const det=L.querySelector('.nw-det b'),sel=L.querySelector('[data-sel].on');if(det&&sel&&owned(shopTab,sel.dataset.sel)&&(BT['b:'+sel.dataset.sel.slice(3)]||BT['t:'+sel.dataset.sel.slice(3)])){const q=qualOf(sel.dataset.sel);det.insertAdjacentHTML('afterend',`<div class="nw-q3 q${q}">${WQ_N[q]} robota</div>`)}}}
+/* ---------- skup nadwyżek: kamień na Targu, miód u karczmarza; niska cena i dzienny limit, żeby nie było farmy groszy ---------- */
+var SKUP={kamien:{price:5,cap:20,who:'Kupiec na Targu'},miod:{price:10,cap:8,who:'Karczmarz (na miód pitny)'}};
+function skupS(){const s=trS(),d=dayKey();if(!s.skup||s.skup.d!==d)s.skup={d,kamien:0,miod:0};return s.skup}
+function skupLeft(m){return Math.max(0,SKUP[m].cap-(skupS()[m]||0))}
+function skupSell(m,n){n=Math.min(n,skupLeft(m),trHave(m));if(n<=0)return 0;for(let i=0;i<n;i++)trTake(m);skupS()[m]+=n;const g=n*SKUP[m].price;SAVE.gr+=g;saveGame();try{walletRender();coinSfx(Math.min(6,n))}catch(e){}return g}
+function skupCard(m){const k=SKUP[m],h=trHave(m),l=skupLeft(m),n=Math.min(h,l);
+  return `<div class="nw-card nw-skup" data-skup="${m}"><h4>Skup: ${TR_MAT[m]}</h4><div class="sk-row${n?'':' off'}">${matIco(m)}<div><b>${k.price} gr za sztukę</b><small>Masz ${h}. Dziś kupię jeszcze ${l} z ${k.cap}.</small></div></div>
+    <div class="sk-btns"><button type="button" class="btn ${n?'p':''}" data-sk1 ${n?'':'disabled'}>Sprzedaj 1</button><button type="button" class="btn" data-ska ${n>1?'':'disabled'}>Sprzedaj ${n} · ${fmtGr(n*k.price)}</button></div><p class="sk-note">${k.who} bierze tylko nadwyżki. Limit odnawia się co dzień.</p></div>`}
+{const st=document.createElement('style');st.textContent=`.nw-skup .sk-row{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center}.nw-skup .sk-row.off{opacity:.55}.nw-skup .sk-row .mi,.nw-skup .sk-row svg{width:48px;height:48px;color:#d9cbb0}
+.nw-skup .sk-row b{font:800 17px/1.1 "Alegreya Sans";color:#f6ead0}.nw-skup .sk-row small{display:block;font:600 13.5px/1.3 "Alegreya Sans";color:#cdbb98;margin-top:3px}
+.nw-skup .sk-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 6px}.nw-skup .sk-btns .btn{margin:0;min-height:42px;font-size:14px;padding:0 6px}.nw-skup .sk-note{margin:0;font:500 12.5px/1.3 "Alegreya Sans";color:#b8a888}`;document.head.appendChild(st)}
+function skupWire(root,m,re){const c=root.querySelector(`[data-skup="${m}"]`);if(!c)return;c.querySelector('[data-sk1]').onclick=()=>{skupSell(m,1);re()};c.querySelector('[data-ska]').onclick=()=>{skupSell(m,999);re()}}
+{const _f=trFood;trFood=function(){_f();const sh=trOv().querySelector('.sheet'),bk=sh.querySelector('.nw-back');if(!bk)return;bk.insertAdjacentHTML('beforebegin',skupCard('miod'));skupWire(sh,'miod',()=>{const sc=sh.scrollTop;trFood();sh.scrollTop=sc})}}
+SHOP_TABS.skup={label:'Skup',list:()=>({}),buyOnly:1};
+{const _r=shopRender;shopRender=function(note){_r(note);if(shopTab!=='skup'||shopMode==='chest')return;const L=$('#shopList');$('#shopHint').textContent='Kupiec bierze nadwyżki kamienia. Miód skupuje karczmarz.';
+  L.innerHTML=`<div class="nw">${skupCard('kamien')}</div>`;skupWire(L,'kamien',()=>shopRender())}}
 
 }
 </script>

@@ -1068,3 +1068,6 @@ D.update({"zwykła":"plain","dobra":"fine","mistrzowska":"masterwork","Piłowani
 "Da się na tym grać. Następnym razem prowadź piłę równiej.":"It's playable. Guide the saw more steadily next time."," robota":" work"," robota.":" work.","Masz mistrzowską robotę":"You have the masterwork","Zrób lepiej (masz: ":"Make it better (you have: ",
 "Nieudana robota. ":"Botched job. "," szt. poszło na odpad, reszta materiałów wróciła do zapasów.":" pcs went to waste, the rest of the materials went back to your stores.",
 "Krzywe cięcie. Część ":"Crooked cut. Some ","kamienia":"stone","desek":"planks"," poszła na odpad, reszta materiałów wraca do zapasów.":" went to waste, the rest of the materials go back to your stores."})
+D.update({"Skup":"Buyback","Skup: ":"Buyback: "," gr za sztukę":" gr apiece","Masz ":"You have ",". Dziś kupię jeszcze ":". Today I'll still buy ","Sprzedaj 1":"Sell 1","Sprzedaj ":"Sell ",
+" bierze tylko nadwyżki. Limit odnawia się co dzień.":" only takes surplus. The limit resets daily.","Kupiec na Targu":"The market trader","Karczmarz (na miód pitny)":"The innkeeper (for mead)",
+"Kupiec bierze nadwyżki kamienia. Miód skupuje karczmarz.":"The trader buys surplus stone. The innkeeper buys honey."})
