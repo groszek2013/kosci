@@ -1,5 +1,5 @@
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='2.12';
+const VERSION='2.13';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -407,9 +407,9 @@ window.__kosci={dice:()=>D.map((d,i)=>{const v=d.mesh.position.clone().project(c
 /* zestawy kości: gracz (wzór + do 3 specjalnych), karczmarz zależnie od poziomu */
 function setFor(p){
   let skin='ivory',spec=[];
-  if(MODE==='online'){skin=(ON&&ON.players[p]&&SKINS[ON.players[p].skin])?ON.players[p].skin:'ivory'}
+  if(MODE==='online'){const pl=ON&&ON.players[p];skin=(pl&&SKINS[pl.skin])?pl.skin:'ivory';const sl=slotsOk(pl&&pl.slots);return sl.map(id=>id?{style:id,w:SPECIAL[id].w}:{style:skin,w:UNI})}
   else if(MODE==='ai'&&p===1){skin='bone';if(S&&S.diff==='hard')spec=['szczesc','szczesc','szczesc']}
-  else{skin=(typeof XSKIN_TRY!=='undefined'&&XSKIN_TRY)||SAVE.skin||'ivory';if(MODE==='ai'){const sl=slotsGet();return sl.map(id=>id&&SPECIAL[id]&&SAVE.owned.spec&&SAVE.owned.spec[id]?{style:id,w:SPECIAL[id].w}:{style:skin,w:UNI})}}
+  else{skin=(typeof XSKIN_TRY!=='undefined'&&XSKIN_TRY)||SAVE.skin||'ivory';if(MODE==='ai'||MODE==='local'){const sl=slotsGet();return sl.map(id=>id&&SPECIAL[id]&&SAVE.owned.spec&&SAVE.owned.spec[id]?{style:id,w:SPECIAL[id].w}:{style:skin,w:UNI})}}
   return [0,1,2,3,4,5].map(i=>i<spec.length?{style:spec[i],w:SPECIAL[spec[i]].w}:{style:skin,w:UNI});
 }
 function applySetFor(p){const s=setFor(p);D.forEach((d,i)=>{d.w=s[i].w;applyStyle(d,s[i].style)})}
@@ -918,6 +918,9 @@ function slotsGet(){const set=(SAVE.set||[]).filter(id=>SPECIAL[id]);let sl=Arra
   sl=sl.map(id=>set.includes(id)?id:'');sl=sl.map((id,i)=>sl.indexOf(id)===i?id:'');for(const id of set)if(!sl.includes(id)){const i=sl.indexOf('');if(i>=0)sl[i]=id}
   SAVE.slots=sl;return sl}
 function slotPut(i,id){const sl=slotsGet();if(id){const j=sl.indexOf(id);if(j>=0)sl[j]='';if(!sl[i]&&sl.filter(Boolean).length>=SET_MAX)return false}sl[i]=id||'';SAVE.slots=sl;SAVE.set=sl.filter(Boolean);return true}
+/* zestaw do wysłania przeciwnikowi online i sprawdzenie zestawu, który przyszedł */
+function slotsMine(){return slotsGet().map(id=>id&&SPECIAL[id]&&SAVE.owned.spec&&SAVE.owned.spec[id]?id:'')}
+function slotsOk(sl){const out=['','','','','',''];if(!sl||typeof sl!=='object')return out;let n=0;for(let i=0;i<6;i++){const id=sl[i];if(typeof id==='string'&&SPECIAL[id]&&SPECIAL[id].w&&n<SET_MAX){out[i]=id;n++}}return out}
 function slotsBar(){const sl=slotsGet();
   return `<div class="slots" role="group" aria-label="Twój zestaw na stole"><b>Twój zestaw na stole</b><div class="slots-row">${sl.map((id,i)=>`<button type="button" data-slot="${i}" class="${slotSel===i?'sel':''}" aria-pressed="${slotSel===i}" aria-label="Miejsce ${i+1}: ${id?SPECIAL[id].name:'kość we wzorze'}"><img src="${id?preview('spec',id):preview('skin',SAVE.skin||'ivory')}" alt=""><em>${i+1}</em></button>`).join('')}</div>
   <small>${slotSel===null?`Stuknij miejsce, a potem wybierz dla niego kość z listy. Kości specjalnych możesz mieć najwyżej ${SET_MAX}, reszta jest we wzorze.`:`Miejsce ${slotSel+1}: wybierz kość z listy poniżej.`}</small>
@@ -932,7 +935,7 @@ function shopRender(note){
   $('#shopTabs').innerHTML=Object.entries(SHOP_TABS).filter(([k,t])=>chest?!t.buyOnly:!t.chestOnly).map(([k,t])=>`<button type="button" data-t="${k}" aria-pressed="${k===shopTab}">${t.label}</button>`).join('');
   $('#shopTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{shopTab=b.dataset.t;shopRender()});
   const all=SHOP_TABS[shopTab].list(),list=chest?Object.fromEntries(Object.entries(all).filter(([id,it])=>owned(shopTab,id)||(it.price===0&&!it.gift))):Object.fromEntries(Object.entries(all).filter(([id,it])=>!it.gift));
-  $('#shopHint').textContent=!chest?'Tu tylko kupujesz. Kupione rzeczy założysz w skrzyni w swojej chacie.':shopTab==='spec'?`Kości specjalne działają w grze z karczmarzem. W zestawie możesz mieć najwyżej 3 (teraz: ${(SAVE.set||[]).length}/3). Nowe wykujesz w Kuźni według schematów.`:shopTab==='skin'?'Wzór dotyczy wszystkich Twoich zwykłych kości.':'';
+  $('#shopHint').textContent=!chest?'Tu tylko kupujesz. Kupione rzeczy założysz w skrzyni w swojej chacie.':shopTab==='spec'?`Kości specjalne działają w każdej grze: z karczmarzem, w turnieju, online i we dwoje na jednym urządzeniu. Nie działają tylko w Pojedynku dnia, bo tam wszyscy mają te same rzuty. W zestawie możesz mieć najwyżej 3 (teraz: ${(SAVE.set||[]).length}/3). Nowe wykujesz w Kuźni według schematów.`:shopTab==='skin'?'Wzór dotyczy wszystkich Twoich zwykłych kości.':'';
   $('#shopNote').textContent=note||'';
   $('#shopList').innerHTML=Object.entries(list).map(([id,it])=>{
     const own=owned(shopTab,id)||(it.price===0&&!it.gift),eq=equipped(shopTab,id);
@@ -1080,6 +1083,12 @@ function fairInit(code){let seed=null;try{seed=localStorage.getItem('kch_'+code+
   const ch=[seed];for(let i=1;i<=CHAIN_N;i++)ch.push(SHA(ch[i-1]));const idx=new Map(ch.map((x,i)=>[x,i]));return {ch,idx,my:CHAIN_N,last:{},k:0,pend:null}}
 function fairReveal(){const F=ON.fair;F.my-=1;return F.ch[F.my]}
 function fairVerify(by,x){const F=ON.fair;if(typeof x!=='string'||!F.last[by]||SHA(x)!==F.last[by])return false;F.last[by]=x;if(by===ON.me&&F.idx.has(x))F.my=Math.min(F.my,F.idx.get(x));return true}
+/* rzut online z wagami kości: kość zwykła losuje jak dawniej, specjalna z 16 bitów według swoich wag */
+function fairValsW(a,b,k,ws){let h=SHA(a+':'+b+':'+k),out=[],p=0;const need=()=>{if(p>=64){h=SHA(h);p=0}};
+  while(out.length<ws.length){const w=ws[out.length];need();
+    if(!w||w===UNI){const v=parseInt(h.substr(p,2),16);p+=2;if(v<252)out.push(v%6+1);continue}
+    if(p>60){h=SHA(h);p=0}const u=parseInt(h.substr(p,4),16)/65536;p+=4;let c=0,f=6;for(let i=0;i<6;i++){c+=w[i];if(u<c){f=i+1;break}}out.push(f)}
+  return out}
 function fairVals(a,b,k,n){let h=SHA(a+':'+b+':'+k),out=[],p=0;while(out.length<n){if(p>=64){h=SHA(h);p=0}const v=parseInt(h.substr(p,2),16);p+=2;if(v<252)out.push(v%6+1)}return out}
 function fairSelOk(e){if(e.by!==S.cur||!Array.isArray(e.sel)||!e.sel.length)return false;const u=new Set(e.sel);if(u.size!==e.sel.length)return false;
   for(const i of e.sel){const d=S.dice[i];if(!d||d.kept)return false}return scoreOf(e.sel.map(i=>S.dice[i].v))>0}
@@ -1099,7 +1108,7 @@ async function doCreate(){
   try{
     let code=null;for(let i=0;i<6&&!code;i++){const c=genCode();const s=await roomRef(c).once('value');if(!s.exists())code=c}
     if(!code)throw new Error('Nie udało się utworzyć pokoju, spróbuj ponownie.');
-    await roomRef(code).set({created:TS(),status:'waiting',stake,target,players:{0:{uid:USER.uid,nick:NICK,skin:SAVE.skin||'ivory'}}});
+    await roomRef(code).set({created:TS(),status:'waiting',stake,target,players:{0:{uid:USER.uid,nick:NICK,skin:SAVE.skin||'ivory',slots:slotsMine()}}});
     SAVE.stake=stake;saveGame();enterRoom(code,0);if(FR.inviteTo){sendInvite(FR.inviteTo,code,stake);FR.inviteTo=null}
   }catch(e){roomErr(e.message||errTxt(e))}finally{$('#rmCreateGo').disabled=false}
 }
@@ -1118,7 +1127,7 @@ async function joinRoom(code){
     if(p1)throw new Error('Ten pokój jest już pełny.');
     if(v.status!=='waiting')throw new Error('Ta gra już się zakończyła.');
     if((v.stake||0)>SAVE.gr)throw new Error(`Za mało groszy: stawka w tym pokoju to ${fmtGr(v.stake)}, a masz ${fmtGr(SAVE.gr)}.`);
-    await roomRef(code).child('players/1').set({uid:USER.uid,nick:NICK,skin:SAVE.skin||'ivory'});
+    await roomRef(code).child('players/1').set({uid:USER.uid,nick:NICK,skin:SAVE.skin||'ivory',slots:slotsMine()});
     enterRoom(code,1);
   }
 }
@@ -1170,7 +1179,7 @@ async function applyEv(e){
     case 'roll':{const F=ON.fair;if(e.by!==S.cur||F.pend||e.k!==F.k||!fairVerify(e.by,e.r)){if(e.by!==ON.me)fairBad();break}
       F.pend={k:e.k,by:e.by,a:e.r};S.busy=true;render();if(e.by!==ON.me)emit({a:'seed',k:e.k,r:fairReveal()});break}
     case 'seed':{const F=ON.fair,P=F.pend;if(!P||e.k!==P.k||e.by===P.by)break;if(!fairVerify(e.by,e.r)){if(e.by!==ON.me)fairBad();break}
-      F.pend=null;F.k++;await roll(fairVals(P.a,e.r,P.k,active().length));if(P.by===ON.me)ON.myAct=Date.now();if(S.phase==='pick')S.busy=false;render();break}
+      F.pend=null;F.k++;await roll(fairValsW(P.a,e.r,P.k,active().length===6?setFor(S.cur).map(x=>x.w):active().map(d=>d.w)));if(P.by===ON.me)ON.myAct=Date.now();if(S.phase==='pick')S.busy=false;render();break}
     case 'sel': if(e.by!==ON.me){const d=S.dice[e.i];if(d&&!d.kept){d.sel=!!e.on;render()}}break;
     case 'cont':{const F=ON.fair;if(F.pend||e.k!==F.k||!fairSelOk(e)||!fairVerify(e.by,e.r)){if(e.by!==ON.me)fairBad();break}
       S.dice.forEach((d,i)=>{if(!d.kept)d.sel=e.sel.includes(i)});S.busy=true;const hot=commit();render();
@@ -1268,7 +1277,7 @@ async function makeRematch(){
   try{
     let code=null;for(let i=0;i<6&&!code;i++){const c=genCode();const s=await roomRef(c).once('value');if(!s.exists())code=c}
     if(!code)throw new Error('brak wolnego kodu');
-    await roomRef(code).set({created:TS(),status:'waiting',stake,target,players:{0:{uid:USER.uid,nick:NICK,skin:SAVE.skin||'ivory'}}});
+    await roomRef(code).set({created:TS(),status:'waiting',stake,target,players:{0:{uid:USER.uid,nick:NICK,skin:SAVE.skin||'ivory',slots:slotsMine()}}});
     await old.child('next').set(code);enterRoom(code,0);$('#roomOv').classList.remove('show');$('#again').disabled=true;rmStatus('Zaczynamy rewanż…');
   }catch(e){if(ON)ON.rmMade=false;rmStatus('Rewanż nie wystartował: '+(e.message||errTxt(e)))}
 }

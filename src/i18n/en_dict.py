@@ -943,3 +943,4 @@ D.update({"Zwykła":"Common","Rzadka":"Rare","Legendarna":"Legendary",
  "Twój zestaw na stole":"Your set on the table","Włóż na miejsce":"Put in slot","Włóż tu kość we wzorze":"Put a pattern die here",
  "Masz już":"You already have","kości specjalne w zestawie. Najpierw zamień którąś na kość we wzorze.":"special dice in your set. Swap one for a pattern die first.",
  "kość we wzorze":"pattern die","leży teraz na miejscu":"now sits in slot"})
+D.update({"Kości specjalne działają w każdej grze: z karczmarzem, w turnieju, online i we dwoje na jednym urządzeniu. Nie działają tylko w Pojedynku dnia, bo tam wszyscy mają te same rzuty. W zestawie możesz mieć najwyżej 3 (teraz:":"Special dice work in every game: against the innkeeper, in tournaments, online and two players on one device. They only don't work in the Daily Duel, where everyone gets the same rolls. You can have at most 3 in your set (now:"})
