@@ -4971,6 +4971,23 @@ WSK_SPOTS=Object.assign({schematy:{r:[.30,.22,.62,.52],a:[.47,.29],icon:'scroll'
 var BT_THUMB={};
 for(const k of Object.keys(BT)){const id=btId(k),im=new Image();im.onload=()=>{BT_THUMB[id]='v/bt/'+id+'.jpg?v='+VERSION};im.src='v/bt/'+id+'.jpg?v='+VERSION}
 {const _pv=preview;preview=function(kind,id){if((kind==='board'||kind==='table')&&BT_THUMB[id])return BT_THUMB[id];return _pv(kind,id)}}
+/* stolarz we wnętrzu warsztatu: gada jak kowal */
+WSK_SPOTS.stol.r=[0,.56,.36,.82];WSK_SPOTS.stol.a=[.18,.565];WSK_SPOTS.schematy.r=[.31,.22,.66,.50];WSK_SPOTS.schematy.a=[.6,.215];
+var WSK_TALK={hello:['Witaj w warsztacie! Uważaj na wióry.','O, jesteś! Masz jakiś schemat? Zrobimy z niego coś pięknego.','Drewno, żelazo i trochę cierpliwości. Tyle trzeba.'],
+  idle:['Dobra plansza zaczyna się od suchej deski.','Schematy plansz i stołów zdobędziesz od przeciwników na szlaku.','Węgiel i żelazo przynieś z Kuźni, deski z lasu.','Ta beczka? Kiedyś postawimy na niej planszę.','Najpierw przymierz, potem tnij.'],
+  poke:['Ej, pod strug nie wchodź!','Ostrożnie, piła ostra.','Chcesz pomóc? Zamiataj wióry.','Hehe, łaskocze! Wróćmy do roboty.']};
+WSK.T={timer:0,hide:0,last:''};
+function wskPick(l){let t;do{t=l[Math.floor(Math.random()*l.length)]}while(l.length>1&&t===WSK.T.last);WSK.T.last=t;return t}
+function wskSay(t){if(!WSK.el||WSK.el.hidden)return;let b=WSK.el.querySelector('.tv-say');if(!b){b=document.createElement('div');b.className='tv-say small';b.setAttribute('role','status');WSK.el.querySelector('.tv-labels').appendChild(b)}
+  b.textContent=t;b.classList.remove('show');void b.offsetWidth;b.classList.add('show');
+  const r=WSK.el.querySelector('.tv-img').getBoundingClientRect(),W=innerWidth,bw=Math.min(170,W-24);b.style.maxWidth=bw+'px';const half=(b.offsetWidth||bw)/2,x=r.left+r.width*.33,cx=Math.max(half+8,Math.min(W-half-8,x));
+  b.style.left=cx+'px';b.style.top=Math.max(70,r.top+r.height*.375)+'px';b.style.setProperty('--tail',(x-cx)+'px');
+  clearTimeout(WSK.T.hide);WSK.T.hide=setTimeout(()=>b.classList.remove('show'),4200)}
+function wskIdle(){clearTimeout(WSK.T.timer);WSK.T.timer=setTimeout(()=>{if(WSK.el&&!WSK.el.hidden&&!document.querySelector('.ov.show'))wskSay(wskPick(WSK_TALK.idle));if(WSK.el&&!WSK.el.hidden)wskIdle()},9000+Math.random()*6000)}
+{const _wb=wskBuild;wskBuild=function(){const first=!WSK.el;_wb();if(!first)return;const img=WSK.el.querySelector('.tv-img'),p=document.createElement('button');p.type='button';p.className='vp-hit';p.setAttribute('aria-label','Zagadaj do stolarza');
+  Object.assign(p.style,{left:'26%',top:'38%',width:'26%',height:'38%',zIndex:2});p.onclick=()=>{wskSay(wskPick(WSK_TALK.poke));wskIdle()};img.appendChild(p)}}
+{const _wo=wskOpen;wskOpen=function(){_wo();if(WSK.el&&!WSK.el.hidden){setTimeout(()=>wskSay(wskPick(WSK_TALK.hello)),700);wskIdle()}}}
+{const _wh=wskHide;wskHide=function(){clearTimeout(WSK.T&&WSK.T.timer);_wh()}}
 
 }
 </script>
