@@ -70,6 +70,15 @@ def tr_js(code):
     if r.returncode:
         sys.exit('acorn: ' + r.stderr.decode()[:500])
     nodes = json.loads(r.stdout)
+    # acorn liczy pozycje w jednostkach UTF-16, Python w znakach: emoji (poza BMP) przesuwały wszystko o 1
+    m16 = []
+    for i, ch in enumerate(code):
+        m16.append(i)
+        if ord(ch) > 0xFFFF:
+            m16.append(i)
+    m16.append(len(code))
+    for n in nodes:
+        n[0], n[1] = m16[n[0]], m16[n[1]]
     nodes.sort(key=lambda n: n[0], reverse=True)
     for s, e, k, val, q in nodes:
         if val is None:

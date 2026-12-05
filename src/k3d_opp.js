@@ -827,7 +827,8 @@ var TT_MAX=[10,20,30],TT_NAME=['Zwykł','Żelazn','Stalow'],TT_FEM={wedka:1,dymi
 var TT_FIX=[{zelazo:1,wegiel:1},{zelazo:2,wegiel:1},{stal:1,zelazo:1}];var TT_COST={fix:{zelazo:1,wegiel:1},1:{zelazo:3,drewno:2},2:{stal:2,zelazo:1,drewno:2}};
 function ttTier(k){const s=trS();s.ttier=s.ttier||{};return s.tools[k]>0?(s.ttier[k]||0):0}
 function ttMax(k){return TT_MAX[ttTier(k)]}
-function ttName(k,t){t=t==null?ttTier(k):t;const n=TR_TOOLS[k].name;return t?`${TT_NAME[t]}${TT_FEM[k]?'a':'y'} ${n.toLowerCase()}`:n}
+var TT_FULL={toporek:['Żelazny toporek','Stalowy toporek'],kilof:['Żelazny kilof','Stalowy kilof'],wedka:['Żelazna wędka','Stalowa wędka'],dymiarka:['Żelazna dymiarka','Stalowa dymiarka']};
+function ttName(k,t){t=t==null?ttTier(k):t;return t?TT_FULL[k][t-1]:TR_TOOLS[k].name}
 const ttCan=c=>Object.entries(c).every(([m,n])=>trHave(m)>=n),ttPay=c=>{for(const [m,n] of Object.entries(c))for(let i=0;i<n;i++)trTake(m)};
 /* wyprawa zapamiętuje poziom narzędzia; łup +1 (żelazne) albo +2 (stalowe) do każdego surowca */
 {const _g=trGo;trGo=function(k){const p=TR_PLACES[k],t=p&&p.tool?ttTier(p.tool):0;_g(k);const s=trS();if(s.exp&&s.exp.p===k&&!s.exp.bare&&t)s.exp.tier=t;if(p&&p.tool&&!(s.tools[p.tool]>0)&&s.ttier)delete s.ttier[p.tool];saveGame()}}
