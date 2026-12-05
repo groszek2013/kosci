@@ -221,6 +221,9 @@ var OPPT={sure:KTEST,rare:KTEST}; /* w teście domyślnie pewny łup, wyłączys
 if(KTEST){
   window.__k=src=>eval(src); /* tylko do testów automatycznych */
   for(const f of Object.values(FORGE)){f.base=0;f.per=0}
+  /* zwykłe wyprawy: czas 0, łup od razu, narzędzia zawsze są */
+  for(const p of Object.values(TR_PLACES))if(p.min)p.min=0;
+  {const _g=trGo;trGo=function(k){const t=trS().tools;for(const x of Object.keys(TR_TOOLS))t[x]=Math.max(t[x]||0,10);trSetSily(TR_MAX);delete trS().exp;_g(k);if(trS().exp&&trS().exp.p===k){trS().exp.t1=trNow();trClaim()}}}
   /* piece: wynik od razu, bez odbierania */
   {const _fg=fgSheet;fgSheet=function(k){const j=fgJobs()[k];if(j){const out=fgOut(k,j);for(const [m,c] of Object.entries(out))trAdd(m,c);delete fgJobs()[k];saveGame();setTimeout(()=>toast('Gotowe od razu: '+Object.entries(out).map(([m,c])=>c+' × '+TR_MAT[m]).join(', ')+'.'),50);try{if(typeof kuzInv==='function')kuzInv()}catch(e){}}return _fg(k)}}
   /* bez limitu groszy i sił */

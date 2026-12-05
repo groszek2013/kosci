@@ -50,7 +50,7 @@ Część starych testów (k3online, k3tourn) klika przyciski, których już nie 
 
 ## Wersja testowa (2.18)
 - Link: https://groszek2013.github.io/kosci/test/ — budowana razem z grą (`build.py` → `test/index.html`), moduł `src/k3d_opp.js` dokładany TYLKO do testu.
-- W teście: atrapa Firebase (`tests/fbmock3.js`), zapis w `kosci-test-save`, czas 0, bez service workera i przekierowania językowego, panel testu (surowce, rarytasy, pewny łup domyślnie włączony, wszystkie schematy, reset), grosze bez limitu, siły bez kosztu, przycisk „Wygraj od razu” przy przeciwniku. `sw.js` omija `/test/`.
+- W teście: atrapa Firebase (`tests/fbmock3.js`), zapis w `kosci-test-save`, czas 0, bez service workera i przekierowania językowego, panel testu (surowce, rarytasy, pewny łup domyślnie włączony, wszystkie schematy, reset), grosze bez limitu, siły bez kosztu, przycisk „Łup od razu” przy przeciwniku, zwykłe wyprawy, piece i warsztat bez czasu i bez odbierania. `sw.js` omija `/test/`.
 - Zawiera: 6 miejsc specjalnych z 18 przeciwnikami (partia do 1500), łupy (schemat z licznikiem pecha 15, rarytas 15%, sakiewka), 6 rarytasów, nowe przepisy kości, 12 plansz i stołów ze schematów (warsztat w chacie), dodatki przy kowadle (łój: nieudana→zwykła, boraks: zwykła→dobra, dymask: dobra→mistrzowska).
 - Wejście do gry: dołożyć 'opp' do MODS w build.py (KTEST wtedy false, czas normalny). Plansza zwycięzcy: podpiąć pod wygrany turniej.
 
