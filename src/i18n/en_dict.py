@@ -947,3 +947,4 @@ D.update({"Kości specjalne działają w każdej grze: z karczmarzem, w turnieju
 D.update({"Masz starszą wersję gry. Wczytuję nową i wracam do pokoju…":"You have an older version of the game. Loading the new one and coming back to the room…",
  "Przeciwnik ma starszą wersję gry. Zaraz mu się odświeży, poczekaj chwilę.":"Your opponent has an older version of the game. It will refresh in a moment, please wait.",
  "Przeciwnik ma starą wersję gry. Gra ruszy, gdy odświeży stronę.":"Your opponent has an old version of the game. The game will start once they refresh the page."})
+D.update({"Siła bonusu:":"Bonus strength:","Wykuta w Twojej kuźni. Siła bonusu:":"Forged in your smithy. Bonus strength:"})

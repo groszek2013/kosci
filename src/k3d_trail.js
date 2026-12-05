@@ -228,7 +228,11 @@ var SCHEM={kowal:{name:'Kość kowala',need:{stal:2,wegiel:2},start:1,r:0,desc:'
 var SCH_R=['Zwykła','Rzadka','Legendarna'];
 for(const [k,v] of Object.entries(SCHEM))if(!v.name){v.name=SPECIAL[k].name;v.desc=SPECIAL[k].desc}
 var KU_QN=['zwykła robota','dobra robota','mistrzowska robota'];
-for(const k of Object.keys(SCHEM))if(k!=='kowal')[0,1,2].forEach(q=>{const b=SPECIAL[k];SPECIAL[k+'_k'+q]=Object.assign({},b,{name:b.name+', '+KU_QN[q],desc:b.desc+' Wykuta w Twojej kuźni.',gift:1,forge:q+1,base:k})});
+/* jakość kucia zmienia siłę bonusu: zwykła 50%, dobra 100%, mistrzowska 150% odchylenia od zwykłej kości */
+var KU_PWR=[.5,1,1.5];
+function kuW(w,q){const m=KU_PWR[q],u=1/6,p=w.map(x=>Math.max(0,u+(x-u)*m)),t=p.reduce((a,b)=>a+b,0);return p.map(x=>x/t)}
+const kuPct=w=>w.map((x,i)=>`${i+1}: ${Math.round(x*100)}%`).join(', ');
+for(const k of Object.keys(SCHEM))if(k!=='kowal')[0,1,2].forEach(q=>{const b=SPECIAL[k],w=kuW(b.w,q);SPECIAL[k+'_k'+q]=Object.assign({},b,{name:b.name+', '+KU_QN[q],desc:b.desc+' Wykuta w Twojej kuźni. Siła bonusu: '+Math.round(KU_PWR[q]*100)+'%.',w,gift:1,forge:q+1,base:k})});
 var SCH_DROP=0; /* na 1000 wypraw; 0 = schematy tylko od przeciwników (wkrótce) */
 SHOP_TABS.spec.chestOnly=1;
 function schDrop(e){if(e.bare)return '';const own=schOwned(),left=Object.keys(SCHEM).filter(k=>!own[k]);if(!left.length)return '';
@@ -239,6 +243,7 @@ Object.assign(SPECIAL,{
   kowal1:{name:'Kość kowala, dobra',desc:'Wykuta w Twojej kuźni, szczotkowana stal. Jedynka i piątka wypadają częściej.',w:W6([1.35,1,1,1,1.3,1]),price:0,gift:1,forge:2,c:['#b4bac2','#8a919b','#4c525b'],p:['#2a2c30','#0a0b0c']},
   kowal2:{name:'Kość kowala, mistrzowska',desc:'Wykuta w Twojej kuźni, polerowana stal w złotej ramce. Jedynka i piątka wypadają częściej.',w:W6([1.35,1,1,1,1.3,1]),price:0,gift:1,forge:3,c:['#b4bac2','#8a919b','#4c525b'],p:['#2a2c30','#0a0b0c']}
 });
+for(const q of [0,1,2]){const d=SPECIAL['kowal'+q];d.w=kuW(d.w,q);d.desc+=' Siła bonusu: '+Math.round(KU_PWR[q]*100)+'%.'}
 function forgeFace(g,v,q,st){const R=rng(v*13+q*7+1),c=st.c,p=st.p;
   const gr=g.createRadialGradient(44,38,8,64,64,96);gr.addColorStop(0,c[0]);gr.addColorStop(.6,c[1]);gr.addColorStop(1,c[2]);g.fillStyle=gr;g.fillRect(0,0,128,128);
   if(q===0){/* zwykła robota: matowo, dziobki po młocie, zgorzelina */
@@ -270,7 +275,7 @@ function kuSheet(k){const o=trOv(),sh=o.querySelector('.sheet'),own=schOwned(),k
   const can=Object.entries(v.need).every(([m,c])=>trHave(m)>=c);
   sh.innerHTML=`<h2>Kowadło</h2><p class="acctmsg">Wybierz schemat, przygotuj materiały i kuj. Im lepiej pójdzie, tym piękniejsza kość. Nieudane kucie niszczy materiały.</p>
    <div class="fg-have ku-pick">${ks.map(x=>`<button type="button" data-sk="${x}" class="sch-b${SCHEM[x].r||0}${x===k?' ok':''}" aria-pressed="${x===k}">${SCHEM[x].name}</button>`).join('')}</div>
-   <table class="stats fg-sum"><tr><td>Schemat</td><td>${v.name}</td></tr><tr><td>Działanie</td><td>${v.desc}</td></tr></table>
+   <table class="stats fg-sum"><tr><td>Schemat</td><td>${v.name}</td></tr><tr><td>Działanie</td><td>${v.desc}</td></tr>${[0,1,2].map(q=>{const id=k==='kowal'?'kowal'+q:k+'_k'+q;return `<tr><td>${KU_Q[q][0].toUpperCase()+KU_Q[q].slice(1)} (${Math.round(KU_PWR[q]*100)}%)</td><td><small>${kuPct(SPECIAL[id].w)}</small></td></tr>`}).join('')}</table>
    <div class="fg-have"><small>Potrzeba:</small>${kuNeed(v.need)}</div>
    ${can?'':`<p class="tr-st">Brakuje materiałów. Stal zrobisz w palenisku, węgiel w mielerzu.</p>`}
    <button type="button" class="btn p" data-a="go" ${can?'':'disabled'}>Kuj</button><button type="button" class="btn" data-a="close">Wróć</button>`;
