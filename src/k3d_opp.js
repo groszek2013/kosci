@@ -313,10 +313,13 @@ function oppGo(k,oid){const p=TR_PLACES[k],s=oppS();if(trExp()||s.duel||trSily()
 var OPPG=null;
 {const _st=showStart;showStart=function(){const r=_st.apply(this,arguments);if(OPPG&&!(TOURN&&TOURN.opp))OPPG=null;return r}}
 function oppPlay(k,oid){const o=oppFind(oid);if(!o)return;{const s=oppS();delete s.duel;saveGame()} /* wyjście z partii = przegrana */OPPG={pl:k,o};trHide();try{$('#trOv').classList.remove('show')}catch(e){}
-  TOURN={opp:1,bot:o.name};PENDING.stake=0;startMode('ai');TOURN={opp:1,bot:o.name};if(S){S.diff=OPP_D[o.d].g;S.target=T_TARGET}
+  TOURN={opp:1,bot:o.name};PENDING.stake=0;startMode('ai');TOURN={opp:1,bot:o.name};if(S){S.diff=OPP_D[o.d].g;S.target=oppTarget(k)}
   try{applySetFor(1);applySetFor(0)}catch(e){}$('#c1 h3').textContent=o.name;
-  msg(`${o.name} (${OPP_D[o.d].n}) gra do ${T_TARGET} pkt. Rzuć kośćmi.`)}
-{const _sf=setFor;setFor=function(p){if(MODE==='ai'&&p===1&&OPPG&&TOURN&&TOURN.opp){const L=OPPG.o.dice;return [0,1,2,3,4,5].map(i=>i<L.length?{style:L[i]+'_k1',w:SPECIAL[L[i]+'_k1'].w}:{style:'bone',w:UNI})}return _sf(p)}}
+  msg(`${o.name} (${OPP_D[o.d].n}) gra do ${oppTarget(k)} pkt. Rzuć kośćmi.`)}
+/* trudni: kości mistrzowskie i jedna kość więcej; w Ruinach partia do 2000 */
+function oppTarget(k){return k==='ruiny'?2000:T_TARGET}
+function oppDice(o){const hard=o.d==='hard'||o.d==='vhard',L=hard?o.dice.concat([o.dice[0]]):o.dice;return L.slice(0,6).map(d=>d+(hard?'_k2':'_k1'))}
+{const _sf=setFor;setFor=function(p){if(MODE==='ai'&&p===1&&OPPG&&TOURN&&TOURN.opp){const L=oppDice(OPPG.o);return [0,1,2,3,4,5].map(i=>i<L.length?{style:L[i],w:SPECIAL[L[i]].w}:{style:'bone',w:UNI})}return _sf(p)}}
 {const _go=tGameOver;tGameOver=function(p){if(TOURN&&TOURN.opp&&OPPG){oppOver(p===0);return true}return _go(p)}}
 {const _bt=tBackToTourn;tBackToTourn=function(){if(OPPG){const k=OPPG.pl,n=OPPG.note||'';OPPG=null;showStart();trOpen();oppSheet(k,n);return}return _bt()}}
 function oppOver(won){const s=oppS(),o=OPPG.o,k=OPPG.pl;delete s.duel;let txt;
@@ -610,7 +613,7 @@ oppSheet=function(k,note){const o=trOv(),sh=o.querySelector('.sheet'),p=TR_PLACE
     if(!e&&!s.duel&&sil<p.sily)h+=nwSt('Za mało sił. Posil się w karczmie.','bad')+`<button type="button" class="btn nw-go" data-a="food">Idź do karczmarza</button>`;
     h+=`<div class="nw-lab" style="margin-top:14px">Przeciwnicy (${OPP[k].length})</div>`+OPP[k].map(oo=>{const left=oo.drops.filter(d=>d[0]==='d'?!own[d.slice(2)]:!s.bsch[d]).length,pity=s.pity[oo.id]||0,dis=e||s.duel||sil<p.sily;
       return `<div class="nw-opp"><div class="nw-opp-h"><b>${oo.name}</b><span class="nw-d ${oo.d}">${OPP_D[oo.d].n}</span></div>
-        <div class="nw-lab">Gra kośćmi</div><div class="nw-dice">${[...new Set(oo.dice)].map(x=>`<img src="${nwDieImg(x)}" alt=""><span>${SPECIAL[x].name.replace(/^Kość /,'')}</span>`).join('')}</div>
+        <div class="nw-lab">Gra kośćmi (${oppDice(oo)[0].endsWith('_k2')?'mistrzowskie':'dobre'}) · partia do ${oppTarget(k)} pkt</div><div class="nw-dice">${[...new Set(oo.dice)].map(x=>{const n=oppDice(oo).filter(d=>d.startsWith(x+'_k')).length;return `<img src="${nwDieImg(x)}" alt=""><span>${SPECIAL[x].name.replace(/^Kość /,'')}${n>1?' ×'+n:''}</span>`}).join('')}</div>
         <div class="nw-lab">Może dać schemat</div><div class="nw-drops">${oo.drops.map(d=>NW_DROP(d,s,own)).join('')}</div>
         <p class="nw-note">${left?`Szansa na schemat po wygranej: ${OPP_D[oo.d].ch/10}%. Pech: ${pity}/${OPP_PITY} (przy ${OPP_PITY} schemat pewny).`:'Masz już wszystkie jego schematy. Zostają rarytas i grosze.'} Rarytas: ${OPP_RARE/10}%, najpóźniej przy ${OPP_RPITY}. wygranej tutaj (${(s.rpity&&s.rpity[k])||0}/${OPP_RPITY}). Wygrane: ${s.wins[oo.id]||0}.</p>
         ${KTEST?`<button type="button" class="btn p" data-iw="${oo.id}">Łup od razu (test)</button>`:`<button type="button" class="btn ${dis?'':'p'}" data-go="${oo.id}" ${dis?'disabled':''}>Wyrusz do: ${oo.name}</button>`}</div>`}).join('')}
