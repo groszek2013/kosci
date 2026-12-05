@@ -734,3 +734,71 @@ trFood=function(){const o=trOv(),sh=o.querySelector('.sheet'),sil=trSily(),today
 {const _r=shopRender;shopRender=function(note){_r(note);if(shopMode!=='chest'||shopTab!=='inv')return;const L=$('#shopList'),old=L.querySelector('.tr-tools');if(!old)return;const s=trS();
   const lbl=old.previousElementSibling;if(lbl&&lbl.classList.contains('lbl'))lbl.textContent='Narzędzia';
   old.outerHTML=`<div class="nw-tools">${Object.entries(TR_TOOLS).map(([k,t])=>{const d=s.tools[k]||0;return `<div class="nw-tl${d?'':' none'}">${trToolIco(k)}<div style="flex:1"><b>${t.name}</b><small>${d?`zostało ${d} z ${t.dur} wypraw`:'brak, kupisz na Targu'}</small><div class="nw-prog"><i style="width:${d/t.dur*100}%"></i></div></div></div>`}).join('')}</div>`}}
+
+/* ================= WSZYSTKIE OKNA: wspólne tło, menu budynków z ikonami, menu gry, ustawienia, statystyki, zadania ================= */
+const uiIco=(k,c)=>typeof UI_ICO!=='undefined'&&UI_ICO[k]?`<svg class="mi" viewBox="0 0 512 512" style="color:${c||'#e9c873'};fill:currentColor" aria-hidden="true">${UI_ICO[k]}</svg>`:'';
+/* tło okien: ciemna skóra z ziarnem, złota podwójna ramka i ornamenty w narożnikach */
+{const S=512,leather=cvs(S,S,g=>{g.fillStyle='#2e1d10';g.fillRect(0,0,S,S);lkGrain(g,S,S,701,14,5,.55);lkGrain(g,S,S,702,90,2,.35,'multiply');const R=rng(703);
+    for(let i=0;i<70;i++){g.strokeStyle=`rgba(0,0,0,${.05+R()*.08})`;g.lineWidth=.6+R();g.beginPath();let x=R()*S,y=R()*S;g.moveTo(x,y);for(let k=0;k<4;k++){x+=(R()-.5)*40;y+=(R()-.5)*40;g.lineTo(x,y)}g.stroke()}}).toDataURL('image/jpeg',.82);
+  const corner=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke="#d9b45a" stroke-width="2" stroke-linecap="round" opacity=".85"><path d="M6 58V14Q6 6 14 6h44"/><path d="M12 58V20q0-8 8-8h38" stroke-width="1"/><path d="M14 30c8 0 16-8 16-16M22 22q4-4 0-8q-4 4 0 8z"/></g><circle cx="14" cy="14" r="3" fill="#f0d488"/></svg>`;
+  const cu=d=>'url("data:image/svg+xml,'+encodeURIComponent(d)+'")';
+  const rot=(deg)=>corner.replace('<g ',`<g transform="rotate(${deg} 32 32)" `).replace('<circle ',`<circle transform="rotate(${deg} 32 32)" `);
+  const st=document.createElement('style');st.textContent=`
+  .ov .sheet{background:${cu(corner)} left 6px top 6px/54px no-repeat,${cu(rot(90))} right 6px top 6px/54px no-repeat,${cu(rot(270))} left 6px bottom 6px/54px no-repeat,${cu(rot(180))} right 6px bottom 6px/54px no-repeat,radial-gradient(ellipse at 50% 30%,#00000000 40%,#000000a8 100%),url(${leather}) 0 0/320px repeat,#2a1a0e;
+    border:1px solid #c9a24a99;box-shadow:inset 0 0 0 5px #160c06cc,inset 0 0 0 6px #c9a24a55,inset 0 0 40px #000c,0 14px 50px #000d;padding:22px 20px}
+  .ov .sheet h2,.ov .sheet h1{color:#f3dc9a;text-shadow:0 2px 0 #000,0 0 18px #e9c87333}
+  .ov .sheet>h2:first-child,.ov .sheet .nw-hd h2,.ov .sheet>h1:first-child{position:relative;padding-bottom:10px}
+  .ov .sheet>h2:first-child::after,.ov .sheet>h1:first-child::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:${cu('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 8"><path d="M0 4h86M114 4h86" stroke="#c9a24a" stroke-width="1" opacity=".7"/><path d="M100 0l4 4-4 4-4-4z" fill="#e9c873"/></svg>')} center/100% 8px no-repeat}
+  .ov .sheet[style*="center"]>h2:first-child::after,#start .sheet>h1::after{left:15%;right:15%}
+  .nw-card{background:linear-gradient(160deg,#00000052,#0000002e);box-shadow:inset 0 1px 0 #ffffff0d}
+  /* menu budynków: kafle z ikoną, opisem i strzałką */
+  #modes{display:flex;flex-direction:column;gap:8px}#modes .btn{display:grid!important;grid-template-columns:46px 1fr 14px;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left;padding:10px 14px;min-height:64px;width:100%;
+    background:linear-gradient(160deg,#4a2e18f0,#2a1a0ef0);color:#f6ead0;border:1px solid #c9a24a66;box-shadow:inset 0 1px 0 #ffffff14,0 3px 8px #0008;border-radius:14px;font:800 17px "Alegreya Sans"}
+  #modes .btn .nw-mi{grid-row:1/3;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#6a4424,#1e1008);border:1px solid #e9c87355}#modes .btn .nw-mi .mi{width:30px;height:30px}
+  #modes .btn small{grid-column:2;font:600 13px "Alegreya Sans";color:#cdbb98;margin:0}#modes .btn::after{content:"›";grid-column:3;grid-row:1/3;font:800 26px "Alegreya Sans";color:#e9c873}
+  #modes .btn.s{background:linear-gradient(160deg,#3d6a5af0,#1e3a30f0);border-color:#7fd0b088}#modes .btn:disabled{opacity:.5}
+  #start .sheet .tag{color:#cdbb98}#bBack,#loanBtn{border-radius:14px}
+  /* menu w grze */
+  .nw-menu-top{display:grid;gap:8px;margin:6px 0 12px}.nw-menu-top .btn{width:100%!important;margin:0!important}.nw-rules summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;font:800 16px "Alegreya Sans";color:#f3dc9a}.nw-rules summary::-webkit-details-marker{display:none}.nw-rules summary .mi{width:26px;height:26px}.nw-rules summary::after{content:"▾";margin-left:auto;color:#e9c873}.nw-rules[open] summary::after{content:"▴"}
+  .nw-rules p{font:500 14px/1.4 "Alegreya Sans";color:#e2d2b0}.nw-pts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.nw-pts div{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 10px;border-radius:10px;background:#00000048;font:600 13px/1.15 "Alegreya Sans";color:#e2d2b0}.nw-pts b{font:800 15px "Alegreya Sans";color:#f3dc9a;white-space:nowrap}
+  /* ustawienia */
+  #settings .nw-card .sl{margin:4px 0 10px}#settings .nw-card .langrow{margin:0}#settings .nw-card h4{display:flex;align-items:center;gap:8px}#settings .nw-card h4 .mi{width:20px;height:20px}#settings .vib{background:none;border:0;padding:0;margin:0}
+  /* statystyki */
+  .nw-stg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nw-stt{padding:8px 10px;border-radius:12px;background:#00000048;border:1px solid #8a6a3a33}.nw-stt b{display:block;font:800 20px/1.1 "Alegreya Sans";color:#f6ead0}.nw-stt small{font:600 12px/1.2 "Alegreya Sans";color:#cdbb98}
+  .nw-stt.big{grid-column:span 2;display:flex;justify-content:space-around;text-align:center}.nw-stt.big>div b{font-size:28px}
+  /* osiągnięcia, zadania, ranking, znajomi: wiersze jako karty */
+  #achList>*,#qDay>*,#qWeek>*,#rankList>*,#frList>*,#frReq>*{background:#00000040;border:1px solid #8a6a3a33;border-radius:12px;padding:8px 10px;margin:0 0 8px}
+  #questOv .duel{background:linear-gradient(160deg,#5a3a1288,#00000040);border:1px solid #e9c87366;border-radius:14px}
+  #questOv .qh{margin-top:14px}#prep .nw-card .lbl{display:none}
+  .ov .sheet .btn.p[id^=close],.ov .sheet #closeSettings,.ov .sheet #bBack,.ov .sheet .rmBack,.ov .sheet #prepBack{background:linear-gradient(#4a2e18,#2a1a0e);color:#e9d9b8;border:1px solid #c9a24a66}
+  #end .sheet h2{font-size:40px}#end #endP{font:700 18px "Alegreya Sans";color:#f6ead0}
+  `;document.head.appendChild(st)}
+/* ikony w menu budynków */
+document.querySelectorAll('#modes .btn,#loanBtn').forEach(b=>{if(b.querySelector('.nw-mi'))return;const i=uiIco(b.id);if(i)b.insertAdjacentHTML('afterbegin',`<span class="nw-mi">${i}</span>`)});
+/* menu w grze: najważniejsze przyciski na górze, zasady w zwijanej karcie z punktacją w kafelkach */
+{const sh=$('#menu .sheet');if(sh&&!sh.querySelector('.nw-menu-top')){const top=document.createElement('div');top.className='nw-menu-top';
+  for(const id of ['closeMenu','newBtn','setBtnMenu','toStart'])top.appendChild($('#'+id));
+  const det=document.createElement('details');det.className='nw-card nw-rules';det.innerHTML=`<summary>${uiIco('rules')}Zasady i punktacja</summary>`;
+  [...sh.children].filter(x=>x.tagName!=='H2'||x!==sh.firstElementChild).forEach(x=>{if(x===top)return;if(x.tagName==='H2')return x.remove();if(x.tagName==='TABLE'){const g=document.createElement('div');g.className='nw-pts';g.innerHTML=[...x.querySelectorAll('tr')].map(r=>`<div><span>${r.cells[0].textContent}</span><b>${r.cells[1].textContent}</b></div>`).join('');x.replaceWith(g);det.appendChild(g)}else det.appendChild(x)});
+  sh.appendChild(top);sh.appendChild(det);$('#closeMenu').classList.add('nw-go')}}
+/* ustawienia w kartach */
+{const sh=$('#settings .sheet');if(sh&&!sh.querySelector('.nw-card')){const card=(ico,t,els)=>{const c=document.createElement('div');c.className='nw-card';c.innerHTML=`<h4>${uiIco(ico)}${t}</h4>`;els.filter(Boolean).forEach(e=>c.appendChild(e));return c};
+  const sl=[...sh.querySelectorAll('label.sl')],low=$('#lowChk').closest('label'),k2=[...sh.querySelectorAll('h2')][1],ver=$('#ver').closest('p'),done=$('#closeSettings');
+  const cards=[card('lang','Język',[sh.querySelector('.langrow')]),card('snd','Dźwięk',sl.slice(0,3)),card('img','Obraz',[sl[3],low]),card('vib','Wibracje',[sh.querySelector('.vib')]),card('acct','Konto',[$('#acct2'),$('#cloudInfo')])];
+  if(k2)k2.remove();const h=sh.querySelector('h2');cards.reverse().forEach(c=>h.after(c));ver.style.cssText='text-align:center;font-size:12px;opacity:.7';done.before(ver);
+  const L=sh.querySelector('.langrow span');if(L)L.textContent='Language'}}
+/* gra z karczmarzem: karty Poziom / Zakład / Gra do */
+{const sh=$('#prep .sheet');if(sh&&!sh.querySelector('.nw-card')){const card=(t,els)=>{const c=document.createElement('div');c.className='nw-card';c.innerHTML=`<h4>${t}</h4>`;els.forEach(e=>e&&c.appendChild(e));return c};
+  const lbls=sh.querySelectorAll('.lbl'),z=lbls[1];const zt=document.createElement('p');zt.className='acctmsg';zt.style.margin='0 0 6px';zt.innerHTML=z.querySelector('.muted').innerHTML;
+  const c1=card('Poziom',[$('#diffs'),$('#diffDesc')]),c2=card('Zakład',[zt,$('#stakeIn'),$('#chips'),$('#prepWin')]),c3=card('Gra do',[$('#targetP').closest('label')]);
+  lbls.forEach(l=>l.remove());sh.querySelector('h2').after(c1,c2,c3);$('#prepWin').style.cssText='color:#b9e28f;font-weight:700;margin:8px 0 0'}}
+/* statystyki w kartach z kafelkami */
+{const _sr=statsRender;statsRender=function(){_sr();const rows=[...document.querySelectorAll('#statList tr')].map(r=>[r.cells[0].textContent,r.cells[1].innerHTML]);if(rows.length<20)return;
+  const t=(i,cls)=>`<div class="nw-stt ${cls||''}"><b>${rows[i][1]}</b><small>${rows[i][0]}</small></div>`;
+  $('#statList').innerHTML=`<div class="nw-card"><h4>Partie</h4><div class="nw-stg"><div class="nw-stt big"><div><b>${rows[0][1]}</b><small>partii</small></div><div><b style="color:#b9e28f">${rows[1][1]}</b><small>wygrane</small></div><div><b style="color:#ff9a8a">${rows[2][1]}</b><small>przegrane</small></div></div>${[3,4,5].map(i=>t(i)).join('')}</div></div>
+    <div class="nw-card"><h4>Tury i rzuty</h4><div class="nw-stg">${[6,7,8,9].map(i=>t(i)).join('')}</div></div>
+    <div class="nw-card"><h4>Układy</h4><div class="nw-stg">${[10,11,12].map(i=>t(i)).join('')}</div></div>
+    <div class="nw-card"><h4>Grosze</h4><div class="nw-stg">${[13,14,15,16,17,18,19].map(i=>t(i)).join('')}</div></div>`}}
+/* mniejsza zawartość okien (cały arkusz w skali 0,85) i tytuł menu z powrotem */
+{const st=document.createElement('style');st.textContent=`.ov .sheet{zoom:.85;max-height:calc(90vh / .85)}#kuPlay .sheet{zoom:1}`;document.head.appendChild(st);
+  const sh=$('#menu .sheet');if(sh&&!sh.querySelector('h2')){const h=document.createElement('h2');h.textContent='Menu';sh.prepend(h)}}
