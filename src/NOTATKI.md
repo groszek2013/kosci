@@ -32,7 +32,7 @@ Kolejność modułów: game, paint, village, extra, tourn, tavern, market, hall,
 Najważniejsze: `trail.py` (szlak), `kuz2.py` (kuźnia), `forge.py` (kucie), `inn_top.py`, `troph.py`.
 Część starych testów (k3online, k3tourn) klika przyciski, których już nie ma: to nie są błędy gry.
 
-## Co jest w grze (wersja 2.17)
+## Co jest w grze (wersja 2.18)
 - Wioska z malowanymi scenami: Karczma (gra z karczmarzem, zakłady do 50/200/500 gr), Targ (wzory, plansze, stoły, narzędzia; kości specjalne już NIE są sprzedawane), Ratusz (turniej, osiągnięcia), Zajazd (ranking top 5 na pergaminach, gra online), Twoja chata (skrzynia, konto, kot), Tablica (wieści, zadania, nagrody), Kuźnia.
 - Szlak (`k3d_trail.js`): mapa, wyprawy na czas (las, kopalnia, kamieniołom, jezioro, pasieka), siły (max 100, +10/h), narzędzia z trwałością, jedzenie w karczmie, surowa ryba i miód psują się po 48 h. Miejsca „Wkrótce”: puszcza, sztolnia, pole, obóz, klasztor, ruiny.
 - Kuźnia: mielerz (1 drewno → 1 węgiel), dymarka (1 ruda + 1 węgiel → 1 żelazo), palenisko (1 żelazo + 1 węgiel → 1 stal). Czas = baza + za sztukę, do 50 sztuk naraz, żywy licznik.
@@ -47,6 +47,12 @@ Część starych testów (k3online, k3tourn) klika przyciski, których już nie 
 - Prezent VIP od Siemowita (1000 gr, wzór „Przyjaciel karczmy”, Statuetka V.I.P.) dla nicków Piotrek i Staszko. Podgląd: `?vip=podglad`.
 - „Twoja kolej!”: plansza, dźwięk, wibracja, świecący przycisk rzutu.
 - Instalacja PWA: przycisk na dole wioski w przeglądarce.
+
+## Wersja testowa (2.18)
+- Link: https://groszek2013.github.io/kosci/test/ — budowana razem z grą (`build.py` → `test/index.html`), moduł `src/k3d_opp.js` dokładany TYLKO do testu.
+- W teście: atrapa Firebase (`tests/fbmock3.js`), zapis w `kosci-test-save`, czas 0, bez service workera i przekierowania językowego, panel testu (surowce, rarytasy, pewny łup, wszystkie schematy, reset). `sw.js` omija `/test/`.
+- Zawiera: 6 miejsc specjalnych z 18 przeciwnikami (partia do 1500), łupy (schemat z licznikiem pecha 15, rarytas 15%, sakiewka), 6 rarytasów, nowe przepisy kości, 12 plansz i stołów ze schematów (warsztat w chacie), dodatki przy kowadle (łój: nieudana→zwykła, boraks: zwykła→dobra, dymask: dobra→mistrzowska).
+- Wejście do gry: dołożyć 'opp' do MODS w build.py (KTEST wtedy false, czas normalny). Plansza zwycięzcy: podpiąć pod wygrany turniej.
 
 ## Plany i otwarte sprawy
 - Przeciwnicy na końcu wypraw, z nich schematy i rzadkie łupy.
