@@ -228,8 +228,8 @@ if(KTEST){
   {const _fg=fgSheet;fgSheet=function(k){const j=fgJobs()[k];if(j){const out=fgOut(k,j);for(const [m,c] of Object.entries(out))trAdd(m,c);delete fgJobs()[k];saveGame();setTimeout(()=>toast('Gotowe od razu: '+Object.entries(out).map(([m,c])=>c+' × '+TR_MAT[m]).join(', ')+'.'),50);try{if(typeof kuzInv==='function')kuzInv()}catch(e){}}return _fg(k)}}
   /* bez limitu groszy i sił */
   const topUp=()=>{try{if(SAVE.gr<999999){SAVE.gr=999999;walletRender()}if(trSily()<TR_MAX)trSetSily(TR_MAX)}catch(e){}};topUp();setInterval(topUp,1000);
-  const bar=document.createElement('div');bar.id='ktestBar';bar.innerHTML='<b>TEST</b> <button type="button" data-k="trail">Szlak</button><button type="button" data-k="kuz">Kuźnia</button><button type="button" data-k="ws">Warsztat</button><button type="button" data-k="panel">Panel</button>';document.body.appendChild(bar);
-  const st=document.createElement('style');st.textContent=`#ktestBar{position:fixed;right:4px;top:42%;flex-direction:column;z-index:90;background:#8a1c1cee;color:#fff;font:600 12px "Alegreya Sans",sans-serif;padding:5px;border-radius:12px;white-space:nowrap;display:flex;gap:4px;align-items:center;box-shadow:0 2px 8px #0008}#ktestBar button{margin-left:2px;font:700 12px "Alegreya Sans";border-radius:10px;border:0;padding:3px 8px;background:#fff;color:#8a1c1c}
+  const bar=document.createElement('div');bar.id='ktestBar';bar.innerHTML='<button type="button" data-k="tog">TEST ▾</button><button type="button" data-k="trail">Szlak</button><button type="button" data-k="kuz">Kuźnia</button><button type="button" data-k="ws">Warsztat</button><button type="button" data-k="panel">Panel</button>';document.body.appendChild(bar);
+  const st=document.createElement('style');st.textContent=`#ktestBar{position:fixed;right:4px;bottom:calc(env(safe-area-inset-bottom) + 120px);flex-direction:column;z-index:90;background:#8a1c1cee;color:#fff;font:600 12px "Alegreya Sans",sans-serif;padding:5px;border-radius:12px;white-space:nowrap;display:flex;gap:4px;align-items:center;box-shadow:0 2px 8px #0008}#ktestBar.min button:not([data-k=tog]){display:none}#ktestBar button{margin-left:2px;font:700 12px "Alegreya Sans";border-radius:10px;border:0;padding:3px 8px;background:#fff;color:#8a1c1c}
   .opp-drops{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.opp-drop{font-style:normal;text-transform:none;letter-spacing:0;padding:2px 7px;border-radius:9px;font-size:12px}.opp-drop.sch-r0{background:#eadcbc;color:#2a170a}.opp-drop.sch-r1{background:#2a4272;color:#e8eef8}.opp-drop.sch-r2{background:#b8892e;color:#fff3d6}.opp-drop.got{opacity:.55}
   .ku-add button{padding:6px 10px;border-radius:12px;font:700 13px "Alegreya Sans";background:#00000040;color:#e9d9b8;border:1px solid #8a6a3a55}.ku-add button.ok{color:#1a0f08;background:#e9c873}.ku-add button:disabled{opacity:.4}
   .ktest-p .btn{margin:4px 0}`;document.head.appendChild(st);
@@ -262,8 +262,47 @@ if(KTEST){
       if(t==='reset'){try{localStorage.removeItem('kosci-test-save')}catch(e){}location.reload();return}
       saveGame();try{walletRender();trLabels()}catch(e){}if(t!=='win'||n)panel(n)});
     o.classList.add('show')};
-  bar.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;try{sfxUI()}catch(e){}document.querySelectorAll('.ov.show').forEach(o=>o.classList.remove('show'));
+  bar.classList.add('min');bar.querySelector('[data-k=tog]').textContent='TEST ▸';
+  bar.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;try{sfxUI()}catch(e){}if(k!=='tog')document.querySelectorAll('.ov.show').forEach(o=>o.classList.remove('show'));
+    if(k==='tog'){bar.classList.toggle('min');b.textContent=bar.classList.contains('min')?'TEST ▸':'TEST ▾';return}
     if(k==='panel')return panel();if(k==='ws')return wsSheet();
     try{if(typeof homHide==='function')homHide();if(typeof kuzHide==='function')kuzHide();if(typeof trHide==='function')trHide()}catch(e){}
     if(k==='trail')return trOpen();if(k==='kuz')return kuzOpen()});
+}
+
+/* ================= CZYTELNE MATERIAŁY: ikony i kafelki (najpierw w teście) ================= */
+var MAT_COL={drewno:'#c08a4e',kosc:'#efe4c8',ruda:'#c0643a',kamien:'#a9a49a',ryba:'#86bcd4',miod:'#f0b040',wegiel:'#8a8a8a',zelazo:'#9aa0a8',stal:'#d4e2f0',
+  loj:'#f3e9cc',srebro:'#e4e8f0',dymask:'#a8bccf',zloto:'#f0c850',boraks:'#ffffff',gwiazd:'#a898f0'};
+var MAT_GRP=[['Z wypraw',['drewno','kosc','ruda','kamien','ryba','miod']],['Z Kuźni',['wegiel','zelazo','stal']],['Rarytasy od przeciwników',['loj','srebro','dymask','zloto','boraks','gwiazd']]];
+function matIco(m,cls){return typeof MAT_ICO!=='undefined'&&MAT_ICO[m]?`<svg class="mi ${cls||''}" viewBox="0 0 512 512" style="color:${MAT_COL[m]||'#e9d9b8'}" aria-hidden="true">${MAT_ICO[m]}</svg>`:''}
+function matChip(m,a,b){const ok=b==null||a>=b;return `<span class="mchip ${b==null?'':ok?'ok':'no'}" title="${TR_MAT[m]}">${matIco(m)}<span><b>${b==null?a:a+'/'+b}</b><small>${TR_MAT[m]}</small></span></span>`}
+function matChips(o,mul){return `<div class="mchips">${Object.entries(o).map(([m,c])=>matChip(m,c*(mul||1))).join('')}</div>`}
+const MI_CREDIT='<p class="mi-credit">Ikony: game-icons.net (Lorc, Delapouite i inni), CC BY 3.0</p>';
+if(typeof MAT_ICO!=='undefined'){
+  const st=document.createElement('style');st.textContent=`.mi{width:24px;height:24px;flex:0 0 auto;fill:currentColor;filter:drop-shadow(0 1px 1px #000a)}
+  .mchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.fg-have .mchip,.mchip{display:inline-flex;align-items:center;gap:6px;padding:4px 9px 4px 6px;border-radius:10px;background:#00000048;border:1px solid #8a6a3a55;color:#f3e6c8;line-height:1}
+  .mchip>span{display:flex!important;flex-direction:column;gap:2px;text-align:left;background:none!important;border:0!important;padding:0!important;box-shadow:none!important;margin:0!important}.mchip b{font:800 15px "Alegreya Sans",sans-serif}.mchip small{font:600 11px "Alegreya Sans",sans-serif;color:#cdbb98!important;opacity:.9}
+  .mchip.ok{border-color:#6aa84f99;box-shadow:inset 0 0 0 1px #6aa84f33}.mchip.no{border-color:#c0392b;background:#4a0e0a66}.mchip.no b{color:#ff9a8a}
+  .stats td .mchips{justify-content:flex-end}.mrecipe{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:6px 0}.mrecipe .marrow{font:800 22px 'Alegreya Sans';color:#e9c873}.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}.mtile{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px 8px;border-radius:12px;background:#00000040;border:1px solid #8a6a3a44;text-align:center}
+  .mtile .mi{width:40px;height:40px}.mtile b{font:800 20px "Alegreya Sans";color:#f6ead0}.mtile small{font:600 12px "Alegreya Sans";color:#cdbb98}.mtile.zero{opacity:.4}
+  .mi-credit{font:500 11px "Alegreya Sans";color:#9a8a6a;text-align:center;margin:8px 0 0}
+  .item.sch-r0 .mchip{background:#2a170a14;color:#2a170a;border-color:#8a6a3a77}.item.sch-r0 .mchip small{color:#4a3520!important}.item.sch-r0 .mchip .mi{filter:drop-shadow(0 0 1px #000)}`;document.head.appendChild(st);
+  /* potrzeba: kowadło, warsztat */
+  kuNeed=function(n){return `<div class="mchips">${Object.entries(n).map(([m,c])=>matChip(m,trHave(m),c)).join('')}</div>`};
+  /* skrzynia: zapasy jako kafelki w grupach */
+  {const _r=shopRender;shopRender=function(note){_r(note);if(shopMode==='chest'&&shopTab==='inv'){const L=$('#shopList');const old=L.querySelector('.tr-mats');if(!old)return;
+    const html=MAT_GRP.map(([t,ks])=>`<p class="lbl">${t}</p><div class="mgrid">${ks.map(m=>{const n=trHave(m);return `<div class="mtile${n?'':' zero'}">${matIco(m)}<b>${n}</b><small>${TR_MAT[m]}</small></div>`}).join('')}</div>`).join('');
+    const lbl=old.previousElementSibling;if(lbl&&lbl.classList.contains('lbl'))lbl.remove();old.outerHTML=html;L.insertAdjacentHTML('beforeend',MI_CREDIT)}}}
+  /* zwykła wyprawa: łup z ikonami */
+  {const _s=trSheet;trSheet=function(k){_s(k);const p=TR_PLACES[k];if(p.opp||!p.loot)return;const tds=[...document.querySelectorAll('#trOv .sheet table.stats td')];
+    const i=tds.findIndex(td=>td.textContent==='Łup');if(i>=0)tds[i+1].innerHTML=`<div class="mchips">${Object.entries(p.loot).map(([m,[a,b]])=>`<span class="mchip" title="${TR_MAT[m]}">${matIco(m)}<span><b>${a}–${b}</b><small>${TR_MAT[m]}</small></span></span>`).join('')}</div>`}}
+  /* piece: wkładasz / dostaniesz / masz */
+  {const _f=fgSheet;fgSheet=function(k){_f(k);const sh=$('#trOv .sheet');if(!sh)return;const r=FORGE[k],n=(typeof FG_N!=='undefined'&&FG_N[k])||1;
+    const sum=sh.querySelectorAll('.fg-sum td');if(sum.length>=4){sum[1].innerHTML=matChips(r.in,n);sum[3].innerHTML=matChips(r.out,n)}
+    {const el=[...sh.querySelectorAll('p,div,small')].find(x=>!x.children.length&&x.textContent.includes('→'));if(el)el.outerHTML=`<div class="mrecipe">${Object.entries(r.in).map(([m,c])=>matChip(m,c)).join('<span class="marrow">+</span>')}<span class="marrow">→</span>${Object.entries(r.out).map(([m,c])=>matChip(m,c)).join('')}</div>`}
+    sh.querySelectorAll('.fg-have span').forEach(sp=>{const m=Object.keys(TR_MAT).find(x=>sp.textContent.startsWith(TR_MAT[x]+':'));if(m&&!sp.querySelector('.mi'))sp.insertAdjacentHTML('afterbegin',matIco(m))});
+    const rg=sh.querySelector('.fg-range');if(rg){const f=rg.oninput;rg.oninput=()=>{f&&f();const nn=FG_N[k]||1;const td=sh.querySelectorAll('.fg-sum td');td[1].innerHTML=matChips(r.in,nn);td[3].innerHTML=matChips(r.out,nn)}}}}
+  /* schematy kości: koszt jako ikony */
+  {const _ss=schSheet;schSheet=function(){_ss();document.querySelectorAll('#trOv .tr-list .item small').forEach(sm=>{if(!sm.textContent.startsWith('Koszt:'))return;const b=sm.closest('.item').querySelector('b');
+    const k=Object.keys(SCHEM).find(x=>SCHEM[x].name===b.textContent);if(k)sm.outerHTML=matChips(SCHEM[k].need)})}}
 }

@@ -13,7 +13,7 @@ open(os.path.join(R, 'index.html'), 'w', encoding='utf-8').write(t)
 # wersja testowa (test/index.html): przeciwnicy, rarytasy, warsztat; atrapa Firebase, osobny zapis, czas 0, bez service workera
 tt = rd('k3d_template.html')
 tt = tt.replace('/*LOGIC*/', rd('parts/parts_logic.js')).replace('/*SOUND*/', rd('k3d_audio.js')).replace('/*WOOD*/', rd('parts/parts_wood.js'))
-tt = tt.replace('/*GAME3D*/', '\n'.join(rd(f'k3d_{m}.js') for m in MODS + ['opp']))
+tt = tt.replace('/*GAME3D*/', '\n'.join(rd(f'k3d_{m}.js') for m in MODS + ['icons_gi', 'opp']))
 import re as _re
 fb = _re.findall(r'<script src="https://cdnjs\.cloudflare\.com/ajax/libs/firebase/[^"]*"[^>]*></script>', tt)
 assert len(fb) == 3, fb

@@ -52,7 +52,8 @@ Część starych testów (k3online, k3tourn) klika przyciski, których już nie 
 - Link: https://groszek2013.github.io/kosci/test/ — budowana razem z grą (`build.py` → `test/index.html`), moduł `src/k3d_opp.js` dokładany TYLKO do testu.
 - W teście: atrapa Firebase (`tests/fbmock3.js`), zapis w `kosci-test-save`, czas 0, bez service workera i przekierowania językowego, panel testu (surowce, rarytasy, pewny łup domyślnie włączony, wszystkie schematy, reset), grosze bez limitu, siły bez kosztu, przycisk „Łup od razu” przy przeciwniku, zwykłe wyprawy, piece i warsztat bez czasu i bez odbierania. `sw.js` omija `/test/`.
 - Zawiera: 6 miejsc specjalnych z 18 przeciwnikami (partia do 1500), łupy (schemat z licznikiem pecha 15, rarytas 15%, sakiewka), 6 rarytasów, nowe przepisy kości, 12 plansz i stołów ze schematów (warsztat w chacie), dodatki przy kowadle (łój: nieudana→zwykła, boraks: zwykła→dobra, dymask: dobra→mistrzowska).
-- Wejście do gry: dołożyć 'opp' do MODS w build.py (KTEST wtedy false, czas normalny). Plansza zwycięzcy: podpiąć pod wygrany turniej.
+- Ikony materiałów (test): `src/k3d_icons_gi.js` z game-icons.net (paczka npm @iconify-json/game-icons 1.2.4, CC BY 3.0, podpis „Ikony: game-icons.net…” w Zapasach — musi zostać). Kafelki w Zapasach, ikony w kosztach, piecach, wyprawach i schematach.
+- Wejście do gry: dołożyć 'icons_gi' i 'opp' do MODS w build.py (KTEST wtedy false, czas normalny). Plansza zwycięzcy: podpiąć pod wygrany turniej.
 
 ## Plany i otwarte sprawy
 - Przeciwnicy na końcu wypraw, z nich schematy i rzadkie łupy.
