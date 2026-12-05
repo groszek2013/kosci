@@ -4967,6 +4967,10 @@ function btSchSheet(){const o=trOv(),sh=o.querySelector('.sheet'),s=oppS(),E=Obj
   sh.querySelector('[data-a=close]').onclick=()=>o.classList.remove('show');o.classList.add('show')}
 WSK_SPOTS=Object.assign({schematy:{r:[.30,.22,.62,.52],a:[.47,.29],icon:'scroll',name:'Schematy',sub:'Przepisy na plansze i stoły'}},WSK_SPOTS);
 {const _wt=wskTap;wskTap=function(k){if(k==='schematy'){try{sfxUI()}catch(e){}return btSchSheet()}return _wt(k)}}
+/* miniatury plansz i stołów ze schematów: obrazki v/bt/<id>.jpg (kwadrat), gdy są; inaczej stary podgląd z tekstury */
+var BT_THUMB={};
+for(const k of Object.keys(BT)){const id=btId(k),im=new Image();im.onload=()=>{BT_THUMB[id]='v/bt/'+id+'.jpg?v='+VERSION};im.src='v/bt/'+id+'.jpg?v='+VERSION}
+{const _pv=preview;preview=function(kind,id){if((kind==='board'||kind==='table')&&BT_THUMB[id])return BT_THUMB[id];return _pv(kind,id)}}
 
 }
 </script>
