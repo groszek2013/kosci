@@ -13,6 +13,7 @@ Odpowiadaj zawsze po polsku.
 ## Budowanie i wrzucanie
 1. Źródła są w `src/`: moduły `k3d_*.js`, szablon `k3d_template.html`, `parts/`.
 2. `python3 src/build.py` skleja moduły w `index.html` i robi `en.html` (słownik `src/i18n/en_dict.py`, słownik `D`).
+   UWAGA: emoji w kodzie (poza BMP) psuło pozycje tłumaczeń — naprawione w `translate.py` 2.20 (mapowanie UTF-16). Po budowie sprawdź, czy `en.html` startuje bez błędów.
    `src/i18n/missing.json` po budowie powinien zawierać tylko „Język / Language”. Brakujące tłumaczenia dopisuj do `en_dict.py` (`D.update({...})`).
    Tłumacz potrzebuje node oraz npm `acorn` i `acorn-walk` (ścieżka na górze `translate.py`, `/opt/npm-tools/node_modules`; w kontenerze Claude są w `/opt/node-tools/node_modules`, wystarczy dowiązanie).
 3. Podbij `VERSION` w `src/k3d_game.js` i `V='kosci-vX.XX'` w `sw.js` (service worker, PWA).
@@ -53,7 +54,10 @@ Część starych testów (k3online, k3tourn) klika przyciski, których już nie 
 - W teście: atrapa Firebase (`tests/fbmock3.js`), zapis w `kosci-test-save`, czas 0, bez service workera i przekierowania językowego, panel testu (surowce, rarytasy, pewny łup domyślnie włączony, wszystkie schematy, reset), grosze bez limitu, siły bez kosztu, przycisk „Łup od razu” przy przeciwniku, zwykłe wyprawy, piece i warsztat bez czasu i bez odbierania. `sw.js` omija `/test/`.
 - Zawiera: 6 miejsc specjalnych z 18 przeciwnikami (partia do 1500), łupy (schemat z licznikiem pecha 15, rarytas 15%, sakiewka), 6 rarytasów, nowe przepisy kości, 12 plansz i stołów ze schematów (warsztat w chacie), dodatki przy kowadle (łój: nieudana→zwykła, boraks: zwykła→dobra, dymask: dobra→mistrzowska).
 - Ikony materiałów (test): `src/k3d_icons_gi.js` z game-icons.net (paczka npm @iconify-json/game-icons 1.2.4, CC BY 3.0, podpis „Ikony: game-icons.net…” w Zapasach — musi zostać). Kafelki w Zapasach, ikony w kosztach, piecach, wyprawach i schematach.
-- Wejście do gry: dołożyć 'icons_gi' i 'opp' do MODS w build.py (KTEST wtedy false, czas normalny). Plansza zwycięzcy: podpiąć pod wygrany turniej.
+- Wejście do gry: dołożyć 'icons_gi' i 'opp' do MODS w build.py (KTEST wtedy false, czas normalny).
+- Dodane 5.12 (test): nowe grafiki plansz/stołów (beczka i tarcza jako obiekty 3D, deski bez szwów, własne okucia), wszystkie okna przebudowane (.nw-*, zoom .85, skórzane tło, ramka nad treścią), stojak na narzędzia (naprawa i żelazne/stalowe narzędzia, łup +1/+2), poprawki ekonomii (skup Kości kowala 20/40/80 gr, łatwy ×1,6, nowe wagi 12 kości ECO_W, rarytas pewny przy 5. wygranej w miejscu, naprawa droższa dla lepszych narzędzi, pojedynek kasowany na starcie partii), trudni przeciwnicy z kośćmi mistrzowskimi i +1 kością, Ruiny do 2000 pkt, Plansza zwycięzcy za wygrany turniej (przez questTick), tabliczki mapy dla podróży do przeciwnika.
+- Sprawdzanie „jak w grze” (z czekaniem): zbuduj kopię `test/index.html` z `window.KTEST=0` i `window.__k` przed `if(KTEST)` (plik lokalny, nie commitować), przesuwaj czas przez `window.__trShift`.
+- Raport ekonomii z symulacją: https://claude.ai/artifact/5UPBYrZA6mRFRjY3Qv1zbh
 
 ## Plany i otwarte sprawy
 - Przeciwnicy na końcu wypraw, z nich schematy i rzadkie łupy.
