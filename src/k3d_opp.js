@@ -802,3 +802,5 @@ document.querySelectorAll('#modes .btn,#loanBtn').forEach(b=>{if(b.querySelector
 /* mniejsza zawartość okien (cały arkusz w skali 0,85) i tytuł menu z powrotem */
 {const st=document.createElement('style');st.textContent=`.ov .sheet{zoom:.85;max-height:calc(90vh / .85)}#kuPlay .sheet{zoom:1}`;document.head.appendChild(st);
   const sh=$('#menu .sheet');if(sh&&!sh.querySelector('h2')){const h=document.createElement('h2');h.textContent='Menu';sh.prepend(h)}}
+/* ornamenty w rogach mniejsze i odsunięte, treść zaczyna się wewnątrz ramki (nie nachodzi na tytuł) */
+{const st=document.createElement('style');st.textContent=`.ov .sheet{background-size:38px 38px,38px 38px,38px 38px,38px 38px,auto,320px,auto!important;background-position:left 5px top 5px,right 5px top 5px,left 5px bottom 5px,right 5px bottom 5px,0 0,0 0,0 0!important;padding:30px 26px 24px!important}`;document.head.appendChild(st)}
