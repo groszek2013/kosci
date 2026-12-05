@@ -1051,3 +1051,6 @@ D.update({
 "Nie masz jeszcze żadnego schematu planszy ani stołu. Zdobędziesz je od przeciwników w miejscach specjalnych na szlaku.": "You have no board or table blueprints yet. Win them from opponents at the special places on the trail.",
 "\xa0do końca · możesz wyjść z gry": "\xa0to go · you can leave the game",
 })
+D.update({"Przeciwnik czeka!": "Opponent waiting!", "Na miejscu!": "Arrived!", "W drodze,": "On the way,"})
+D.update({"Za wygrany turniej: schemat Planszy zwycięzcy! Zrobisz ją w Warsztacie w chacie.": "For winning the tournament: the Champion's board blueprint! Make it in the Workshop at your cottage."})
+D.update({"czas": "time"})

@@ -879,3 +879,10 @@ for(const [k,[w,d]] of Object.entries(ECO_W)){
   if(k==='kowal'){if(d)SCHEM.kowal.desc=d;for(const q of [0,1,2]){const x=SPECIAL['kowal'+q];x.w=kuW(W6(w),q);x.desc=x.desc.replace(/Jedynka i piątka wypadają częściej\./,d)}continue}
   const b=SPECIAL[k];b.w=W6(w);if(d){b.desc=d;SCHEM[k].desc=d}
   for(const q of [0,1,2]){const x=SPECIAL[k+'_k'+q];if(!x)continue;x.w=kuW(b.w,q);x.desc=b.desc+' Wykuta w Twojej kuźni. Siła bonusu: '+Math.round(KU_PWR[q]*100)+'%.'}}
+/* tabliczki na mapie dla miejsc z przeciwnikami: zamiast „Odbierz łup” / „Wraca za” */
+{const _tl=trLabels;trLabels=function(){_tl();const e=trExp(),s=oppS();
+  for(const [k,p] of Object.entries(TR_PLACES)){if(!p.opp)continue;const b=TRL.labels[k];if(!b)continue;let st='';
+    if(s.duel&&s.duel.p===k)st='Przeciwnik czeka!';else if(e&&e.p===k)st=trNow()>=e.t1?'Na miejscu!':'W drodze, '+trLeft(e.t1-trNow());else continue;
+    b.classList.toggle('hot',st!==''&&!st.startsWith('W drodze'));b.innerHTML=`<b>${p.name}</b><small>${st}</small>`}}}
+/* Plansza zwycięzcy: schemat za wygrany turniej (stat 'tournWins' idzie przez questTick) */
+{const _qt=questTick;questTick=function(k,n){if(k==='tournWins'){const s=oppS();if(!s.bsch['b:zwyc']){s.bsch['b:zwyc']=1;setTimeout(()=>toast('Za wygrany turniej: schemat Planszy zwycięzcy! Zrobisz ją w Warsztacie w chacie.',6000),2500)}}return _qt(k,n)}}
