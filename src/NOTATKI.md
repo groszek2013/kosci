@@ -32,7 +32,7 @@ Kolejność modułów: game, paint, village, extra, tourn, tavern, market, hall,
 Najważniejsze: `trail.py` (szlak), `kuz2.py` (kuźnia), `forge.py` (kucie), `inn_top.py`, `troph.py`.
 Część starych testów (k3online, k3tourn) klika przyciski, których już nie ma: to nie są błędy gry.
 
-## Co jest w grze (wersja 2.15)
+## Co jest w grze (wersja 2.16)
 - Wioska z malowanymi scenami: Karczma (gra z karczmarzem, zakłady do 50/200/500 gr), Targ (wzory, plansze, stoły, narzędzia; kości specjalne już NIE są sprzedawane), Ratusz (turniej, osiągnięcia), Zajazd (ranking top 5 na pergaminach, gra online), Twoja chata (skrzynia, konto, kot), Tablica (wieści, zadania, nagrody), Kuźnia.
 - Szlak (`k3d_trail.js`): mapa, wyprawy na czas (las, kopalnia, kamieniołom, jezioro, pasieka), siły (max 100, +10/h), narzędzia z trwałością, jedzenie w karczmie, surowa ryba i miód psują się po 48 h. Miejsca „Wkrótce”: puszcza, sztolnia, pole, obóz, klasztor, ruiny.
 - Kuźnia: mielerz (1 drewno → 1 węgiel), dymarka (1 ruda + 1 węgiel → 1 żelazo), palenisko (1 żelazo + 1 węgiel → 1 stal). Czas = baza + za sztukę, do 50 sztuk naraz, żywy licznik.
@@ -41,7 +41,7 @@ Część starych testów (k3online, k3tourn) klika przyciski, których już nie 
   Poziomy (`r` w `SCHEM`, `k3d_trail.js`): Zwykła (pergamin) – kowala, krzywa, pielgrzyma, drwala, pszczelarza, rybaka, górnika, parobka; Rzadka (granat) – diabła, kupca, mnicha, zbójnika, najemnika; Legendarna (złoto) – królewska, hazardzisty, szczęściarza, rycerza, upiora. `at` = miejsce na szlaku, z którego przeciwnika ma wypadać. Bonusy kości = wagi oczek w `SPECIAL` (`k3d_game.js`).
 - Zestaw (2.12): w skrzyni, zakładka Kości specjalne, pasek 6 miejsc na stole. Stuknij miejsce i wybierz kość. `SAVE.slots` (6 pozycji, '' = kość we wzorze), `SAVE.set` = same specjalne (najwyżej 3, `SET_MAX`). Z jednego kucia jest jedna kość.
 - Kości specjalne działają w każdej grze (2.13): z karczmarzem, turniej (bot i online), online, gra we dwoje (obaj gracze mają zestaw właściciela urządzenia). Wyjątek: Pojedynek dnia (wszyscy te same rzuty). Online: zestaw idzie w `players/N/slots` pokoju (`slotsMine()`, sprawdzany `slotsOk()`), rzuty z `fairValsW` — zwykła kość losuje identycznie jak stare `fairVals`, specjalna z 16 bitów hasha według wag. Obaj gracze muszą mieć wersję ≥2.13, gdy ktoś ma kości specjalne.
-- Jakość kucia (2.15): siła bonusu kości zależy od roboty: zwykła 50%, dobra 100% (wartości z `SPECIAL`), mistrzowska 150% odchylenia od zwykłej kości (`KU_PWR`, `kuW` w `k3d_trail.js`). Nieudane kucie = nic. Wygląd: kolory kości + wykończenie zależne od jakości (`forgeFace`).
+- Jakość kucia (2.15): siła bonusu kości zależy od roboty: zwykła 50%, dobra 80%, mistrzowska 120% (100% = wartości z `SPECIAL`) odchylenia od zwykłej kości (`KU_PWR`, `kuW` w `k3d_trail.js`). Nieudane kucie = nic. Wygląd: kolory kości + wykończenie zależne od jakości (`forgeFace`).
 - Aktualizacje (2.14): sprawdzanie nowej wersji co 2 min i po powrocie do karty; strona przeładowuje się sama od razu, a w trakcie partii, pokoju online albo kucia zaraz po ich końcu. W pokoju online gracze wysyłają `ver`; przy różnych wersjach i kościach specjalnych gra nie startuje, starszy klient sam się przeładowuje i wraca do pokoju (`sessionStorage kosci-rejoin`, poza turniejem).
 - Trofea na półce w skrzyni: Mikołajki 1–3 miejsce, puchary turniejowe, Statuetka V.I.P.
 - Prezent VIP od Siemowita (1000 gr, wzór „Przyjaciel karczmy”, Statuetka V.I.P.) dla nicków Piotrek i Staszko. Podgląd: `?vip=podglad`.

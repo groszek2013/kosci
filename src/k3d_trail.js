@@ -228,8 +228,8 @@ var SCHEM={kowal:{name:'Kość kowala',need:{stal:2,wegiel:2},start:1,r:0,desc:'
 var SCH_R=['Zwykła','Rzadka','Legendarna'];
 for(const [k,v] of Object.entries(SCHEM))if(!v.name){v.name=SPECIAL[k].name;v.desc=SPECIAL[k].desc}
 var KU_QN=['zwykła robota','dobra robota','mistrzowska robota'];
-/* jakość kucia zmienia siłę bonusu: zwykła 50%, dobra 100%, mistrzowska 150% odchylenia od zwykłej kości */
-var KU_PWR=[.5,1,1.5];
+/* jakość kucia zmienia siłę bonusu: zwykła 50%, dobra 80%, mistrzowska 120% odchylenia od zwykłej kości */
+var KU_PWR=[.5,.8,1.2];
 function kuW(w,q){const m=KU_PWR[q],u=1/6,p=w.map(x=>Math.max(0,u+(x-u)*m)),t=p.reduce((a,b)=>a+b,0);return p.map(x=>x/t)}
 const kuPct=w=>w.map((x,i)=>`${i+1}: ${Math.round(x*100)}%`).join(', ');
 for(const k of Object.keys(SCHEM))if(k!=='kowal')[0,1,2].forEach(q=>{const b=SPECIAL[k],w=kuW(b.w,q);SPECIAL[k+'_k'+q]=Object.assign({},b,{name:b.name+', '+KU_QN[q],desc:b.desc+' Wykuta w Twojej kuźni. Siła bonusu: '+Math.round(KU_PWR[q]*100)+'%.',w,gift:1,forge:q+1,base:k})});

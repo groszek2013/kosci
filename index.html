@@ -973,7 +973,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='2.15';
+const VERSION='2.16';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -3918,8 +3918,8 @@ var SCHEM={kowal:{name:'Kość kowala',need:{stal:2,wegiel:2},start:1,r:0,desc:'
 var SCH_R=['Zwykła','Rzadka','Legendarna'];
 for(const [k,v] of Object.entries(SCHEM))if(!v.name){v.name=SPECIAL[k].name;v.desc=SPECIAL[k].desc}
 var KU_QN=['zwykła robota','dobra robota','mistrzowska robota'];
-/* jakość kucia zmienia siłę bonusu: zwykła 50%, dobra 100%, mistrzowska 150% odchylenia od zwykłej kości */
-var KU_PWR=[.5,1,1.5];
+/* jakość kucia zmienia siłę bonusu: zwykła 50%, dobra 80%, mistrzowska 120% odchylenia od zwykłej kości */
+var KU_PWR=[.5,.8,1.2];
 function kuW(w,q){const m=KU_PWR[q],u=1/6,p=w.map(x=>Math.max(0,u+(x-u)*m)),t=p.reduce((a,b)=>a+b,0);return p.map(x=>x/t)}
 const kuPct=w=>w.map((x,i)=>`${i+1}: ${Math.round(x*100)}%`).join(', ');
 for(const k of Object.keys(SCHEM))if(k!=='kowal')[0,1,2].forEach(q=>{const b=SPECIAL[k],w=kuW(b.w,q);SPECIAL[k+'_k'+q]=Object.assign({},b,{name:b.name+', '+KU_QN[q],desc:b.desc+' Wykuta w Twojej kuźni. Siła bonusu: '+Math.round(KU_PWR[q]*100)+'%.',w,gift:1,forge:q+1,base:k})});
