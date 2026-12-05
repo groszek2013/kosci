@@ -4162,7 +4162,7 @@ function oppDrops(o){const s=oppS(),own=schOwned();return o.drops.map(d=>{const 
 function oppSheet(k,note){const o=trOv(),sh=o.querySelector('.sheet'),p=TR_PLACES[k],e=trExp(),s=oppS(),sil=trSily();
   const duel=s.duel&&s.duel.p===k?oppFind(s.duel.o):null;
   let h=`<h2>${p.name}</h2><p class="acctmsg">${p.desc}</p>${note?`<p class="tr-st">${note}</p>`:''}<table class="stats"><tr><td>Droga</td><td>${p.min?trDur(p.min):'od razu'} · ${p.sily} sił (masz ${sil})</td></tr><tr><td>Rarytas</td><td>${TR_MAT[RARE[k]]} (masz ${trHave(RARE[k])}). ${RARE_DESC[RARE[k]]}</td></tr></table>`;
-  if(duel)h+=`<p class="tr-st">Na końcu drogi czeka <b>${duel.name}</b> (${OPP_D[duel.d].n}).</p><button type="button" class="btn p" data-a="duel">Zagraj z nim w kości</button><button type="button" class="btn" data-a="flee">Wycofaj się (bez łupu)</button>`;
+  if(duel)h+=`<p class="tr-st">Na końcu drogi czeka <b>${duel.name}</b> (${OPP_D[duel.d].n}).</p>${KTEST?'<button type="button" class="btn p" data-a="iwin">Wygraj od razu (test)</button>':''}<button type="button" class="btn ${KTEST?'':'p'}" data-a="duel">Zagraj z nim w kości</button><button type="button" class="btn" data-a="flee">Wycofaj się (bez łupu)</button>`;
   else if(e&&e.p===k){const oo=oppFind(e.o);if(trNow()>=e.t1)h+=`<p class="tr-st">Dotarłeś na miejsce. ${oo.name} już czeka.</p><button type="button" class="btn p" data-a="arrive">Podejdź</button>`;
     else h+=`<p class="tr-st">W drodze do: ${oo.name}. Na miejscu za <b>${trLeft(e.t1-trNow())}</b>.</p><button type="button" class="btn" data-a="stop">Zawróć (bez łupu)</button>`}
   else if(e)h+=`<p class="tr-st">Trwa już wyprawa: ${TR_PLACES[e.p].name}. Naraz może trwać tylko jedna.</p>`;
@@ -4178,9 +4178,10 @@ function oppSheet(k,note){const o=trOv(),sh=o.querySelector('.sheet'),p=TR_PLACE
     if(a==='stop'){delete s.exp;saveGame();trLabels();return oppSheet(k)}
     if(a==='arrive'){if(!trTimeOk()||trNow()<s.exp.t1)return;s.duel={p:k,o:s.exp.o};delete s.exp;saveGame();trLabels();return oppSheet(k)}
     if(a==='flee'){delete s.duel;saveGame();return oppSheet(k,'Wycofałeś się. Siły przepadły.')}
-    if(a==='duel'){o.classList.remove('show');return oppPlay(k,s.duel.o)}});
+    if(a==='duel'){o.classList.remove('show');return oppPlay(k,s.duel.o)}
+    if(a==='iwin'&&KTEST){const oo=oppFind(s.duel.o);delete s.duel;s.wins[oo.id]=(s.wins[oo.id]||0)+1;const got=oppLoot(k,oo);saveGame();try{walletRender()}catch(e){}return oppSheet(k,`Wygrana z: ${oo.name}. Łup: ${got.join(', ')}.`)}});
   o.classList.add('show')}
-function oppGo(k,oid){const p=TR_PLACES[k],s=oppS();if(trExp()||s.duel||trSily()<p.sily||!trTimeOk())return;trSetSily(trSily()-p.sily);const n=trNow();
+function oppGo(k,oid){const p=TR_PLACES[k],s=oppS();if(trExp()||s.duel||trSily()<p.sily||!trTimeOk())return;if(!KTEST)trSetSily(trSily()-p.sily);const n=trNow();
   s.exp={p:k,t0:n,t1:n+p.min*60000,o:oid};saveGame();try{vibe(20)}catch(e){}trLabels();
   if(p.min<=0){s.duel={p:k,o:oid};delete s.exp;saveGame();trLabels()}oppSheet(k)}
 
@@ -4243,10 +4244,12 @@ function wsSheet(note){const o=trOv(),sh=o.querySelector('.sheet'),s=oppS(),j=s.
   o.classList.add('show')}
 
 /* ---------- PANEL TESTOWY ---------- */
-var OPPT={sure:false,rare:false};
+var OPPT={sure:KTEST,rare:KTEST}; /* w teście domyślnie pewny łup, wyłączysz w panelu */
 if(KTEST){
   window.__k=src=>eval(src); /* tylko do testów automatycznych */
   for(const f of Object.values(FORGE)){f.base=0;f.per=0}
+  /* bez limitu groszy i sił */
+  const topUp=()=>{try{if(SAVE.gr<999999)SAVE.gr=999999;if(trSily()<TR_MAX)trSetSily(TR_MAX)}catch(e){}};topUp();setInterval(topUp,1000);
   const bar=document.createElement('div');bar.id='ktestBar';bar.innerHTML='<b>TEST</b> · osobny zapis · czas 0 <button type="button">Panel testu</button>';document.body.appendChild(bar);
   const st=document.createElement('style');st.textContent=`#ktestBar{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 4px);transform:translateX(-50%);z-index:90;background:#8a1c1cee;color:#fff;font:600 12px "Alegreya Sans",sans-serif;padding:4px 6px 4px 10px;border-radius:14px;white-space:nowrap;box-shadow:0 2px 8px #0008}#ktestBar button{margin-left:6px;font:700 12px "Alegreya Sans";border-radius:10px;border:0;padding:3px 8px;background:#fff;color:#8a1c1c}
   .opp-drops{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.opp-drop{font-style:normal;text-transform:none;letter-spacing:0;padding:2px 7px;border-radius:9px;font-size:12px}.opp-drop.sch-r0{background:#eadcbc;color:#2a170a}.opp-drop.sch-r1{background:#2a4272;color:#e8eef8}.opp-drop.sch-r2{background:#b8892e;color:#fff3d6}.opp-drop.got{opacity:.55}
