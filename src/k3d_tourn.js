@@ -153,10 +153,10 @@ function tPlay(){
 }
 async function tRoom(code,host,m){
   if(!USER||!NICK)throw new Error('Zaloguj się i wybierz nick, żeby grać online.');
-  const ref=roomRef(code),me={uid:USER.uid,nick:NICK,skin:SAVE.skin||'ivory',slots:slotsMine()};
+  const ref=roomRef(code),me={uid:USER.uid,nick:NICK,skin:SAVE.skin||'ivory',slots:slotsMine(),ver:VERSION};
   $('#roomOv').classList.add('show');roomView('rmWait');$('#rmWaitT').textContent=`Mecz turniejowy z ${m.opp}. Czekam na przeciwnika…`;
-  if(host){await ref.transaction(cur=>cur&&cur.players?cur:{created:TS(),status:'waiting',stake:0,target:T_TARGET,tourn:{tid:TS_.tid,mid:m.mid},players:{0:me}});enterRoom(code,0)}
-  else{for(let i=0;i<40;i++){const s=await ref.once('value');const v=s.val();if(v&&v.players){const P=v.players,p1=P[1]||P['1'];if(p1&&p1.uid!==USER.uid)throw new Error('Ten pokój jest już pełny.');if(!p1)await ref.child('players/1').set(me);enterRoom(code,1);break}await wait(1500)}
+  if(host){await ref.transaction(cur=>cur&&cur.players?cur:{created:TS(),status:'waiting',stake:0,target:T_TARGET,tourn:{tid:TS_.tid,mid:m.mid},players:{0:me}});await ref.child('players/0').update({ver:VERSION,slots:slotsMine()}).catch(()=>{});enterRoom(code,0)}
+  else{for(let i=0;i<40;i++){const s=await ref.once('value');const v=s.val();if(v&&v.players){const P=v.players,p1=P[1]||P['1'];if(p1&&p1.uid!==USER.uid)throw new Error('Ten pokój jest już pełny.');if(!p1)await ref.child('players/1').set(me);else await ref.child('players/1').update({ver:VERSION,slots:slotsMine()}).catch(()=>{});enterRoom(code,1);break}await wait(1500)}
     if(!ON)throw new Error('Przeciwnik jeszcze nie otworzył meczu. Spróbuj za chwilę.')}
   ON.tourn={tid:TS_.tid,mid:m.mid,slots:host?[m.me,m.oppSlot]:[m.oppSlot,m.me],meA:m.meA};
   $('#rmWaitT').textContent=`Mecz turniejowy z ${m.opp}. Gra ruszy, gdy obaj będziecie w pokoju.`;

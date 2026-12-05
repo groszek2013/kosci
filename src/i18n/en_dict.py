@@ -944,3 +944,6 @@ D.update({"Zwykła":"Common","Rzadka":"Rare","Legendarna":"Legendary",
  "Masz już":"You already have","kości specjalne w zestawie. Najpierw zamień którąś na kość we wzorze.":"special dice in your set. Swap one for a pattern die first.",
  "kość we wzorze":"pattern die","leży teraz na miejscu":"now sits in slot"})
 D.update({"Kości specjalne działają w każdej grze: z karczmarzem, w turnieju, online i we dwoje na jednym urządzeniu. Nie działają tylko w Pojedynku dnia, bo tam wszyscy mają te same rzuty. W zestawie możesz mieć najwyżej 3 (teraz:":"Special dice work in every game: against the innkeeper, in tournaments, online and two players on one device. They only don't work in the Daily Duel, where everyone gets the same rolls. You can have at most 3 in your set (now:"})
+D.update({"Masz starszą wersję gry. Wczytuję nową i wracam do pokoju…":"You have an older version of the game. Loading the new one and coming back to the room…",
+ "Przeciwnik ma starszą wersję gry. Zaraz mu się odświeży, poczekaj chwilę.":"Your opponent has an older version of the game. It will refresh in a moment, please wait.",
+ "Przeciwnik ma starą wersję gry. Gra ruszy, gdy odświeży stronę.":"Your opponent has an old version of the game. The game will start once they refresh the page."})

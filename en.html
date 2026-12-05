@@ -973,7 +973,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='2.13';
+const VERSION='2.14';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -2082,7 +2082,7 @@ async function doCreate(){
   try{
     let code=null;for(let i=0;i<6&&!code;i++){const c=genCode();const s=await roomRef(c).once('value');if(!s.exists())code=c}
     if(!code)throw new Error(''Couldn\'t create a room, please try again.';
-    await roomRef(code).set({created:TS(),status:'waiting',stake,target,players:{0:{uid:USER.uid,nick:NICK,skin:SAVE.skin||'ivory',slots:slotsMine()}}});
+    await roomRef(code).set({created:TS(),status:'waiting',stake,target,players:{0:{uid:USER.uid,nick:NICK,skin:SAVE.skin||'ivory',slots:slotsMine(),ver:VERSION}}});
     SAVE.stake=stake;saveGame();enterRoom(code,0);if(FR.inviteTo){sendInvite(FR.inviteTo,code,stake);FR.inviteTo=null}
   }catch(e){roomErr(e.message||errTxt(e))}finally{$('#rmCreateGo').disabled=false}
 }
@@ -2096,16 +2096,23 @@ async function joinRoom(code){
     const s=await roomRef(code).once('value');const v=s.val();
     if(!v)throw new Error(''There\'s no room with code 'code+'.');
     const P=v.players||{},p0=P[0]||P['0'],p1=P[1]||P['1'];
-    if(p0&&p0.uid===USER.uid){enterRoom(code,0);return}
-    if(p1&&p1.uid===USER.uid){enterRoom(code,1);return}
+    if(p0&&p0.uid===USER.uid){await roomRef(code).child('players/0').update({ver:VERSION,slots:slotsMine()}).catch(()=>{});enterRoom(code,0);return}
+    if(p1&&p1.uid===USER.uid){await roomRef(code).child('players/1').update({ver:VERSION,slots:slotsMine()}).catch(()=>{});enterRoom(code,1);return}
     if(p1)throw new Error(''This room is already full.';
     if(v.status!=='waiting')throw new Error(''This game has already ended.';
     if((v.stake||0)>SAVE.gr)throw new Error(`ZNot enough coins: the stake in this room is {fmtGr(v.stake)},, and you have {fmtGr(SAVE.gr)}.`);
-    await roomRef(code).child('players/1').set({uid:USER.uid,nick:NICK,skin:SAVE.skin||'ivory',slots:slotsMine()});
+    await roomRef(code).child('players/1').set({uid:USER.uid,nick:NICK,skin:SAVE.skin||'ivory',slots:slotsMine(),ver:VERSION});
     enterRoom(code,1);
   }
 }
 function roomLink(code){return location.origin+location.pathname+'?pokoj='+code}
+/* wersje w pokoju: z kośćmi specjalnymi obaj gracze muszą mieć tę samą wersję gry */
+function verCmp(a,b){const x=String(a||'0').split('.').map(Number),y=String(b||'0').split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0}
+function verRoomOk(){const a=ON.players[0],b=ON.players[1];if(!a||!b)return false;if(a.ver===b.ver)return true;const sp=p=>slotsOk(p.slots).some(Boolean);return !sp(a)&&!sp(b)}
+function verRoomCheck(code){if(!ON||ON.started)return;const o=ON.players[1-ON.me];if(!o||verRoomOk()){roomErr('');return}
+  if(o.ver&&verCmp(o.ver,VERSION)>0){if(ON.verReload)return;ON.verReload=true;roomErr(''You have an older version of the game. Loading the new one and coming back to the room…';
+    try{if(!ON.tourn)sessionStorage.setItem('kosci-rejoin',code)}catch(e){}setTimeout(()=>location.reload(),1500);return}
+  roomErr(o.ver?''Your opponent has an older version of the game. It will refresh in a moment, please wait.'''Your opponent has an old version of the game. The game will start once they refresh the page.'}
 function enterRoom(code,me){
   onlineLeave(true);
   ON={code,me,ref:roomRef(code),players:{},stake:0,target:4000,q:[],running:false,started:false,over:false,lastEv:Date.now(),oppSeen:Date.now(),oppOnline:true,offs:[],myAct:0,enterT:Date.now(),lastTs:0,lastLocal:Date.now()};ON.fair=fairInit(code);emit({a:'commit',c:ON.fair.ch[CHAIN_N]});
@@ -2115,10 +2122,10 @@ function enterRoom(code,me){
   conn.on('value',onConn);beat();
   roomView('rmWait');$('#rmCodeBig').textContent=code;$('#rmLink').textContent=roomLink(code);
   $('#rmWaitT').textContent=me===0?''Send your friend the code or link. The game starts when they join.'''Joined! Waiting for the game to start…'
-  const onRoom=s=>{const v=s.val();if(!v||!ON)return;const P=v.players||{};ON.players={0:P[0]||P['0'],1:P[1]||P['1']};ON.stake=v.stake||0;ON.target=v.target||4000;
+  const onRoom=s=>{const v=s.val();if(!v||!ON)return;const P=v.players||{};ON.players={0:P[0]||P['0'],1:P[1]||P['1']};ON.stake=v.stake||0;ON.target=v.target||4000;if(v.status==='waiting')verRoomCheck(code);
     $('#rmInfo').textContent=`ZBet: {ON.stake?fmtGr(ON.stake)+'' each (pot 'fmtGr(ON.stake*2)+')':''no bet'  · play to {ON.target}`;
     $('#rmPlayers').textContent=[ON.players[0],ON.players[1]].map((p,i)=>p?p.nick:(i?''waiting…''')).join('  vs  ');
-    if(me===0&&ON.players[1]&&v.status==='waiting'&&!ON.startSent){ON.startSent=true;r.child('status').set('playing');emit({a:'start'})}
+    if(me===0&&ON.players[1]&&v.status==='waiting'&&!ON.startSent&&verRoomOk()){ON.startSent=true;r.child('status').set('playing');emit({a:'start'})}
     ON.rm=v.rematch||{};ON.oppLeft=!!(v.left&&v.left[1-me]);
     if(ON.over){
       if(v.next&&me===0&&!ON.rmJoined){ON.rmJoined=true;const nx=v.next;rmStatus(''Starting the rematch…';joinRoom(nx).catch(e=>{rmStatus(''Rematch didn\'t start: '(e.message||errTxt(e)))})}
@@ -2251,7 +2258,7 @@ async function makeRematch(){
   try{
     let code=null;for(let i=0;i<6&&!code;i++){const c=genCode();const s=await roomRef(c).once('value');if(!s.exists())code=c}
     if(!code)throw new Error(''no free code';
-    await roomRef(code).set({created:TS(),status:'waiting',stake,target,players:{0:{uid:USER.uid,nick:NICK,skin:SAVE.skin||'ivory',slots:slotsMine()}}});
+    await roomRef(code).set({created:TS(),status:'waiting',stake,target,players:{0:{uid:USER.uid,nick:NICK,skin:SAVE.skin||'ivory',slots:slotsMine(),ver:VERSION}}});
     await old.child('next').set(code);enterRoom(code,0);$('#roomOv').classList.remove('show');$('#again').disabled=true;rmStatus(''Starting the rematch…';
   }catch(e){if(ON)ON.rmMade=false;rmStatus(''Rematch didn\'t start: '(e.message||errTxt(e)))}
 }
@@ -2293,7 +2300,7 @@ Open the game in the app (or in Chrome), choose “Play with a friend” → “
   try{await navigator.clipboard.writeText(text+' '+url);toast(''Link copied to clipboard'}catch(e){toast(''Copy the link from the screen'}});
 $('#claimBtn').addEventListener('click',()=>{if(!ON)return;$('#claimBtn').hidden=true;emit({a:'walkover',winner:ON.me})});
 /* wejście z linku ?pokoj=KOD */
-const linkRoom=(new URLSearchParams(location.search).get('pokoj')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const linkRoom=(new URLSearchParams(location.search).get('pokoj')||(()=>{try{const c=sessionStorage.getItem('kosci-rejoin')||'';sessionStorage.removeItem('kosci-rejoin');return c}catch(e){return ''}})()).toUpperCase().replace(/[^A-Z0-9]/g,'');
 let linkTried=false;
 /* link otwarty w przeglądarce Messengera/Instagrama: przekieruj do aplikacji lub Chrome */
 function escapeInApp(){
@@ -2395,8 +2402,11 @@ addEventListener('appinstalled',()=>{$('#installBtn').hidden=true;$('#vInstall')
 if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)&&!inApp)$('#iosTip').hidden=false;
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloaded=false;
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtrl&&!reloaded&&(!S||S.phase==='start'||S.phase==='over'||VIL.on)){reloaded=true;location.reload()}});
-  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{const chk=()=>r.update().catch(()=>{});setInterval(chk,15*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}).catch(()=>{}));
+  /* nowa wersja: przeładuj od razu, a w trakcie partii zaraz po jej końcu */
+  let pend=false;const safe=()=>(!S||S.phase==='start'||S.phase==='over'||VIL.on)&&!ON&&!(typeof KU!=='undefined'&&KU.el&&!KU.el.hidden);
+  const go=()=>{if(pend&&!reloaded&&safe()){reloaded=true;location.reload()}};
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtrl){pend=true;go()}});setInterval(go,2000);
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{const chk=()=>r.update().catch(()=>{});setInterval(chk,2*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}).catch(()=>{}));
 }
 
 /* stały przycisk X w oknach z przewijaniem */
@@ -2906,10 +2916,10 @@ function tPlay(){
 }
 async function tRoom(code,host,m){
   if(!USER||!NICK)throw new Error(''Sign in and choose a nickname to play online.';
-  const ref=roomRef(code),me={uid:USER.uid,nick:NICK,skin:SAVE.skin||'ivory',slots:slotsMine()};
+  const ref=roomRef(code),me={uid:USER.uid,nick:NICK,skin:SAVE.skin||'ivory',slots:slotsMine(),ver:VERSION};
   $('#roomOv').classList.add('show');roomView('rmWait');$('#rmWaitT').textContent=`MTournament match against {m.opp}.. Waiting for the opponent…;
-  if(host){await ref.transaction(cur=>cur&&cur.players?cur:{created:TS(),status:'waiting',stake:0,target:T_TARGET,tourn:{tid:TS_.tid,mid:m.mid},players:{0:me}});enterRoom(code,0)}
-  else{for(let i=0;i<40;i++){const s=await ref.once('value');const v=s.val();if(v&&v.players){const P=v.players,p1=P[1]||P['1'];if(p1&&p1.uid!==USER.uid)throw new Error(''This room is already full.';if(!p1)await ref.child('players/1').set(me);enterRoom(code,1);break}await wait(1500)}
+  if(host){await ref.transaction(cur=>cur&&cur.players?cur:{created:TS(),status:'waiting',stake:0,target:T_TARGET,tourn:{tid:TS_.tid,mid:m.mid},players:{0:me}});await ref.child('players/0').update({ver:VERSION,slots:slotsMine()}).catch(()=>{});enterRoom(code,0)}
+  else{for(let i=0;i<40;i++){const s=await ref.once('value');const v=s.val();if(v&&v.players){const P=v.players,p1=P[1]||P['1'];if(p1&&p1.uid!==USER.uid)throw new Error(''This room is already full.';if(!p1)await ref.child('players/1').set(me);else await ref.child('players/1').update({ver:VERSION,slots:slotsMine()}).catch(()=>{});enterRoom(code,1);break}await wait(1500)}
     if(!ON)throw new Error(''Your opponent hasn\'t opened the match yet. Try again in a moment.'}
   ON.tourn={tid:TS_.tid,mid:m.mid,slots:host?[m.me,m.oppSlot]:[m.oppSlot,m.me],meA:m.meA};
   $('#rmWaitT').textContent=`MTournament match against {m.opp}.. The game starts when you're both in the room.;
