@@ -1,7 +1,6 @@
 /* ================= TARG: malowany ekran ze straganem i kupcem ================= */
 const MKT_SPOTS={
   skin:{r:[.17,.43,.54,.58],a:[.27,.612],icon:'dice',name:'Wzory kości',sub:'Szkatułki z kośćmi'},
-  spec:{r:[.53,.455,.69,.575],a:[.66,.612],icon:'ask',name:'Kości specjalne',sub:'Rarytasy spod klosza'},
   board:{r:[0,.47,.27,.79],a:[.14,.785],icon:'two',name:'Plansze',sub:'Rzeźbione i okute'},
   table:{r:[.70,.51,1,.76],a:[.86,.70],icon:'coin',name:'Stoły',sub:'Do gry w kości'},
   tool:{r:[0,.33,.3,.43],a:[.17,.405],icon:'tool',name:'Narzędzia',sub:'Kramik w głębi targu'},

@@ -3190,7 +3190,6 @@ function tavIdleLoop(){clearTimeout(TAV_T.timer);TAV_T.timer=setTimeout(()=>{if(
 /* ================= TARG: malowany ekran ze straganem i kupcem ================= */
 const MKT_SPOTS={
   skin:{r:[.17,.43,.54,.58],a:[.27,.612],icon:'dice',name:'Wzory kości',sub:'Szkatułki z kośćmi'},
-  spec:{r:[.53,.455,.69,.575],a:[.66,.612],icon:'ask',name:'Kości specjalne',sub:'Rarytasy spod klosza'},
   board:{r:[0,.47,.27,.79],a:[.14,.785],icon:'two',name:'Plansze',sub:'Rzeźbione i okute'},
   table:{r:[.70,.51,1,.76],a:[.86,.70],icon:'coin',name:'Stoły',sub:'Do gry w kości'},
   tool:{r:[0,.33,.3,.43],a:[.17,.405],icon:'tool',name:'Narzędzia',sub:'Kramik w głębi targu'},
@@ -4567,7 +4566,7 @@ fgSheet=function(k){const o=trOv(),sh=o.querySelector('.sheet'),r=FORGE[k];let j
 /* kowadło: wybór schematu z kafelków, podgląd kości, tabela szans dla 3 jakości, potrzeba, dodatek */
 kuSheet=function(k){const o=trOv(),sh=o.querySelector('.sheet'),own=schOwned(),ks=Object.keys(SCHEM).filter(x=>own[x]).sort((a,b)=>(SCHEM[a].r||0)-(SCHEM[b].r||0));k=k&&own[k]?k:ks[0];const v=SCHEM[k],r=v.r||0;
   const can=Object.entries(v.need).every(([m,c])=>trHave(m)>=c);if(KU.add&&trHave(KU.add)<1)KU.add=null;
-  const did=q=>k==='kowal'?'kowal'+q:k+'_k'+q,img=(id,f)=>faceTex(f||5,id).image.toDataURL();
+  const did=q=>k==='kowal'?'kowal'+q:k+'_k'+q,img=(id,f)=>(!f&&thUrl('spec',id))||faceTex(f||5,id).image.toDataURL();
   const qrow=q=>{const w=SPECIAL[did(q)].w;return `<div class="nw-q"><span>${KU_Q[q][0].toUpperCase()+KU_Q[q].slice(1)}<small>siła ${Math.round(KU_PWR[q]*100)}%</small></span>${w.map(x=>{const p=Math.round(x*100);return `<i class="${p>=18?'up':p<=15?'dn':''}">${p}%</i>`}).join('')}</div>`};
   sh.innerHTML=`<div class="nw"><div class="nw-hd"><div class="nw-badge">${matIco('stal')}</div><div><h2>Kowadło</h2><p>Wybierz schemat i kuj. Im lepiej pójdzie, tym mocniejsza kość. Nieudane kucie niszczy materiały.</p></div></div>
     <div class="nw-card"><h4>Twoje schematy (${ks.length})</h4><div class="nw-schs">${ks.map(x=>`<button type="button" data-sk="${x}" class="nw-sch r${SCHEM[x].r||0}${x===k?' on':''}" aria-pressed="${x===k}"><img src="${img(x==='kowal'?'kowal1':x+'_k1')}" alt="">${SCHEM[x].name.replace(/^Kość /,'')}</button>`).join('')}</div></div>
@@ -4608,7 +4607,7 @@ if(typeof TOOL_ICO!=='undefined'){const _ti=trToolIco;trToolIco=function(k){retu
 const nwIco=(k,c)=>`<svg class="mi" viewBox="0 0 512 512" style="color:${c||'#e9c873'}" aria-hidden="true">${MAT_ICO[k]||''}</svg>`;
 const nwTool=k=>`<svg class="mi" viewBox="0 0 512 512" style="color:#d8c8a8;fill:currentColor" aria-hidden="true">${(typeof TOOL_ICO!=='undefined'&&TOOL_ICO[k])||''}</svg>`;
 const nwTile=(ico,big,small,cls)=>`<div class="nw-mat ${cls||''}">${ico}<b>${big}</b><small>${small}</small></div>`;
-const nwDieImg=id=>{try{return faceTex(5,id).image.toDataURL()}catch(e){return ''}};
+const nwDieImg=id=>{try{return thUrl('spec',id)||faceTex(5,id).image.toDataURL()}catch(e){return ''}};
 const nwHd=(badge,name,desc)=>`<div class="nw-hd"><div class="nw-badge">${badge}</div><div><h2>${name}</h2><p>${desc}</p></div></div>`;
 const nwSt=(txt,cls,ico)=>`<div class="nw-st ${cls||''}">${ico||''}<span>${txt}</span></div>`;
 
@@ -4968,9 +4967,10 @@ function btSchSheet(){const o=trOv(),sh=o.querySelector('.sheet'),s=oppS(),E=Obj
 WSK_SPOTS=Object.assign({schematy:{r:[.30,.22,.62,.52],a:[.47,.29],icon:'scroll',name:'Schematy',sub:'Przepisy na plansze i stoły'}},WSK_SPOTS);
 {const _wt=wskTap;wskTap=function(k){if(k==='schematy'){try{sfxUI()}catch(e){}return btSchSheet()}return _wt(k)}}
 /* miniatury plansz i stołów ze schematów: obrazki v/bt/<id>.jpg (kwadrat), gdy są; inaczej stary podgląd z tekstury */
-var BT_THUMB={};
-for(const k of Object.keys(BT)){const id=btId(k),im=new Image();im.onload=()=>{BT_THUMB[id]='v/bt/'+id+'.jpg?v='+VERSION};im.src='v/bt/'+id+'.jpg?v='+VERSION}
-{const _pv=preview;preview=function(kind,id){if((kind==='board'||kind==='table')&&BT_THUMB[id])return BT_THUMB[id];return _pv(kind,id)}}
+/* miniatury z renderu 3D gry (v/th): d_=kość, b_=plansza, t_=stół */
+var TH_HAS=new Set('b_birch b_ebony b_felt b_oak b_royal b_sb_bagdab b_sb_inkrust b_sb_kamien b_sb_klasztor b_sb_zboj b_sb_zwyc b_walnut d_bone d_crimson d_diabel d_diabel_k0 d_diabel_k1 d_diabel_k2 d_drwal d_drwal_k0 d_drwal_k1 d_drwal_k2 d_ebony d_gold d_gornik d_gornik_k0 d_gornik_k1 d_gornik_k2 d_hazard d_hazard_k0 d_hazard_k1 d_hazard_k2 d_iron d_ivory d_jade d_kowal0 d_kowal1 d_kowal2 d_krol d_krol_k0 d_krol_k1 d_krol_k2 d_krzywa d_krzywa_k0 d_krzywa_k1 d_krzywa_k2 d_kupiec d_kupiec_k0 d_kupiec_k1 d_kupiec_k2 d_mnich d_mnich_k0 d_mnich_k1 d_mnich_k2 d_najem d_najem_k0 d_najem_k1 d_najem_k2 d_oak d_parobek d_parobek_k0 d_parobek_k1 d_parobek_k2 d_pielgrzym d_pielgrzym_k0 d_pielgrzym_k1 d_pielgrzym_k2 d_pszczel d_pszczel_k0 d_pszczel_k1 d_pszczel_k2 d_rybak d_rybak_k0 d_rybak_k1 d_rybak_k2 d_rycerz d_rycerz_k0 d_rycerz_k1 d_rycerz_k2 d_szczesc d_szczesc_k0 d_szczesc_k1 d_szczesc_k2 d_upior d_upior_k0 d_upior_k1 d_upior_k2 d_vip d_xmas d_zboj d_zboj_k0 d_zboj_k1 d_zboj_k2 t_cloth t_noble t_pine t_st_beczki t_st_pszczel t_st_ruiny t_st_rybacki t_st_srebro t_st_tarcze t_stone t_tavern'.split(' '));
+function thUrl(kind,id){const p=kind==='skin'||kind==='spec'?'d_':kind==='board'?'b_':kind==='table'?'t_':'';return p&&TH_HAS.has(p+id)?'v/th/'+p+id+'.jpg?v='+VERSION:''}
+{const _pv=preview;preview=function(kind,id){return thUrl(kind,id)||_pv(kind,id)}}
 /* stolarz we wnętrzu warsztatu: gada jak kowal */
 WSK_SPOTS.stol.r=[0,.56,.36,.82];WSK_SPOTS.stol.a=[.18,.565];WSK_SPOTS.schematy.r=[.31,.22,.66,.50];WSK_SPOTS.schematy.a=[.6,.215];
 var WSK_TALK={hello:['Witaj w warsztacie! Uważaj na wióry.','O, jesteś! Masz jakiś schemat? Zrobimy z niego coś pięknego.','Drewno, żelazo i trochę cierpliwości. Tyle trzeba.'],
