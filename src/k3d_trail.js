@@ -53,7 +53,7 @@ function trBuild(){
   if(TRL.el)return;
   const el=document.createElement('div');el.id='trail';el.hidden=true;
   el.innerHTML=`<div class="vp-bg"></div><div class="tv-img"><img alt="Mapa okolicy"><div class="tr-fog"></div></div><div class="tv-labels"></div>
-   <div class="tv-top"><button type="button" class="tv-back" id="trBack">← Wioska</button><span class="tr-sil" id="trSil"></span></div><div class="tr-tm" id="trTm"></div><div class="tv-name">Szlak</div>`;
+   <div class="tv-top"><button type="button" class="tv-back" id="trBack">← Wioska</button></div><span class="tr-sil tr-sil-bot" id="trSil"></span><div class="tr-tm" id="trTm"></div><div class="tv-name">Szlak</div>`;
   document.body.appendChild(el);TRL.el=el;
   const img=el.querySelector('.tv-img'),fog=el.querySelector('.tr-fog');
   for(const [k,p] of Object.entries(TR_PLACES)){

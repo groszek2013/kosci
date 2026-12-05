@@ -32,7 +32,7 @@ Kolejność modułów: game, paint, village, extra, tourn, tavern, market, hall,
 Najważniejsze: `trail.py` (szlak), `kuz2.py` (kuźnia), `forge.py` (kucie), `inn_top.py`, `troph.py`.
 Część starych testów (k3online, k3tourn) klika przyciski, których już nie ma: to nie są błędy gry.
 
-## Co jest w grze (wersja 2.16)
+## Co jest w grze (wersja 2.17)
 - Wioska z malowanymi scenami: Karczma (gra z karczmarzem, zakłady do 50/200/500 gr), Targ (wzory, plansze, stoły, narzędzia; kości specjalne już NIE są sprzedawane), Ratusz (turniej, osiągnięcia), Zajazd (ranking top 5 na pergaminach, gra online), Twoja chata (skrzynia, konto, kot), Tablica (wieści, zadania, nagrody), Kuźnia.
 - Szlak (`k3d_trail.js`): mapa, wyprawy na czas (las, kopalnia, kamieniołom, jezioro, pasieka), siły (max 100, +10/h), narzędzia z trwałością, jedzenie w karczmie, surowa ryba i miód psują się po 48 h. Miejsca „Wkrótce”: puszcza, sztolnia, pole, obóz, klasztor, ruiny.
 - Kuźnia: mielerz (1 drewno → 1 węgiel), dymarka (1 ruda + 1 węgiel → 1 żelazo), palenisko (1 żelazo + 1 węgiel → 1 stal). Czas = baza + za sztukę, do 50 sztuk naraz, żywy licznik.
