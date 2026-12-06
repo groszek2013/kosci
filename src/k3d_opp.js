@@ -1180,14 +1180,15 @@ function tPrizeScreen(pl,prize,onTake,EX){
   #tPrizeOv .conf{position:absolute;top:-10px;width:8px;height:14px;border-radius:2px;animation:tpFall linear forwards;pointer-events:none}
   @keyframes tpFade{from{opacity:0}}@keyframes tpPop{from{transform:scale(.6);opacity:0}}@keyframes tpSpin{to{transform:rotate(360deg)}}@keyframes tpGlow{50%{box-shadow:0 0 22px #ffd77a}}@keyframes tpFall{to{transform:translateY(105vh) rotate(720deg)}}`;document.head.appendChild(st);
   o=document.createElement('div');o.id='tPrizeOv';o.hidden=true;document.body.appendChild(o)}
- const xm=!EX&&typeof trophyDay==='function'&&trophyDay(TS_&&TS_.T||Date.now())===TROPHY_XMAS_DAY,T=TROPHIES,metal=['','gold','silver','bronze'][pl];
+ const SP=!EX&&typeof trophySpecial==='function'?trophySpecial(TS_&&TS_.T||Date.now()):null,xm=!EX&&typeof trophyDay==='function'&&trophyDay(TS_&&TS_.T||Date.now())===TROPHY_XMAS_DAY,T=TROPHIES,metal=['','gold','silver','bronze'][pl];
  const head=['','Zwycięzca turnieju!','2. miejsce!',T_FAST?'3. miejsce!':'Półfinał!'][pl],kick=['','Chwała mistrzowi','Wspaniały finał','Brąz turnieju'][pl];
  const coin='<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#e3b23c" stroke="#7a5414" stroke-width="3"/><circle cx="32" cy="32" r="14" fill="none" stroke="#fff2b0" stroke-width="2"/><text x="32" y="39" text-anchor="middle" font-size="18" font-weight="800" fill="#7a5414">gr</text></svg>';
  let items=`<li>${coin}<div><b>${fmtGr(prize)}</b><span>${EX?'Nagroda '+EX.name.replace('Turniej','turnieju'):'Nagroda z puli turnieju'}</span></div></li>`;
+ if(SP)items+=`<li>${trophyArt(SP.art,false,metal)}<div><b>${T[SP.id+pl].name}</b><span>Trofeum na półkę w skrzyni</span></div></li>`;
  if(xm)items+=`<li>${trophyArt('bell',false,metal)}<div><b>${T['xmas'+pl].name}</b><span>Trofeum na półkę w skrzyni</span></div></li>`;
  items+=EX?`<li>${trophyArt('hat',false,metal)}<div><b>${T[EX.tr+pl].name}</b><span>Trofeum na półkę w skrzyni</span></div></li>`:`<li>${trophyArt('cup',false,metal)}<div><b>${T['t'+pl].name}</b><span>Trofeum na półkę w skrzyni</span></div></li>`;
  if(pl===1)items+=`<li><svg viewBox="0 0 64 64"><rect x="12" y="8" width="40" height="48" rx="4" fill="#e8d6a8" stroke="#7a5414" stroke-width="2.5"/><path d="M20 20h24M20 28h24M20 36h16" stroke="#7a5414" stroke-width="3"/><circle cx="44" cy="46" r="7" fill="#b02a2a"/></svg><div><b>Schemat Planszy zwycięzcy</b><span>Zrobisz ją w Warsztacie stolarza</span></div></li>`;
- o.innerHTML=`<div class="tp"><div class="rays"></div><div class="kick">${kick}</div><h2>${head}</h2><div class="art">${trophyArt(EX?'hat':xm?'bell':'cup',false,metal)}</div>
+ o.innerHTML=`<div class="tp"><div class="rays"></div><div class="kick">${kick}</div><h2>${head}</h2><div class="art">${trophyArt(EX?'hat':SP?SP.art:xm?'bell':'cup',false,metal)}</div>
   <div class="pod"><div class="p2${pl===2?' me':''}">2</div><div class="p1${pl===1?' me':''}">1</div><div class="p3${pl===3?' me':''}">3</div></div>
   <div class="gr">+${prize} <small>gr</small></div><ul>${items}</ul><button type="button" class="take">Odbierz</button></div>`;
  o.hidden=false;try{coinSfx(4)}catch(e){}
