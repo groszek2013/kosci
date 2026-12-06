@@ -1106,7 +1106,7 @@ function wsgClose(){if(!WSG.el)return;WSG.el.hidden=true;WSG.el.querySelector('i
 addEventListener('message',e=>{const d=e.data||{};if(!WSG.el||WSG.el.hidden||e.source!==WSG.el.querySelector('iframe').contentWindow)return;
   if(d.type==='stolarz'&&WSG.q==null)WSG.q=Math.max(-1,Math.min(2,d.q|0));if(d.type==='stolarz-close')wsgClose()});
 /* TEST: próbny turniej bez logowania – lokalny gracz „Ty” (tylko KTEST + próbny turniej, chmura to atrapa) */
-if(window.KTEST&&window.__tOverride){setInterval(()=>{try{if(!USER){USER={uid:'proba-ty'};NICK='Ty';acctLoading=false}else if(!NICK)NICK='Ty';if(TS_.ref&&TS_.data&&!tReg()&&tNow()<TS_.T&&!window.__tAuto){window.__tAuto=1;TS_.ref.child('reg/'+USER.uid).set({nick:NICK,t:Date.now()}).then(()=>{try{toast('Próbny turniej: jesteś już zapisany.')}catch(e){}}).catch(()=>{window.__tAuto=0})}}catch(e){}},700)}
+if(window.KTEST&&window.__tOverride){setInterval(()=>{try{if(!USER){USER={uid:'proba-ty'};NICK='Ty';acctLoading=false}else if(!NICK)NICK='Ty';if(TS_.ref&&TS_.data&&!tReg()&&tNow()<TS_.T+T_LOBBY&&!window.__tAuto){window.__tAuto=1;TS_.ref.child('reg/'+USER.uid).set({nick:NICK,t:Date.now()}).then(()=>{try{toast('Próbny turniej: jesteś już zapisany.')}catch(e){}}).catch(()=>{window.__tAuto=0})}}catch(e){}},700)}
 /* turniej zawsze na wierzchu: zamyka inne okna (np. zadania), żeby nic go nie zasłaniało */
 {const _t=tOpen;tOpen=function(){document.querySelectorAll('.ov.show').forEach(o=>{if(o.id!=='tournOv')o.classList.remove('show')});const b=document.getElementById('boardOv');if(b)b.classList.remove('show');_t()};const tb=document.getElementById('tournBtn');if(tb){tb.removeEventListener('click',_t);tb.addEventListener('click',()=>tOpen())}}
 /* Wezwanie herolda na turniej: duży pasek na ekranie z przyciskiem „Dołącz do turnieju” (od 5 min przed startem) */
@@ -1123,7 +1123,7 @@ if(window.KTEST&&window.__tOverride){setInterval(()=>{try{if(!USER){USER={uid:'p
  el.querySelector('.go').onclick=()=>{el.hidden=true;try{if(document.body.classList.contains('inhall')&&typeof halHide==='function')halHide()}catch(e){}tOpen()};
  const tick=()=>{try{
   if(typeof tWatch==='function')tWatch();if(!TS_.ref||!TS_.T){el.hidden=true;return}
-  const now=tNow(),T0=TS_.T0||TS_.T,ph=tPhase(),mine=!!tReg(),left=tLeft(TS_.T-now);let k='',h='',p='',g='';
+  const now=tNow(),T0=TS_.T,ph=tPhase(),mine=!!tReg(),left=tLeft(TS_.T+T_LOBBY-now);let k='',h='',p='',g='';
   if(ph==='reg'&&now>=T0-5*60000){
    if(!mine){k='j';h=now>=T0?'Turniej się zaczyna!':'Turniej zaraz się zacznie!';p=`Herold wzywa do Ratusza. Zapisy jeszcze ${left}.`;g='Dołącz do turnieju'}
    else{k='w';h=now>=T0?'Turniej się zaczyna!':'Zaraz turniej!';p=`Jesteś zapisany. Losowanie grup za ${left}. Nie zamykaj gry.`;g='Otwórz turniej'}}
@@ -1134,9 +1134,7 @@ if(window.KTEST&&window.__tOverride){setInterval(()=>{try{if(!USER){USER={uid:'p
   el.querySelector('b').textContent=h;el.querySelector('.tx span').textContent=p;el.querySelector('.go').textContent=g;el.hidden=false;
  }catch(e){el.hidden=true}};if(window.KTEST||window.T_CALL_LIVE){setInterval(tick,1500);setTimeout(tick,2500)}}
 /* herold: w czasie turnieju jego ogłoszenia mają pierwszeństwo przed zwykłymi komunikatami */
-if(window.KTEST||window.T_CALL_LIVE){const _h=heraldText;heraldText=function(){const now=tNow(),T0=TS_.T0||TS_.T;if(TS_.T&&TS_.her&&now>=T0-15*60000&&now<TS_.T+5.5*T_ROUND){const H=TS_.her;TS_.her=null;try{return _h()}finally{TS_.her=H}}return _h()}}
-/* przycisk meczu także na górze okna turnieju (bez przewijania) */
-if(window.KTEST||window.T_CALL_LIVE){const _r=tRender;tRender=function(){_r();try{const pb=document.getElementById('tPlay'),st=document.querySelector('#tBody .tstat');if(pb&&st){const c=pb.cloneNode(true);c.id='tPlayTop';c.style.cssText='width:100%;margin:6px 0 10px;font-size:18px';c.onclick=tPlay;st.after(c)}}catch(e){}}}
+if(window.KTEST||window.T_CALL_LIVE){const _h=heraldText;heraldText=function(){const now=tNow(),T0=TS_.T0||TS_.T;if(TS_.T&&TS_.ref&&now>=T0-15*60000&&now<TS_.T+T_LOBBY+5.5*T_ROUND){const base=typeof _xHeraldText==='function'?_xHeraldText:_h;const H=TS_.her;TS_.her=null;try{const t=base();if(t)return t}finally{TS_.her=H}}return _h()}}
 /* przycisk „Graj” zawsze widoczny: dolny pasek okna turnieju przyklejony, przycisk pulsuje */
 if(window.KTEST||window.T_CALL_LIVE){const st=document.createElement('style');st.textContent=`#tournOv #tAct{position:sticky;bottom:-1px;z-index:3;padding:10px 0 4px;background:linear-gradient(transparent,#1e1008 30%)}#tPlay,#tPlayTop{font-size:19px!important;min-height:54px;animation:tPulse 1.4s ease-in-out infinite}@keyframes tPulse{50%{box-shadow:0 0 0 4px #ffd77a88,0 0 18px #ffd77a}}`;document.head.appendChild(st)}
 /* po meczu: licznik do następnej rundy */

@@ -1091,3 +1091,5 @@ D.update({"Czas na Twój mecz z":"Time for your match with","Dołącz do turniej
 D.update({"Próbny turniej: jesteś już zapisany.":"Trial tournament: you are already signed up."})
 D.update({", dziś wyjątkowo o":", today exceptionally at",". Bądź w grze o":". Be in the game at","Turniej odbywa się co niedzielę o 20:00 (czas polski)":"The tournament takes place every Sunday at 20:00 (Polish time)","Turniej w niedzielę o":"Tournament on Sunday at","Uwaga! Z powodów technicznych turniej rozpocznie się dziś o":"Attention! For technical reasons, today's tournament will start at","Z powodów technicznych turniej rozpocznie się o":"For technical reasons, the tournament will start at"})
 D.update({"To był ostatni mecz.":"That was the last match.","Następna runda":"Next round"})
+D.update({"Czekamy na graczy. Można się jeszcze zapisać. Losowanie grup za":"Waiting for players. You can still sign up. Group draw in"})
+D.update({"Turniej się zaczyna! Czekamy na graczy, losowanie grup za":"The tournament is starting! Waiting for players, group draw in"})

@@ -4,6 +4,7 @@
    Puste miejsca i nieobecnych zastępują boty. Pula: 1. 60%, 2. 25%, półfinaliści po 7,5%.
    Rundy mają stały harmonogram (po 10 minut), więc wszystkie telefony wiedzą, co i kiedy się dzieje.
    Dane: tourn/{tid}/reg/{uid}, here/{uid}, draw, m/{mid}, live/{mid}. */
+const T_LOBBY=window.__tLobby!=null?window.__tLobby:(window.KTEST||window.T_CALL_LIVE?3*60000:0); // poczekalnia: od godziny startu do losowania
 const T_BOTFEE=250,T_FEE=500,T_SEATS=16,T_ROUND=window.__tRound||10*60000,T_TARGET=window.__tTarget||1500;
 const T_ROUNDS=[{k:'r1',n:'Grupy, runda 1'},{k:'r2',n:'Grupy, runda 2'},{k:'r3',n:'Grupy, runda 3'},{k:'sf',n:'Półfinały'},{k:'f',n:'Finał'}];
 const T_BOTS=['Bartek','Kuno','Wacław','Zbyszko','Hanusz','Radek','Jarosz','Bogusz','Ottokar','Mikesz','Wit','Jaszko','Dobek','Sobek','Lutek','Marcin'];
@@ -65,9 +66,9 @@ const tIsBot=(draw,i)=>{const s=tSlot(draw,i);return !s||!!s.bot};
 const tMySlot=draw=>USER&&draw?draw.slots.findIndex(s=>s&&s.uid===USER.uid):-1;
 /* pula: 500 gr od każdego zapisanego gracza + 250 gr od każdego bota (przed losowaniem zakładamy, że wolne miejsca zajmą boty) */
 function tPot(D){const n=Object.keys(D.reg||{}).length,bots=D.draw&&D.draw.slots?D.draw.slots.filter(x=>x&&x.bot).length:Math.max(0,T_SEATS-n);return T_FEE*n+T_BOTFEE*bots}
-const tRoundWin=(T,ri)=>[T+ri*T_ROUND,T+(ri+1)*T_ROUND];
-function tPhase(){const {T}=TS_,now=tNow(),D=TS_.data;if(D.draw&&D.draw.cancelled)return 'cancelled';if(!D.draw)return now<T?'reg':'lock';
-  const ri=Math.floor((now-T)/T_ROUND);if(ri>=5||(D.m&&D.m.f))return 'over';return 'r'+Math.max(0,ri)}
+const tRoundWin=(T,ri)=>[T+T_LOBBY+ri*T_ROUND,T+T_LOBBY+(ri+1)*T_ROUND];
+function tPhase(){const {T}=TS_,now=tNow(),D=TS_.data;if(D.draw&&D.draw.cancelled)return 'cancelled';if(!D.draw)return now<T+T_LOBBY?'reg':'lock';
+  const ri=Math.floor((now-T-T_LOBBY)/T_ROUND);if(ri>=5||(D.m&&D.m.f))return 'over';return 'r'+Math.max(0,ri)}
 
 /* ---------- Firebase ---------- */
 function tWatch(){
@@ -81,22 +82,22 @@ function tWatch(){
 const tReg=()=>USER&&TS_.data.reg&&TS_.data.reg[USER.uid];
 async function tRegister(){
   if(!USER||!NICK){toast('Zaloguj się i wybierz nick, żeby zapisać się do turnieju.');return}
-  if(tNow()>=TS_.T)return;const n=Object.keys(TS_.data.reg||{}).length;
+  if(tNow()>=TS_.T+T_LOBBY)return;const n=Object.keys(TS_.data.reg||{}).length;
   if(SAVE.gr<T_FEE){toast(`Wpisowe to ${fmtGr(T_FEE)}, a masz ${fmtGr(SAVE.gr)}.`);return}
   try{await TS_.ref.child('reg/'+USER.uid).set({nick:NICK,t:TS()});SAVE.gr-=T_FEE;SAVE.tourn=SAVE.tourn||{};SAVE.tourn[TS_.tid]={paid:1};stat('grBet',T_FEE);saveGame();walletRender();toast(`Zapisano do turnieju. Pobrano wpisowe ${fmtGr(T_FEE)}.`);if(n>=T_SEATS)toast('Chętnych jest więcej niż miejsc. Liczy się kolejność zapisów spośród obecnych o 20:00.')}
   catch(e){toast('Nie udało się zapisać: '+errTxt(e))}
 }
 async function tUnregister(){
-  if(!tReg()||tNow()>=TS_.T)return;
+  if(!tReg()||tNow()>=TS_.T+T_LOBBY)return;
   try{await TS_.ref.child('reg/'+USER.uid).remove();const st=SAVE.tourn&&SAVE.tourn[TS_.tid];if(st&&st.paid&&!st.back){SAVE.gr+=T_FEE;st.back=1;st.paid=0;saveGame();walletRender()}toast('Wypisano z turnieju. Wpisowe wróciło do sakiewki.')}
   catch(e){toast('Nie udało się: '+errTxt(e))}
 }
 function tBeat(){ // obecność: od 15 min przed startem do końca turnieju
-  if(!tReg()||!TS_.ref)return;const now=tNow();if(now<TS_.T-15*60000||now>TS_.T+5.5*T_ROUND)return;
+  if(!tReg()||!TS_.ref)return;const now=tNow();if(now<TS_.T-15*60000||now>TS_.T+T_LOBBY+5.5*T_ROUND)return;
   if(now-TS_.beat<20000)return;TS_.beat=now;TS_.ref.child('here/'+USER.uid).set(TS()).catch(()=>{});
 }
 async function tLock(){
-  const D=TS_.data,T=TS_.T;if(D.draw||tNow()<T)return;
+  const D=TS_.data,T=TS_.T;if(D.draw||tNow()<T+T_LOBBY)return;
   const reg=Object.entries(D.reg||{}).sort((a,b)=>(a[1].t||0)-(b[1].t||0)),here=D.here||{};
   const present=reg.filter(([u])=>(here[u]||0)>=T-15*60000);
   await TS_.ref.child('draw').transaction(cur=>{if(cur)return cur;
@@ -137,7 +138,7 @@ function tPayout(){ // nagrody i zwroty wypłaca sobie każdy telefon sam, raz
 function tAfterData(){heraldRender();if($('#tournOv').classList.contains('show'))tRender();tPayout()}
 function tTick(){
   tWatch();if(!TS_.ref)return;tBeat();const now=tNow();
-  if(!TS_.data.draw&&now>=TS_.T&&now<TS_.T+5*T_ROUND)tLock();
+  if(!TS_.data.draw&&now>=TS_.T+T_LOBBY&&now<TS_.T+T_LOBBY+5*T_ROUND)tLock();
   tResolve();heraldRender();if($('#tournOv').classList.contains('show'))tRender();
   // przypomnienie, gdy zaczyna się runda z moim meczem
   const ph=tPhase();if(ph[0]==='r'&&TS_.shownRound!==ph){TS_.shownRound=ph;const m=tMyMatch();if(m&&!m.res&&!inGameNow())toast(`${T_ROUNDS[m.round].n}: Twój mecz z ${m.opp}. Wejdź do Ratusza i zagraj!`)}
@@ -187,7 +188,7 @@ function tRender(){
   $('#tPot').innerHTML=`Pula: <b>${fmtGr(pot)}</b> · 1. miejsce ${fmtGr(Math.round(pot*.6))} · 2. miejsce ${fmtGr(Math.round(pot*.25))} · półfinały po ${fmtGr(Math.round(pot*.075))}`;
   const body=$('#tBody'),act=$('#tAct');let h='',a='';
   if(ph==='reg'||ph==='lock'){
-    h+=`<p class="tstat">${ph==='reg'?'Zapisy trwają. Start za <b>'+tLeft(T-now)+'</b>':'Losowanie grup…'}</p>`;
+    h+=`<p class="tstat">${ph!=='reg'?'Losowanie grup…':now<T?'Zapisy trwają. Start za <b>'+tLeft(T-now)+'</b>':'Czekamy na graczy. Można się jeszcze zapisać. Losowanie grup za <b>'+tLeft(T+T_LOBBY-now)+'</b>'}</p>`;
     if(mine&&now>=T-15*60000)h+='<p class="acctmsg ok">Jesteś na miejscu. Nie zamykaj gry, start o czasie.</p>';
     h+=`<p class="lbl">Zapisani (${regs.length}/${T_SEATS})</p><div class="tlist">${regs.length?regs.map(([u,v],i)=>`<span class="${USER&&u===USER.uid?'me':''}">${i+1}. ${esc(v.nick)}</span>`).join(''):'<em>Na razie nikt. Bądź pierwszy!</em>'}</div>`;
     if(ph==='reg')a=mine?`<button type="button" class="btn p" id="tUnreg">Wypisz się (zwrot ${fmtGr(T_FEE)})</button>`:`<button type="button" class="btn s" id="tReg">Zapisz się (${fmtGr(T_FEE)})</button>`;
@@ -219,7 +220,8 @@ function heraldText(){
   const HG=TS_.her;if(HG&&HG.t&&(!HG.until||now<HG.until)){HER_KEY='c:'+HG.t;return HG.t}
   if(!ph)return '';
   if((ph==='reg'||ph==='lock')&&tDelayed(T)&&T-now<=2*86400000&&T-now>15*60000){HER_KEY='delay:'+id;return `Uwaga! Z powodów technicznych turniej rozpocznie się dziś o ${tHM(T)}. Zapisani: ${n}/${T_SEATS}.`}
-  if(ph==='reg'){if(T-now<=15*60000){HER_KEY='soon:'+id;return `Turniej za ${tLeft(T-now)}! Zapisani: ${n}/${T_SEATS}. Bądź w grze o ${tHM(T)}.`}
+  if(ph==='reg'){if(now>=T){HER_KEY='lobby:'+id;return `Turniej się zaczyna! Czekamy na graczy, losowanie grup za ${tLeft(T+T_LOBBY-now)}. Zapisani: ${n}/${T_SEATS}.`}
+    if(T-now<=15*60000){HER_KEY='soon:'+id;return `Turniej za ${tLeft(T-now)}! Zapisani: ${n}/${T_SEATS}. Bądź w grze o ${tHM(T)}.`}
     if(T-now<=2*86400000){HER_KEY='reg2:'+id;return `Turniej w niedzielę o ${tHM(T)}. Wpisowe ${fmtGr(T_FEE)}, pula ${fmtGr(tPot(D))}. Zapisy w Ratuszu!`}
     HER_KEY='reg:'+id;return `Zapisy na niedzielny turniej otwarte! Pula ${fmtGr(tPot(D))}. Szczegóły w Ratuszu.`}
   if(ph==='lock'){HER_KEY='lock:'+id;return 'Losowanie grup turniejowych…'}

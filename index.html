@@ -2768,6 +2768,7 @@ $('#rankBtn').addEventListener('click',async()=>{
    Puste miejsca i nieobecnych zastępują boty. Pula: 1. 60%, 2. 25%, półfinaliści po 7,5%.
    Rundy mają stały harmonogram (po 10 minut), więc wszystkie telefony wiedzą, co i kiedy się dzieje.
    Dane: tourn/{tid}/reg/{uid}, here/{uid}, draw, m/{mid}, live/{mid}. */
+const T_LOBBY=window.__tLobby!=null?window.__tLobby:(window.KTEST||window.T_CALL_LIVE?3*60000:0); // poczekalnia: od godziny startu do losowania
 const T_BOTFEE=250,T_FEE=500,T_SEATS=16,T_ROUND=window.__tRound||10*60000,T_TARGET=window.__tTarget||1500;
 const T_ROUNDS=[{k:'r1',n:'Grupy, runda 1'},{k:'r2',n:'Grupy, runda 2'},{k:'r3',n:'Grupy, runda 3'},{k:'sf',n:'Półfinały'},{k:'f',n:'Finał'}];
 const T_BOTS=['Bartek','Kuno','Wacław','Zbyszko','Hanusz','Radek','Jarosz','Bogusz','Ottokar','Mikesz','Wit','Jaszko','Dobek','Sobek','Lutek','Marcin'];
@@ -2829,9 +2830,9 @@ const tIsBot=(draw,i)=>{const s=tSlot(draw,i);return !s||!!s.bot};
 const tMySlot=draw=>USER&&draw?draw.slots.findIndex(s=>s&&s.uid===USER.uid):-1;
 /* pula: 500 gr od każdego zapisanego gracza + 250 gr od każdego bota (przed losowaniem zakładamy, że wolne miejsca zajmą boty) */
 function tPot(D){const n=Object.keys(D.reg||{}).length,bots=D.draw&&D.draw.slots?D.draw.slots.filter(x=>x&&x.bot).length:Math.max(0,T_SEATS-n);return T_FEE*n+T_BOTFEE*bots}
-const tRoundWin=(T,ri)=>[T+ri*T_ROUND,T+(ri+1)*T_ROUND];
-function tPhase(){const {T}=TS_,now=tNow(),D=TS_.data;if(D.draw&&D.draw.cancelled)return 'cancelled';if(!D.draw)return now<T?'reg':'lock';
-  const ri=Math.floor((now-T)/T_ROUND);if(ri>=5||(D.m&&D.m.f))return 'over';return 'r'+Math.max(0,ri)}
+const tRoundWin=(T,ri)=>[T+T_LOBBY+ri*T_ROUND,T+T_LOBBY+(ri+1)*T_ROUND];
+function tPhase(){const {T}=TS_,now=tNow(),D=TS_.data;if(D.draw&&D.draw.cancelled)return 'cancelled';if(!D.draw)return now<T+T_LOBBY?'reg':'lock';
+  const ri=Math.floor((now-T-T_LOBBY)/T_ROUND);if(ri>=5||(D.m&&D.m.f))return 'over';return 'r'+Math.max(0,ri)}
 
 /* ---------- Firebase ---------- */
 function tWatch(){
@@ -2845,22 +2846,22 @@ function tWatch(){
 const tReg=()=>USER&&TS_.data.reg&&TS_.data.reg[USER.uid];
 async function tRegister(){
   if(!USER||!NICK){toast('Zaloguj się i wybierz nick, żeby zapisać się do turnieju.');return}
-  if(tNow()>=TS_.T)return;const n=Object.keys(TS_.data.reg||{}).length;
+  if(tNow()>=TS_.T+T_LOBBY)return;const n=Object.keys(TS_.data.reg||{}).length;
   if(SAVE.gr<T_FEE){toast(`Wpisowe to ${fmtGr(T_FEE)}, a masz ${fmtGr(SAVE.gr)}.`);return}
   try{await TS_.ref.child('reg/'+USER.uid).set({nick:NICK,t:TS()});SAVE.gr-=T_FEE;SAVE.tourn=SAVE.tourn||{};SAVE.tourn[TS_.tid]={paid:1};stat('grBet',T_FEE);saveGame();walletRender();toast(`Zapisano do turnieju. Pobrano wpisowe ${fmtGr(T_FEE)}.`);if(n>=T_SEATS)toast('Chętnych jest więcej niż miejsc. Liczy się kolejność zapisów spośród obecnych o 20:00.')}
   catch(e){toast('Nie udało się zapisać: '+errTxt(e))}
 }
 async function tUnregister(){
-  if(!tReg()||tNow()>=TS_.T)return;
+  if(!tReg()||tNow()>=TS_.T+T_LOBBY)return;
   try{await TS_.ref.child('reg/'+USER.uid).remove();const st=SAVE.tourn&&SAVE.tourn[TS_.tid];if(st&&st.paid&&!st.back){SAVE.gr+=T_FEE;st.back=1;st.paid=0;saveGame();walletRender()}toast('Wypisano z turnieju. Wpisowe wróciło do sakiewki.')}
   catch(e){toast('Nie udało się: '+errTxt(e))}
 }
 function tBeat(){ // obecność: od 15 min przed startem do końca turnieju
-  if(!tReg()||!TS_.ref)return;const now=tNow();if(now<TS_.T-15*60000||now>TS_.T+5.5*T_ROUND)return;
+  if(!tReg()||!TS_.ref)return;const now=tNow();if(now<TS_.T-15*60000||now>TS_.T+T_LOBBY+5.5*T_ROUND)return;
   if(now-TS_.beat<20000)return;TS_.beat=now;TS_.ref.child('here/'+USER.uid).set(TS()).catch(()=>{});
 }
 async function tLock(){
-  const D=TS_.data,T=TS_.T;if(D.draw||tNow()<T)return;
+  const D=TS_.data,T=TS_.T;if(D.draw||tNow()<T+T_LOBBY)return;
   const reg=Object.entries(D.reg||{}).sort((a,b)=>(a[1].t||0)-(b[1].t||0)),here=D.here||{};
   const present=reg.filter(([u])=>(here[u]||0)>=T-15*60000);
   await TS_.ref.child('draw').transaction(cur=>{if(cur)return cur;
@@ -2901,7 +2902,7 @@ function tPayout(){ // nagrody i zwroty wypłaca sobie każdy telefon sam, raz
 function tAfterData(){heraldRender();if($('#tournOv').classList.contains('show'))tRender();tPayout()}
 function tTick(){
   tWatch();if(!TS_.ref)return;tBeat();const now=tNow();
-  if(!TS_.data.draw&&now>=TS_.T&&now<TS_.T+5*T_ROUND)tLock();
+  if(!TS_.data.draw&&now>=TS_.T+T_LOBBY&&now<TS_.T+T_LOBBY+5*T_ROUND)tLock();
   tResolve();heraldRender();if($('#tournOv').classList.contains('show'))tRender();
   // przypomnienie, gdy zaczyna się runda z moim meczem
   const ph=tPhase();if(ph[0]==='r'&&TS_.shownRound!==ph){TS_.shownRound=ph;const m=tMyMatch();if(m&&!m.res&&!inGameNow())toast(`${T_ROUNDS[m.round].n}: Twój mecz z ${m.opp}. Wejdź do Ratusza i zagraj!`)}
@@ -2951,7 +2952,7 @@ function tRender(){
   $('#tPot').innerHTML=`Pula: <b>${fmtGr(pot)}</b> · 1. miejsce ${fmtGr(Math.round(pot*.6))} · 2. miejsce ${fmtGr(Math.round(pot*.25))} · półfinały po ${fmtGr(Math.round(pot*.075))}`;
   const body=$('#tBody'),act=$('#tAct');let h='',a='';
   if(ph==='reg'||ph==='lock'){
-    h+=`<p class="tstat">${ph==='reg'?'Zapisy trwają. Start za <b>'+tLeft(T-now)+'</b>':'Losowanie grup…'}</p>`;
+    h+=`<p class="tstat">${ph!=='reg'?'Losowanie grup…':now<T?'Zapisy trwają. Start za <b>'+tLeft(T-now)+'</b>':'Czekamy na graczy. Można się jeszcze zapisać. Losowanie grup za <b>'+tLeft(T+T_LOBBY-now)+'</b>'}</p>`;
     if(mine&&now>=T-15*60000)h+='<p class="acctmsg ok">Jesteś na miejscu. Nie zamykaj gry, start o czasie.</p>';
     h+=`<p class="lbl">Zapisani (${regs.length}/${T_SEATS})</p><div class="tlist">${regs.length?regs.map(([u,v],i)=>`<span class="${USER&&u===USER.uid?'me':''}">${i+1}. ${esc(v.nick)}</span>`).join(''):'<em>Na razie nikt. Bądź pierwszy!</em>'}</div>`;
     if(ph==='reg')a=mine?`<button type="button" class="btn p" id="tUnreg">Wypisz się (zwrot ${fmtGr(T_FEE)})</button>`:`<button type="button" class="btn s" id="tReg">Zapisz się (${fmtGr(T_FEE)})</button>`;
@@ -2983,7 +2984,8 @@ function heraldText(){
   const HG=TS_.her;if(HG&&HG.t&&(!HG.until||now<HG.until)){HER_KEY='c:'+HG.t;return HG.t}
   if(!ph)return '';
   if((ph==='reg'||ph==='lock')&&tDelayed(T)&&T-now<=2*86400000&&T-now>15*60000){HER_KEY='delay:'+id;return `Uwaga! Z powodów technicznych turniej rozpocznie się dziś o ${tHM(T)}. Zapisani: ${n}/${T_SEATS}.`}
-  if(ph==='reg'){if(T-now<=15*60000){HER_KEY='soon:'+id;return `Turniej za ${tLeft(T-now)}! Zapisani: ${n}/${T_SEATS}. Bądź w grze o ${tHM(T)}.`}
+  if(ph==='reg'){if(now>=T){HER_KEY='lobby:'+id;return `Turniej się zaczyna! Czekamy na graczy, losowanie grup za ${tLeft(T+T_LOBBY-now)}. Zapisani: ${n}/${T_SEATS}.`}
+    if(T-now<=15*60000){HER_KEY='soon:'+id;return `Turniej za ${tLeft(T-now)}! Zapisani: ${n}/${T_SEATS}. Bądź w grze o ${tHM(T)}.`}
     if(T-now<=2*86400000){HER_KEY='reg2:'+id;return `Turniej w niedzielę o ${tHM(T)}. Wpisowe ${fmtGr(T_FEE)}, pula ${fmtGr(tPot(D))}. Zapisy w Ratuszu!`}
     HER_KEY='reg:'+id;return `Zapisy na niedzielny turniej otwarte! Pula ${fmtGr(tPot(D))}. Szczegóły w Ratuszu.`}
   if(ph==='lock'){HER_KEY='lock:'+id;return 'Losowanie grup turniejowych…'}
@@ -5116,7 +5118,7 @@ function wsgClose(){if(!WSG.el)return;WSG.el.hidden=true;WSG.el.querySelector('i
 addEventListener('message',e=>{const d=e.data||{};if(!WSG.el||WSG.el.hidden||e.source!==WSG.el.querySelector('iframe').contentWindow)return;
   if(d.type==='stolarz'&&WSG.q==null)WSG.q=Math.max(-1,Math.min(2,d.q|0));if(d.type==='stolarz-close')wsgClose()});
 /* TEST: próbny turniej bez logowania – lokalny gracz „Ty” (tylko KTEST + próbny turniej, chmura to atrapa) */
-if(window.KTEST&&window.__tOverride){setInterval(()=>{try{if(!USER){USER={uid:'proba-ty'};NICK='Ty';acctLoading=false}else if(!NICK)NICK='Ty';if(TS_.ref&&TS_.data&&!tReg()&&tNow()<TS_.T&&!window.__tAuto){window.__tAuto=1;TS_.ref.child('reg/'+USER.uid).set({nick:NICK,t:Date.now()}).then(()=>{try{toast('Próbny turniej: jesteś już zapisany.')}catch(e){}}).catch(()=>{window.__tAuto=0})}}catch(e){}},700)}
+if(window.KTEST&&window.__tOverride){setInterval(()=>{try{if(!USER){USER={uid:'proba-ty'};NICK='Ty';acctLoading=false}else if(!NICK)NICK='Ty';if(TS_.ref&&TS_.data&&!tReg()&&tNow()<TS_.T+T_LOBBY&&!window.__tAuto){window.__tAuto=1;TS_.ref.child('reg/'+USER.uid).set({nick:NICK,t:Date.now()}).then(()=>{try{toast('Próbny turniej: jesteś już zapisany.')}catch(e){}}).catch(()=>{window.__tAuto=0})}}catch(e){}},700)}
 /* turniej zawsze na wierzchu: zamyka inne okna (np. zadania), żeby nic go nie zasłaniało */
 {const _t=tOpen;tOpen=function(){document.querySelectorAll('.ov.show').forEach(o=>{if(o.id!=='tournOv')o.classList.remove('show')});const b=document.getElementById('boardOv');if(b)b.classList.remove('show');_t()};const tb=document.getElementById('tournBtn');if(tb){tb.removeEventListener('click',_t);tb.addEventListener('click',()=>tOpen())}}
 /* Wezwanie herolda na turniej: duży pasek na ekranie z przyciskiem „Dołącz do turnieju” (od 5 min przed startem) */
@@ -5133,7 +5135,7 @@ if(window.KTEST&&window.__tOverride){setInterval(()=>{try{if(!USER){USER={uid:'p
  el.querySelector('.go').onclick=()=>{el.hidden=true;try{if(document.body.classList.contains('inhall')&&typeof halHide==='function')halHide()}catch(e){}tOpen()};
  const tick=()=>{try{
   if(typeof tWatch==='function')tWatch();if(!TS_.ref||!TS_.T){el.hidden=true;return}
-  const now=tNow(),T0=TS_.T0||TS_.T,ph=tPhase(),mine=!!tReg(),left=tLeft(TS_.T-now);let k='',h='',p='',g='';
+  const now=tNow(),T0=TS_.T,ph=tPhase(),mine=!!tReg(),left=tLeft(TS_.T+T_LOBBY-now);let k='',h='',p='',g='';
   if(ph==='reg'&&now>=T0-5*60000){
    if(!mine){k='j';h=now>=T0?'Turniej się zaczyna!':'Turniej zaraz się zacznie!';p=`Herold wzywa do Ratusza. Zapisy jeszcze ${left}.`;g='Dołącz do turnieju'}
    else{k='w';h=now>=T0?'Turniej się zaczyna!':'Zaraz turniej!';p=`Jesteś zapisany. Losowanie grup za ${left}. Nie zamykaj gry.`;g='Otwórz turniej'}}
@@ -5144,9 +5146,7 @@ if(window.KTEST&&window.__tOverride){setInterval(()=>{try{if(!USER){USER={uid:'p
   el.querySelector('b').textContent=h;el.querySelector('.tx span').textContent=p;el.querySelector('.go').textContent=g;el.hidden=false;
  }catch(e){el.hidden=true}};if(window.KTEST||window.T_CALL_LIVE){setInterval(tick,1500);setTimeout(tick,2500)}}
 /* herold: w czasie turnieju jego ogłoszenia mają pierwszeństwo przed zwykłymi komunikatami */
-if(window.KTEST||window.T_CALL_LIVE){const _h=heraldText;heraldText=function(){const now=tNow(),T0=TS_.T0||TS_.T;if(TS_.T&&TS_.her&&now>=T0-15*60000&&now<TS_.T+5.5*T_ROUND){const H=TS_.her;TS_.her=null;try{return _h()}finally{TS_.her=H}}return _h()}}
-/* przycisk meczu także na górze okna turnieju (bez przewijania) */
-if(window.KTEST||window.T_CALL_LIVE){const _r=tRender;tRender=function(){_r();try{const pb=document.getElementById('tPlay'),st=document.querySelector('#tBody .tstat');if(pb&&st){const c=pb.cloneNode(true);c.id='tPlayTop';c.style.cssText='width:100%;margin:6px 0 10px;font-size:18px';c.onclick=tPlay;st.after(c)}}catch(e){}}}
+if(window.KTEST||window.T_CALL_LIVE){const _h=heraldText;heraldText=function(){const now=tNow(),T0=TS_.T0||TS_.T;if(TS_.T&&TS_.ref&&now>=T0-15*60000&&now<TS_.T+T_LOBBY+5.5*T_ROUND){const base=typeof _xHeraldText==='function'?_xHeraldText:_h;const H=TS_.her;TS_.her=null;try{const t=base();if(t)return t}finally{TS_.her=H}}return _h()}}
 /* przycisk „Graj” zawsze widoczny: dolny pasek okna turnieju przyklejony, przycisk pulsuje */
 if(window.KTEST||window.T_CALL_LIVE){const st=document.createElement('style');st.textContent=`#tournOv #tAct{position:sticky;bottom:-1px;z-index:3;padding:10px 0 4px;background:linear-gradient(transparent,#1e1008 30%)}#tPlay,#tPlayTop{font-size:19px!important;min-height:54px;animation:tPulse 1.4s ease-in-out infinite}@keyframes tPulse{50%{box-shadow:0 0 0 4px #ffd77a88,0 0 18px #ffd77a}}`;document.head.appendChild(st)}
 /* po meczu: licznik do następnej rundy */
