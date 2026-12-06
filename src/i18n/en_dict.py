@@ -1096,3 +1096,4 @@ D.update({"Turniej się zaczyna! Czekamy na graczy, losowanie grup za":"The tour
 D.update({"Z powodów technicznych turniej dziś o":"For technical reasons, today's tournament is at"})
 D.update({"A dziś o":"And today at","turniej mikołajkowy: najlepsza trójka dostanie dzwonki Mikołaja.":"the Saint Nicholas tournament: the top three get Saint Nicholas' bells."})
 D.update({"NA ŻYWO":"LIVE"})
+D.update({"Brąz turnieju":"Tournament bronze","Chwała mistrzowi":"Glory to the champion","Półfinał!":"Semi-final!","Schemat Planszy zwycięzcy":"Champion's board blueprint","Trofeum na półkę w skrzyni":"A trophy for the shelf in your chest","Wspaniały finał":"A splendid final","Zrobisz ją w Warsztacie stolarza":"Make it in the carpenter's workshop","Zwycięzca turnieju!":"Tournament champion!","2. miejsce!":"2nd place!","Nagroda z puli turnieju":"Prize from the tournament pool","Odbierz":"Collect"})

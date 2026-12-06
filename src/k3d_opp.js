@@ -419,7 +419,7 @@ if(KTEST){
       if(t==='tourn'){s.bsch['b:zwyc']=1;n='Masz schemat Planszy zwycięzcy.'}
       if(t==='all'){for(const k of Object.keys(SCHEM))schOwned()[k]=1;for(const k of Object.keys(BT))s.bsch[k]=1;n='Masz wszystkie schematy.'}
       if(t==='none'){s.schem={kowal:1};s.bsch={};s.pity={};n='Schematy zabrane.'}
-      if(/^tprize[123]$/.test(t)){const pl=+t.slice(6),pot=4250,prize=Math.round(pot*[0,.6,.25,.075][pl]);o.classList.remove('show');SAVE.gr+=prize;setTimeout(()=>coinSfx(8),300);if(pl===1)stat('tournWins');if(typeof trophyAward==='function'){const tr=SAVE.trophies||{};delete tr['xmas'+pl];trophyAward(Date.now(),pl)}saveGame();walletRender();toast(pl===1?`Wygrałeś turniej! Nagroda: ${fmtGr(prize)}.`:`Turniej zakończony. Twoja nagroda: ${fmtGr(prize)}.`);return}
+      if(/^tprize[123]$/.test(t)){const pl=+t.slice(6),pot=4250,prize=Math.round(pot*[0,.6,.25,.075][pl]);o.classList.remove('show');tPrizeScreen(pl,prize,()=>{SAVE.gr+=prize;if(pl===1)stat('tournWins');if(typeof trophyAward==='function'){const tr=SAVE.trophies||{};delete tr['xmas'+pl];trophyAward(Date.now(),pl)}saveGame();walletRender()});return}
       if(t==='ttest'){try{localStorage.setItem('kosci-test-tourn',JSON.stringify({tid:'proba-'+Date.now(),T:Date.now()+30000,R:360000}))}catch(e){}location.reload();return}
       if(t==='ttoff'){try{localStorage.removeItem('kosci-test-tourn')}catch(e){}location.reload();return}
       if(t==='reset'){try{localStorage.removeItem('kosci-test-save')}catch(e){}location.reload();return}
@@ -1152,3 +1152,40 @@ if(window.KTEST||window.T_CALL_LIVE){
   let h='<div class="tlive"><div class="lh">NA ŻYWO</div>';
   for(const m of ms){const l=L[m.mid],s=l&&l.s?l.s:[0,0];h+=`<div class="lm${m.a===me||m.b===me?' me':''}"><span>${esc(tName(draw,m.a))}</span><i>${s[0]} : ${s[1]}</i><span>${esc(tName(draw,m.b))}</span></div>`}
   const st2=document.querySelector('#tBody .tstat');if(st2)st2.insertAdjacentHTML('afterend',h+'</div>')}catch(e){}}}
+/* Ekran nagrody turniejowej: podium, nagroda, trofea, przycisk „Odbierz” (na razie tylko test) */
+function tPrizeScreen(pl,prize,onTake){
+ let o=document.getElementById('tPrizeOv');
+ if(!o){const st=document.createElement('style');st.textContent=`#tPrizeOv{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#3a2410cc,#000e 70%);padding:16px;animation:tpFade .35s}
+  #tPrizeOv[hidden]{display:none}#tPrizeOv .tp{position:relative;width:min(92vw,400px);padding:22px 18px 18px;border-radius:22px;text-align:center;color:#f6ead0;
+   background:linear-gradient(160deg,#4a2c14,#21120a);border:2px solid #e9c873;box-shadow:0 0 0 5px #00000055,0 0 40px #e9c87355,inset 0 1px 0 #ffffff22;animation:tpPop .5s cubic-bezier(.2,1.4,.4,1)}
+  #tPrizeOv .rays{position:absolute;left:50%;top:92px;width:340px;height:340px;margin:-170px 0 0 -170px;background:repeating-conic-gradient(#ffd77a22 0 10deg,transparent 10deg 20deg);border-radius:50%;mask:radial-gradient(#000 20%,transparent 68%);-webkit-mask:radial-gradient(#000 20%,transparent 68%);animation:tpSpin 18s linear infinite;pointer-events:none}
+  #tPrizeOv .kick{font:800 13px "Alegreya Sans";letter-spacing:.18em;color:#e9c873;text-transform:uppercase}
+  #tPrizeOv h2{margin:2px 0 6px;font:400 34px "UnifrakturMaguntia","Alegreya",serif;color:#ffd77a;text-shadow:0 2px 0 #000}
+  #tPrizeOv .art{position:relative;width:120px;height:120px;margin:0 auto 4px;filter:drop-shadow(0 6px 10px #000a)}#tPrizeOv .art svg{width:100%;height:100%}
+  #tPrizeOv .pod{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:8px auto 12px;height:92px}
+  #tPrizeOv .pod div{width:74px;border-radius:10px 10px 4px 4px;display:grid;place-items:center;font:800 26px "Alegreya";color:#2a1606;box-shadow:inset 0 2px 0 #ffffff66,0 4px 8px #0008;opacity:.45}
+  #tPrizeOv .pod .p1{height:88px;background:linear-gradient(#fff2b0,#e3b23c 50%,#8a5a12)}#tPrizeOv .pod .p2{height:64px;background:linear-gradient(#fff,#c9ced6 50%,#6d7480)}#tPrizeOv .pod .p3{height:46px;background:linear-gradient(#ffd9b0,#c07a3a 50%,#6a3a14)}
+  #tPrizeOv .pod .me{opacity:1;outline:3px solid #ffd77a;outline-offset:2px;animation:tpGlow 1.4s ease-in-out infinite}#tPrizeOv .pod .me::after{content:"Ty";position:absolute;margin-top:-118px;font:800 14px "Alegreya Sans";color:#7fd0b0}
+  #tPrizeOv .gr{font:800 40px "Alegreya";color:#ffd77a;text-shadow:0 2px 0 #000;margin:2px 0}#tPrizeOv .gr small{font-size:20px}
+  #tPrizeOv ul{list-style:none;margin:8px 0 14px;padding:0;display:grid;gap:6px;text-align:left}
+  #tPrizeOv li{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;padding:6px 10px;border-radius:12px;background:#00000040;border:1px solid #e9c87333;font:600 15px "Alegreya Sans"}#tPrizeOv li svg{width:36px;height:36px}#tPrizeOv li b{display:block;color:#ffd77a;font-weight:800}#tPrizeOv li span{font-size:13px;color:#cdbb98}
+  #tPrizeOv .take{width:100%;padding:14px;border:0;border-radius:14px;font:800 20px "Alegreya Sans";color:#2a1606;background:linear-gradient(#ffe39a,#d4a443);box-shadow:0 4px 0 #7a5418,0 0 18px #ffd77a66;cursor:pointer}
+  #tPrizeOv .conf{position:absolute;top:-10px;width:8px;height:14px;border-radius:2px;animation:tpFall linear forwards;pointer-events:none}
+  @keyframes tpFade{from{opacity:0}}@keyframes tpPop{from{transform:scale(.6);opacity:0}}@keyframes tpSpin{to{transform:rotate(360deg)}}@keyframes tpGlow{50%{box-shadow:0 0 22px #ffd77a}}@keyframes tpFall{to{transform:translateY(105vh) rotate(720deg)}}`;document.head.appendChild(st);
+  o=document.createElement('div');o.id='tPrizeOv';o.hidden=true;document.body.appendChild(o)}
+ const xm=typeof trophyDay==='function'&&trophyDay(TS_&&TS_.T||Date.now())===TROPHY_XMAS_DAY,T=TROPHIES,metal=['','gold','silver','bronze'][pl];
+ const head=['','Zwycięzca turnieju!','2. miejsce!','Półfinał!'][pl],kick=['','Chwała mistrzowi','Wspaniały finał','Brąz turnieju'][pl];
+ const coin='<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#e3b23c" stroke="#7a5414" stroke-width="3"/><circle cx="32" cy="32" r="14" fill="none" stroke="#fff2b0" stroke-width="2"/><text x="32" y="39" text-anchor="middle" font-size="18" font-weight="800" fill="#7a5414">gr</text></svg>';
+ let items=`<li>${coin}<div><b>${fmtGr(prize)}</b><span>Nagroda z puli turnieju</span></div></li>`;
+ if(xm)items+=`<li>${trophyArt('bell',false,metal)}<div><b>${T['xmas'+pl].name}</b><span>Trofeum na półkę w skrzyni</span></div></li>`;
+ items+=`<li>${trophyArt('cup',false,metal)}<div><b>${T['t'+pl].name}</b><span>Trofeum na półkę w skrzyni</span></div></li>`;
+ if(pl===1)items+=`<li><svg viewBox="0 0 64 64"><rect x="12" y="8" width="40" height="48" rx="4" fill="#e8d6a8" stroke="#7a5414" stroke-width="2.5"/><path d="M20 20h24M20 28h24M20 36h16" stroke="#7a5414" stroke-width="3"/><circle cx="44" cy="46" r="7" fill="#b02a2a"/></svg><div><b>Schemat Planszy zwycięzcy</b><span>Zrobisz ją w Warsztacie stolarza</span></div></li>`;
+ o.innerHTML=`<div class="tp"><div class="rays"></div><div class="kick">${kick}</div><h2>${head}</h2><div class="art">${trophyArt(xm?'bell':'cup',false,metal)}</div>
+  <div class="pod"><div class="p2${pl===2?' me':''}">2</div><div class="p1${pl===1?' me':''}">1</div><div class="p3${pl===3?' me':''}">3</div></div>
+  <div class="gr">+${prize} <small>gr</small></div><ul>${items}</ul><button type="button" class="take">Odbierz</button></div>`;
+ o.hidden=false;try{coinSfx(4)}catch(e){}
+ if(pl===1)for(let i=0;i<40;i++){const c=document.createElement('i');c.className='conf';c.style.cssText=`left:${Math.random()*100}%;background:${['#ffd77a','#e3b23c','#fff2b0','#b02a2a','#7fd0b0'][i%5]};animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*1.2}s`;o.appendChild(c)}
+ o.querySelector('.take').onclick=()=>{o.hidden=true;o.innerHTML='';try{coinSfx(8)}catch(e){}if(onTake)onTake()};
+}
+/* w teście: po wypłacie z turnieju pokaż ekran nagrody */
+if(window.KTEST){const _tp=tPayout;tPayout=function(){const st=SAVE.tourn&&TS_.tid&&SAVE.tourn[TS_.tid],was=st&&st.done;_tp();try{const s2=SAVE.tourn&&SAVE.tourn[TS_.tid];if(s2&&s2.done&&!was&&s2.prize){const draw=TS_.data.draw,M=TS_.data.m,me=tMySlot(draw),f=tMatches(draw,M).find(x=>x.mid==='f'),w=M.f.w===0?f.a:f.b;tPrizeScreen(me===w?1:(me===f.a||me===f.b)?2:3,s2.prize)}}catch(e){}}}

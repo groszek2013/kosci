@@ -563,7 +563,7 @@ body.painted .vhint{color:#3a2410;background:linear-gradient(170deg,#f2e2bdee,#d
  <h2>Daily reward</h2>
  <div class="dstreak" id="dStreak"></div>
  <p class="acctmsg" id="dInfo"></p>
- <button class="btn s" id="dClaim" type="button" style="width:100%">Claim</button>
+ <button class="btn s" id="dClaim" type="button" style="width:100%">Collect</button>
  <div class="qh"><p class="lbl">Daily quests</p><small id="qDayT"></small></div><div id="qDay"></div>
  <div class="qh"><p class="lbl">Weekly quests</p><small id="qWeekT"></small></div><div id="qWeek"></div>
  <button class="btn p" id="closeQuest" style="width:100%;margin-top:14px">Back</button>
@@ -2232,7 +2232,7 @@ function untilTxt(ms){const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);retu
 function questRender(){
   const Q=questFresh(),{D,can,next}=dailyState(),now=new Date(),mid=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
   $('#dStreak').innerHTML=DAILY_REW.map((r,i)=>{const d=i+1,done=can?d<next:d<=next,today=d===next;return `<div class="dd${done?' done':''}${today?' today':''}"><small>${d===7?"7 ★":d}</small><b>${r}</b><em>gr</em></div>`}).join('');
-  const b=$('#dClaim');b.disabled=!can;b.textContent=can?`Claim ${fmtGr(DAILY_REW[next-1])}`:`Next reward in ${untilTxt(mid-now)}`;
+  const b=$('#dClaim');b.disabled=!can;b.textContent=can?`Collect ${fmtGr(DAILY_REW[next-1])}`:`Next reward in ${untilTxt(mid-now)}`;
   $('#dInfo').textContent=can?(next>1?`Streak: ${next-1} ${next-1===1?'day':'days'} in a row. Keep it up!`:'Come back every day, the reward grows each day. Day seven gives the most.'):`Streak: ${D.streak} ${D.streak===1?'day':'days'} in a row.`;
   const row=(q,w,i)=>`<div class="qt${q.c?' got':''}"><div><b>${q.t}</b><div class="pbar"><i style="width:${q.p/q.g*100}%"></i></div><small>${q.p} / ${q.g}</small></div>${q.c?'<span class="ok">Claimed</span>':`<button type="button" class="btn ${q.p>=q.g?'s':'xs'}" data-w="${w}" data-i="${i}" ${q.p>=q.g?'':'disabled'}>${q.r} gr</button>`}</div>`;
   $('#qDay').innerHTML=Q.tasks.map((q,i)=>row(q,0,i)).join('');$('#qWeek').innerHTML=Q.wtasks.map((q,i)=>row(q,1,i)).join('');
@@ -3531,7 +3531,7 @@ function boardNotes(){
   let her='';try{her=heraldText()}catch(e){}
   out.push({k:'her',wide:1,pin:'r',t:'Herald\'s news',b:her||'The herald has no news today.',seal:heraldUnread()?'New':'',tilt:-1});
   // nagroda dnia
-  const ds=dailyState();out.push({k:'rew',pin:'g',t:'Daily reward',b:ds.can?`Day ${ds.next}: reward ${fmtGr(DAILY_REW[ds.next-1])}. Claim it!`:'Claimed. Come back tomorrow for the next one.',seal:ds.can?'Claim':'',tilt:2});
+  const ds=dailyState();out.push({k:'rew',pin:'g',t:'Daily reward',b:ds.can?`Day ${ds.next}: reward ${fmtGr(DAILY_REW[ds.next-1])}. Claim it!`:'Claimed. Come back tomorrow for the next one.',seal:ds.can?'Collect':'',tilt:2});
   // pojedynek dnia
   const dd=duelDone();out.push({k:'duel',pin:'b',t:'Daily duel',b:dd?`Your score: ${SAVE.duel.score} pts. See the others.`:'Same rolls for everyone. Who will score the most?',seal:dd?'':'Play',tilt:-2});
   // zadania
@@ -4376,7 +4376,7 @@ function wsSheet(note){const o=trOv(),sh=o.querySelector('.sheet'),s=oppS();
   if(KTEST&&s.ws&&trNow()>=s.ws.t1){const k=s.ws.k,kind=btKind(k);SAVE.owned[kind]=SAVE.owned[kind]||{};SAVE.owned[kind][btId(k)]=1;s.bq=s.bq||{};s.bq[btId(k)]=Math.max(s.bq[btId(k)]||0,s.ws.q||0);delete s.ws;qualRefresh();saveGame();note=`Ready at once: ${BT[k].name}. It is in your chest, put it on there.`}
   const j=s.ws;
   let h=`<h2>Workshop</h2><p class="acctmsg">Make boards and tables here from blueprints won on the trail. Finished ones go to your chest.</p>${note?`<p class="tr-st">${note}</p>`:''}`;
-  if(j){const it=BT[j.k],left=j.t1-trNow();h+=`<p class="tr-st">Job: <b>${it.name}</b>. ${left>0?'Ready in '+trLeft(left)+'.':'Ready!'}</p>${left>0?'':'<button type="button" class="btn p" data-a="take">Claim</button>'}`}
+  if(j){const it=BT[j.k],left=j.t1-trNow();h+=`<p class="tr-st">Job: <b>${it.name}</b>. ${left>0?'Ready in '+trLeft(left)+'.':'Ready!'}</p>${left>0?'':'<button type="button" class="btn p" data-a="take">Collect</button>'}`}
   const own=Object.keys(BT).filter(k=>s.bsch[k]).length;h+=`<p class="lbl">Board and table blueprints: ${own} of ${Object.keys(BT).length}</p><div class="tr-list">`;
   h+=Object.entries(BT).sort((a,b)=>((s.bsch[b[0]]?1:0)-(s.bsch[a[0]]?1:0))||(a[1].r-b[1].r)).map(([k,v])=>{const tag=`<em class="sch-tag">${(k[0]==='t'?['Common','Rare','Legendary']:SCH_R)[v.r]} · ${k[0]==='b'?'board':'table'}</em>`;
     if(!s.bsch[k])return `<div class="item locked sch-r${v.r}"><div class="tr-ico">?</div><div class="info"><b>Unknown blueprint</b>${tag}<small>${btFrom(k)}.</small></div></div>`;
@@ -4437,7 +4437,7 @@ if(KTEST){
       if(t==='tourn'){s.bsch['b:zwyc']=1;n='You have the Champion\'s board blueprint.'}
       if(t==='all'){for(const k of Object.keys(SCHEM))schOwned()[k]=1;for(const k of Object.keys(BT))s.bsch[k]=1;n='Masz wszystkie schematy.'}
       if(t==='none'){s.schem={kowal:1};s.bsch={};s.pity={};n='Schematy zabrane.'}
-      if(/^tprize[123]$/.test(t)){const pl=+t.slice(6),pot=4250,prize=Math.round(pot*[0,.6,.25,.075][pl]);o.classList.remove('show');SAVE.gr+=prize;setTimeout(()=>coinSfx(8),300);if(pl===1)stat('tournWins');if(typeof trophyAward==='function'){const tr=SAVE.trophies||{};delete tr['xmas'+pl];trophyAward(Date.now(),pl)}saveGame();walletRender();toast(pl===1?`You won the tournament! Prize: ${fmtGr(prize)}.`:`Tournament over. Your prize: ${fmtGr(prize)}.`);return}
+      if(/^tprize[123]$/.test(t)){const pl=+t.slice(6),pot=4250,prize=Math.round(pot*[0,.6,.25,.075][pl]);o.classList.remove('show');tPrizeScreen(pl,prize,()=>{SAVE.gr+=prize;if(pl===1)stat('tournWins');if(typeof trophyAward==='function'){const tr=SAVE.trophies||{};delete tr['xmas'+pl];trophyAward(Date.now(),pl)}saveGame();walletRender()});return}
       if(t==='ttest'){try{localStorage.setItem('kosci-test-tourn',JSON.stringify({tid:'proba-'+Date.now(),T:Date.now()+30000,R:360000}))}catch(e){}location.reload();return}
       if(t==='ttoff'){try{localStorage.removeItem('kosci-test-tourn')}catch(e){}location.reload();return}
       if(t==='reset'){try{localStorage.removeItem('kosci-test-save')}catch(e){}location.reload();return}
@@ -4530,7 +4530,7 @@ fgSheet=function(k){const o=trOv(),sh=o.querySelector('.sheet'),r=FORGE[k];let j
   let body='';
   if(j){const out=fgOut(k,j),ready=trNow()>=j.t1,pc=Math.min(100,(trNow()-j.t0)/(j.t1-j.t0)*100);
     body=`<div class="nw-card nw-out"><h4>${ready?'Done':'Working'}</h4>${nwRows(out,1)}${ready?'':`<div class="nw-prog"><i style="width:${pc}%"></i></div><div class="nw-time fg-cd" data-k="${k}">${NW_TIME}<b>${trClock(j.t1-trNow())}</b><span class="tr-bar" hidden><i></i></span> to go · you can leave the game</div>`}</div>
-      ${ready?`<button type="button" class="btn p nw-go" data-a="claim">Claim</button>`:''}`}
+      ${ready?`<button type="button" class="btn p nw-go" data-a="claim">Collect</button>`:''}`}
   else if(!mx){const miss=Object.entries(r.in).filter(([m,c])=>trHave(m)<c).map(([m])=>TR_MAT[m]).join(' i ');
     body=`<div class="nw-card nw-in"><h4>Missing</h4><p class="nw-miss">You lack: ${miss}. ${k==='mielerz'?'Bring wood from the forest.':k==='dymarka'?'Bring ore from the mine; make charcoal in the charcoal pile.':'Make iron in the bloomery and charcoal in the charcoal pile.'}</p></div>`}
   else{const qk=[1,5,10].filter(x=>x<mx);
@@ -4672,7 +4672,7 @@ wsSheet=function(note){const o=trOv(),sh=o.querySelector('.sheet'),s=oppS();
   const tn=k0=>(k0[0]==='t'?['Common','Rare','Legendary']:SCH_R)[BT[k0].r];
   let h=nwHd(k?`<img src="${preview(btKind(k),btId(k))}" alt="" style="width:46px;height:46px;border-radius:10px;object-fit:cover">`:`<svg viewBox="0 0 24 24" style="width:30px;height:30px;color:#e9c873">${PICON.saw}</svg>`,'Workbench','Make boards and tables here from opponents\' blueprints. Finished ones go to the chest in your cottage.');
   if(note)h+=nwSt(note,'good');
-  if(j){const it=BT[j.k],left=j.t1-trNow();h+=`<div class="nw-card nw-out"><h4>${left>0?'In progress':'Done'}</h4><div class="nw-big"><img src="${preview(btKind(j.k),btId(j.k))}" alt=""><div><b>${it.name}</b><p>${left>0?'Ready in '+trLeft(left)+'.':'You can collect it.'}</p></div></div></div>${left>0?'':'<button type="button" class="btn p nw-go" data-a="take">Claim</button>'}`}
+  if(j){const it=BT[j.k],left=j.t1-trNow();h+=`<div class="nw-card nw-out"><h4>${left>0?'In progress':'Done'}</h4><div class="nw-big"><img src="${preview(btKind(j.k),btId(j.k))}" alt=""><div><b>${it.name}</b><p>${left>0?'Ready in '+trLeft(left)+'.':'You can collect it.'}</p></div></div></div>${left>0?'':'<button type="button" class="btn p nw-go" data-a="take">Collect</button>'}`}
   if(!ks.length)h+=nwSt('You have no board or table blueprints yet. Win them from opponents at the special places on the trail.','bad');
   else{const v=BT[k],id=btId(k),hq=(s.bq||{})[id]||0,have=owned(btKind(k),id)&&hq>=2,can=Object.entries(v.need).every(([m,c])=>trHave(m)>=c);
     h+=`<div class="nw-card"><h4>Your blueprints (${ks.length} of ${Object.keys(BT).length})</h4><div class="nw-schs">${ks.map(x=>`<button type="button" data-ws="${x}" class="nw-sch r${BT[x].r}${x===k?' on':''}"><img src="${preview(btKind(x),btId(x))}" alt="" style="object-fit:cover">${BT[x].name.replace(/^(Plansza|Stół) /,'')}</button>`).join('')}</div></div>
@@ -5170,6 +5170,43 @@ if(window.KTEST||window.T_CALL_LIVE){
   let h='<div class="tlive"><div class="lh">LIVE</div>';
   for(const m of ms){const l=L[m.mid],s=l&&l.s?l.s:[0,0];h+=`<div class="lm${m.a===me||m.b===me?' me':''}"><span>${esc(tName(draw,m.a))}</span><i>${s[0]} : ${s[1]}</i><span>${esc(tName(draw,m.b))}</span></div>`}
   const st2=document.querySelector('#tBody .tstat');if(st2)st2.insertAdjacentHTML('afterend',h+'</div>')}catch(e){}}}
+/* Ekran nagrody turniejowej: podium, nagroda, trofea, przycisk „Odbierz” (na razie tylko test) */
+function tPrizeScreen(pl,prize,onTake){
+ let o=document.getElementById('tPrizeOv');
+ if(!o){const st=document.createElement('style');st.textContent=`#tPrizeOv{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#3a2410cc,#000e 70%);padding:16px;animation:tpFade .35s}
+  #tPrizeOv[hidden]{display:none}#tPrizeOv .tp{position:relative;width:min(92vw,400px);padding:22px 18px 18px;border-radius:22px;text-align:center;color:#f6ead0;
+   background:linear-gradient(160deg,#4a2c14,#21120a);border:2px solid #e9c873;box-shadow:0 0 0 5px #00000055,0 0 40px #e9c87355,inset 0 1px 0 #ffffff22;animation:tpPop .5s cubic-bezier(.2,1.4,.4,1)}
+  #tPrizeOv .rays{position:absolute;left:50%;top:92px;width:340px;height:340px;margin:-170px 0 0 -170px;background:repeating-conic-gradient(#ffd77a22 0 10deg,transparent 10deg 20deg);border-radius:50%;mask:radial-gradient(#000 20%,transparent 68%);-webkit-mask:radial-gradient(#000 20%,transparent 68%);animation:tpSpin 18s linear infinite;pointer-events:none}
+  #tPrizeOv .kick{font:800 13px "Alegreya Sans";letter-spacing:.18em;color:#e9c873;text-transform:uppercase}
+  #tPrizeOv h2{margin:2px 0 6px;font:400 34px "UnifrakturMaguntia","Alegreya",serif;color:#ffd77a;text-shadow:0 2px 0 #000}
+  #tPrizeOv .art{position:relative;width:120px;height:120px;margin:0 auto 4px;filter:drop-shadow(0 6px 10px #000a)}#tPrizeOv .art svg{width:100%;height:100%}
+  #tPrizeOv .pod{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:8px auto 12px;height:92px}
+  #tPrizeOv .pod div{width:74px;border-radius:10px 10px 4px 4px;display:grid;place-items:center;font:800 26px "Alegreya";color:#2a1606;box-shadow:inset 0 2px 0 #ffffff66,0 4px 8px #0008;opacity:.45}
+  #tPrizeOv .pod .p1{height:88px;background:linear-gradient(#fff2b0,#e3b23c 50%,#8a5a12)}#tPrizeOv .pod .p2{height:64px;background:linear-gradient(#fff,#c9ced6 50%,#6d7480)}#tPrizeOv .pod .p3{height:46px;background:linear-gradient(#ffd9b0,#c07a3a 50%,#6a3a14)}
+  #tPrizeOv .pod .me{opacity:1;outline:3px solid #ffd77a;outline-offset:2px;animation:tpGlow 1.4s ease-in-out infinite}#tPrizeOv .pod .me::after{content:"Ty";position:absolute;margin-top:-118px;font:800 14px "Alegreya Sans";color:#7fd0b0}
+  #tPrizeOv .gr{font:800 40px "Alegreya";color:#ffd77a;text-shadow:0 2px 0 #000;margin:2px 0}#tPrizeOv .gr small{font-size:20px}
+  #tPrizeOv ul{list-style:none;margin:8px 0 14px;padding:0;display:grid;gap:6px;text-align:left}
+  #tPrizeOv li{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;padding:6px 10px;border-radius:12px;background:#00000040;border:1px solid #e9c87333;font:600 15px "Alegreya Sans"}#tPrizeOv li svg{width:36px;height:36px}#tPrizeOv li b{display:block;color:#ffd77a;font-weight:800}#tPrizeOv li span{font-size:13px;color:#cdbb98}
+  #tPrizeOv .take{width:100%;padding:14px;border:0;border-radius:14px;font:800 20px "Alegreya Sans";color:#2a1606;background:linear-gradient(#ffe39a,#d4a443);box-shadow:0 4px 0 #7a5418,0 0 18px #ffd77a66;cursor:pointer}
+  #tPrizeOv .conf{position:absolute;top:-10px;width:8px;height:14px;border-radius:2px;animation:tpFall linear forwards;pointer-events:none}
+  @keyframes tpFade{from{opacity:0}}@keyframes tpPop{from{transform:scale(.6);opacity:0}}@keyframes tpSpin{to{transform:rotate(360deg)}}@keyframes tpGlow{50%{box-shadow:0 0 22px #ffd77a}}@keyframes tpFall{to{transform:translateY(105vh) rotate(720deg)}}`;document.head.appendChild(st);
+  o=document.createElement('div');o.id='tPrizeOv';o.hidden=true;document.body.appendChild(o)}
+ const xm=typeof trophyDay==='function'&&trophyDay(TS_&&TS_.T||Date.now())===TROPHY_XMAS_DAY,T=TROPHIES,metal=['','gold','silver','bronze'][pl];
+ const head=['','Tournament champion!','2nd place!','Semi-final!'][pl],kick=['','Glory to the champion','A splendid final','Tournament bronze'][pl];
+ const coin='<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#e3b23c" stroke="#7a5414" stroke-width="3"/><circle cx="32" cy="32" r="14" fill="none" stroke="#fff2b0" stroke-width="2"/><text x="32" y="39" text-anchor="middle" font-size="18" font-weight="800" fill="#7a5414">gr</text></svg>';
+ let items=`<li>${coin}<div><b>${fmtGr(prize)}</b><span>Prize from the tournament pool</span></div></li>`;
+ if(xm)items+=`<li>${trophyArt('bell',false,metal)}<div><b>${T['xmas'+pl].name}</b><span>A trophy for the shelf in your chest</span></div></li>`;
+ items+=`<li>${trophyArt('cup',false,metal)}<div><b>${T['t'+pl].name}</b><span>A trophy for the shelf in your chest</span></div></li>`;
+ if(pl===1)items+=`<li><svg viewBox="0 0 64 64"><rect x="12" y="8" width="40" height="48" rx="4" fill="#e8d6a8" stroke="#7a5414" stroke-width="2.5"/><path d="M20 20h24M20 28h24M20 36h16" stroke="#7a5414" stroke-width="3"/><circle cx="44" cy="46" r="7" fill="#b02a2a"/></svg><div><b>Champion's board blueprint</b><span>Make it in the carpenter's workshop</span></div></li>`;
+ o.innerHTML=`<div class="tp"><div class="rays"></div><div class="kick">${kick}</div><h2>${head}</h2><div class="art">${trophyArt(xm?'bell':'cup',false,metal)}</div>
+  <div class="pod"><div class="p2${pl===2?' me':''}">2</div><div class="p1${pl===1?' me':''}">1</div><div class="p3${pl===3?' me':''}">3</div></div>
+  <div class="gr">+${prize} <small>gr</small></div><ul>${items}</ul><button type="button" class="take">Collect</button></div>`;
+ o.hidden=false;try{coinSfx(4)}catch(e){}
+ if(pl===1)for(let i=0;i<40;i++){const c=document.createElement('i');c.className='conf';c.style.cssText=`left:${Math.random()*100}%;background:${['#ffd77a','#e3b23c','#fff2b0','#b02a2a','#7fd0b0'][i%5]};animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*1.2}s`;o.appendChild(c)}
+ o.querySelector('.take').onclick=()=>{o.hidden=true;o.innerHTML='';try{coinSfx(8)}catch(e){}if(onTake)onTake()};
+}
+/* w teście: po wypłacie z turnieju pokaż ekran nagrody */
+if(window.KTEST){const _tp=tPayout;tPayout=function(){const st=SAVE.tourn&&TS_.tid&&SAVE.tourn[TS_.tid],was=st&&st.done;_tp();try{const s2=SAVE.tourn&&SAVE.tourn[TS_.tid];if(s2&&s2.done&&!was&&s2.prize){const draw=TS_.data.draw,M=TS_.data.m,me=tMySlot(draw),f=tMatches(draw,M).find(x=>x.mid==='f'),w=M.f.w===0?f.a:f.b;tPrizeScreen(me===w?1:(me===f.a||me===f.b)?2:3,s2.prize)}}catch(e){}}}
 
 }
 </script>
