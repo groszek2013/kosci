@@ -181,16 +181,18 @@ function tPlay(){
   const code=tRoomCode(TS_.tid,m.mid),host=m.me<m.oppSlot;
   tRoom(code,host,m).catch(e=>toast('Nie udało się wejść do meczu: '+(e.message||errTxt(e))));
 }
-async function tRoom(code,host,m){
+async function tRoom(code,host,m){ // mecz z żywym graczem: kto wejdzie pierwszy, zakłada pokój; bez kodów i zaproszeń
   if(!USER||!NICK)throw new Error('Zaloguj się i wybierz nick, żeby grać online.');
-  const ref=roomRef(code),me={uid:USER.uid,nick:NICK,skin:SAVE.skin||'ivory',slots:slotsMine(),ver:VERSION};
-  $('#roomOv').classList.add('show');roomView('rmWait');$('#rmWaitT').textContent=`Mecz turniejowy z ${m.opp}. Czekam na przeciwnika…`;
-  if(host){await ref.transaction(cur=>cur&&cur.players?cur:{created:TS(),status:'waiting',stake:0,target:T_TARGET,tourn:{tid:TS_.tid,mid:m.mid},players:{0:me}});await ref.child('players/0').update({ver:VERSION,slots:slotsMine()}).catch(()=>{});enterRoom(code,0)}
-  else{for(let i=0;i<40;i++){const s=await ref.once('value');const v=s.val();if(v&&v.players){const P=v.players,p1=P[1]||P['1'];if(p1&&p1.uid!==USER.uid)throw new Error('Ten pokój jest już pełny.');if(!p1)await ref.child('players/1').set(me);else await ref.child('players/1').update({ver:VERSION,slots:slotsMine()}).catch(()=>{});enterRoom(code,1);break}await wait(1500)}
-    if(!ON)throw new Error('Przeciwnik jeszcze nie otworzył meczu. Spróbuj za chwilę.')}
+  const ref=roomRef(code),me={uid:USER.uid,nick:NICK,skin:SAVE.skin||'ivory',slots:slotsMine(),ver:VERSION},my=host?0:1;
+  $('#roomOv').classList.add('show');roomView('rmWait');tRoomUI(true);$('#rmWaitT').textContent=`Mecz turniejowy z ${m.opp}. Wchodzę do meczu…`;
+  const r=await ref.transaction(cur=>{cur=cur||{created:TS(),status:'waiting',stake:0,target:T_TARGET,tourn:{tid:TS_.tid,mid:m.mid},players:{}};cur.players=cur.players||{};
+    const p=cur.players[my];if(p&&p.uid&&p.uid!==USER.uid)return;cur.players[my]=Object.assign({},p||{},me);return cur});
+  if(!r||!r.committed)throw new Error('Ten pokój jest już zajęty.');
+  enterRoom(code,my);tRoomUI(true);
   ON.tourn={tid:TS_.tid,mid:m.mid,slots:host?[m.me,m.oppSlot]:[m.oppSlot,m.me],meA:m.meA};
-  $('#rmWaitT').textContent=`Mecz turniejowy z ${m.opp}. Gra ruszy, gdy obaj będziecie w pokoju.`;
+  $('#rmWaitT').textContent=`Mecz turniejowy z ${m.opp}. Czekam, aż ${m.opp} kliknie „Graj”. Gra ruszy sama, gdy obaj będziecie w meczu.`;
 }
+function tRoomUI(t){['rmCodeBig','rmLink','rmInviteFr','rmShare'].forEach(id=>{const e=$('#'+id);if(e)e.style.display=t?'none':''})}
 function tGameOver(p){ // p: indeks gracza, który wygrał (0/1)
   let mid=null,res=null;
   if(MODE==='ai'&&TOURN){mid=TOURN.mid;const meWon=p===0;res={w:(meWon===TOURN.meA)?0:1,s:TOURN.meA?[S.scores[0],S.scores[1]]:[S.scores[1],S.scores[0]]}}

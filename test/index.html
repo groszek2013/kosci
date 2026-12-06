@@ -2155,7 +2155,7 @@ function enterRoom(code,me){
   const pres=r.child('presence/'+me),beat=()=>{if(ON)pres.set({on:true,t:TS()}).catch(()=>{})};
   const conn=fbDb.ref('.info/connected'),onConn=s=>{if(s.val()===true&&ON){try{pres.onDisconnect().remove()}catch(e){}beat()}};
   conn.on('value',onConn);beat();
-  roomView('rmWait');$('#rmCodeBig').textContent=code;$('#rmLink').textContent=roomLink(code);
+  if(typeof tRoomUI==='function')tRoomUI(false);roomView('rmWait');$('#rmCodeBig').textContent=code;$('#rmLink').textContent=roomLink(code);
   $('#rmWaitT').textContent=me===0?'Wyślij znajomemu kod albo link. Gra ruszy, gdy dołączy.':'Dołączono! Czekam na start gry…';
   const onRoom=s=>{const v=s.val();if(!v||!ON)return;const P=v.players||{};ON.players={0:P[0]||P['0'],1:P[1]||P['1']};ON.stake=v.stake||0;ON.target=v.target||4000;if(v.status==='waiting')verRoomCheck(code);
     $('#rmInfo').textContent=`Zakład: ${ON.stake?fmtGr(ON.stake)+' od każdego (pula '+fmtGr(ON.stake*2)+')':'bez zakładu'} · gra do ${ON.target}`;
@@ -2978,16 +2978,18 @@ function tPlay(){
   const code=tRoomCode(TS_.tid,m.mid),host=m.me<m.oppSlot;
   tRoom(code,host,m).catch(e=>toast('Nie udało się wejść do meczu: '+(e.message||errTxt(e))));
 }
-async function tRoom(code,host,m){
+async function tRoom(code,host,m){ // mecz z żywym graczem: kto wejdzie pierwszy, zakłada pokój; bez kodów i zaproszeń
   if(!USER||!NICK)throw new Error('Zaloguj się i wybierz nick, żeby grać online.');
-  const ref=roomRef(code),me={uid:USER.uid,nick:NICK,skin:SAVE.skin||'ivory',slots:slotsMine(),ver:VERSION};
-  $('#roomOv').classList.add('show');roomView('rmWait');$('#rmWaitT').textContent=`Mecz turniejowy z ${m.opp}. Czekam na przeciwnika…`;
-  if(host){await ref.transaction(cur=>cur&&cur.players?cur:{created:TS(),status:'waiting',stake:0,target:T_TARGET,tourn:{tid:TS_.tid,mid:m.mid},players:{0:me}});await ref.child('players/0').update({ver:VERSION,slots:slotsMine()}).catch(()=>{});enterRoom(code,0)}
-  else{for(let i=0;i<40;i++){const s=await ref.once('value');const v=s.val();if(v&&v.players){const P=v.players,p1=P[1]||P['1'];if(p1&&p1.uid!==USER.uid)throw new Error('Ten pokój jest już pełny.');if(!p1)await ref.child('players/1').set(me);else await ref.child('players/1').update({ver:VERSION,slots:slotsMine()}).catch(()=>{});enterRoom(code,1);break}await wait(1500)}
-    if(!ON)throw new Error('Przeciwnik jeszcze nie otworzył meczu. Spróbuj za chwilę.')}
+  const ref=roomRef(code),me={uid:USER.uid,nick:NICK,skin:SAVE.skin||'ivory',slots:slotsMine(),ver:VERSION},my=host?0:1;
+  $('#roomOv').classList.add('show');roomView('rmWait');tRoomUI(true);$('#rmWaitT').textContent=`Mecz turniejowy z ${m.opp}. Wchodzę do meczu…`;
+  const r=await ref.transaction(cur=>{cur=cur||{created:TS(),status:'waiting',stake:0,target:T_TARGET,tourn:{tid:TS_.tid,mid:m.mid},players:{}};cur.players=cur.players||{};
+    const p=cur.players[my];if(p&&p.uid&&p.uid!==USER.uid)return;cur.players[my]=Object.assign({},p||{},me);return cur});
+  if(!r||!r.committed)throw new Error('Ten pokój jest już zajęty.');
+  enterRoom(code,my);tRoomUI(true);
   ON.tourn={tid:TS_.tid,mid:m.mid,slots:host?[m.me,m.oppSlot]:[m.oppSlot,m.me],meA:m.meA};
-  $('#rmWaitT').textContent=`Mecz turniejowy z ${m.opp}. Gra ruszy, gdy obaj będziecie w pokoju.`;
+  $('#rmWaitT').textContent=`Mecz turniejowy z ${m.opp}. Czekam, aż ${m.opp} kliknie „Graj”. Gra ruszy sama, gdy obaj będziecie w meczu.`;
 }
+function tRoomUI(t){['rmCodeBig','rmLink','rmInviteFr','rmShare'].forEach(id=>{const e=$('#'+id);if(e)e.style.display=t?'none':''})}
 function tGameOver(p){ // p: indeks gracza, który wygrał (0/1)
   let mid=null,res=null;
   if(MODE==='ai'&&TOURN){mid=TOURN.mid;const meWon=p===0;res={w:(meWon===TOURN.meA)?0:1,s:TOURN.meA?[S.scores[0],S.scores[1]]:[S.scores[1],S.scores[0]]}}
@@ -5180,7 +5182,7 @@ function wsgClose(){if(!WSG.el)return;WSG.el.hidden=true;WSG.el.querySelector('i
 addEventListener('message',e=>{const d=e.data||{};if(!WSG.el||WSG.el.hidden||e.source!==WSG.el.querySelector('iframe').contentWindow)return;
   if(d.type==='stolarz'&&WSG.q==null)WSG.q=Math.max(-1,Math.min(2,d.q|0));if(d.type==='stolarz-close')wsgClose()});
 /* TEST: próbny turniej bez logowania – lokalny gracz „Ty” (tylko KTEST + próbny turniej, chmura to atrapa) */
-if(window.KTEST&&window.__tOverride){setInterval(()=>{try{if(!USER){USER={uid:'proba-ty'};NICK='Ty';acctLoading=false}else if(!NICK)NICK='Ty';if(TS_.ref&&TS_.data&&!tReg()&&tNow()<TS_.T+T_LOBBY&&!window.__tAuto){window.__tAuto=1;
+if(window.KTEST&&window.__tOverride){setInterval(()=>{try{if(!USER){let q='';try{q=sessionStorage.getItem('probaUid')||''}catch(e){}USER={uid:q||'proba-ty'};NICK=q?q.replace('proba-',''):'Ty';acctLoading=false}else if(!NICK)NICK='Ty';if(TS_.ref&&TS_.data&&!tReg()&&tNow()<TS_.T+T_LOBBY&&!window.__tAuto){window.__tAuto=1;
   for(let i=1;i<=(window.__tOverride.H||0);i++){const u='proba-g'+i;TS_.ref.child('reg/'+u).set({nick:['Jagna','Mszczuj','Dorota','Przybek','Hela','Imram'][i-1]||'Gość '+i,t:Date.now()-60000+i}).catch(()=>{});TS_.ref.child('here/'+u).set(Date.now()).catch(()=>{})}TS_.ref.child('reg/'+USER.uid).set({nick:NICK,t:Date.now()}).then(()=>{try{toast('Próbny turniej: jesteś już zapisany.')}catch(e){}}).catch(()=>{window.__tAuto=0})}}catch(e){}},700)}
 /* turniej zawsze na wierzchu: zamyka inne okna (np. zadania), żeby nic go nie zasłaniało */
 {const _t=tOpen;tOpen=function(){document.querySelectorAll('.ov.show').forEach(o=>{if(o.id!=='tournOv')o.classList.remove('show')});const b=document.getElementById('boardOv');if(b)b.classList.remove('show');_t()};const tb=document.getElementById('tournBtn');if(tb){tb.removeEventListener('click',_t);tb.addEventListener('click',()=>tOpen())}}

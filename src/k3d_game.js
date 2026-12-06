@@ -1146,7 +1146,7 @@ function enterRoom(code,me){
   const pres=r.child('presence/'+me),beat=()=>{if(ON)pres.set({on:true,t:TS()}).catch(()=>{})};
   const conn=fbDb.ref('.info/connected'),onConn=s=>{if(s.val()===true&&ON){try{pres.onDisconnect().remove()}catch(e){}beat()}};
   conn.on('value',onConn);beat();
-  roomView('rmWait');$('#rmCodeBig').textContent=code;$('#rmLink').textContent=roomLink(code);
+  if(typeof tRoomUI==='function')tRoomUI(false);roomView('rmWait');$('#rmCodeBig').textContent=code;$('#rmLink').textContent=roomLink(code);
   $('#rmWaitT').textContent=me===0?'Wyślij znajomemu kod albo link. Gra ruszy, gdy dołączy.':'Dołączono! Czekam na start gry…';
   const onRoom=s=>{const v=s.val();if(!v||!ON)return;const P=v.players||{};ON.players={0:P[0]||P['0'],1:P[1]||P['1']};ON.stake=v.stake||0;ON.target=v.target||4000;if(v.status==='waiting')verRoomCheck(code);
     $('#rmInfo').textContent=`Zakład: ${ON.stake?fmtGr(ON.stake)+' od każdego (pula '+fmtGr(ON.stake*2)+')':'bez zakładu'} · gra do ${ON.target}`;
