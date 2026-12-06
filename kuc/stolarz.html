@@ -92,7 +92,7 @@ footer{width:100%;max-width:460px}
 {
 const EMBED=/embed/.test(location.search),STONE=/stone=1/.test(location.search),$=s=>document.querySelector(s),act=$('#act'),hint=$('#hint'),sc=$('#score'),ov=$('#ov'),oc=ov.getContext('2d');
 if(!window.THREE){$('#load').textContent='Nie udało się wczytać grafiki 3D.';throw 0}
-const R=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;
+const R=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:true,alpha:true});R.setPixelRatio(Math.min(1.5,devicePixelRatio||1));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;
 const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x1a0f08,12,26);
 const cam=new THREE.PerspectiveCamera(40,1,.05,100);
 function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<.7?56:40;cam.updateProjectionMatrix();const d=Math.min(2,devicePixelRatio||1);ov.width=w*d;ov.height=h*d;oc.setTransform(d,0,0,d,0,0)}
@@ -169,10 +169,10 @@ const MODELS_READY=(async()=>{const [pila,strug,imadlo,mlotek,wiadro]=await Prom
 /* cząsteczki: trociny i wióry */
 const parts=[];const dustG=new THREE.BoxGeometry(.012,.012,.012),dustM=new THREE.MeshStandardMaterial({color:STONE?0xd8d4c8:0xe6c48e,roughness:1});
 const curlG=new THREE.TorusGeometry(.035,.008,4,10,4.5);
-function spawn(x,y,z,n,curl){for(let i=0;i<n;i++){if(parts.length>260){const o=parts.shift();scene.remove(o.m)}const m=new THREE.Mesh(curl?curlG:dustG,curl?shavM:dustM);m.position.set(x,y,z);m.rotation.set(rnd(0,6),rnd(0,6),rnd(0,6));scene.add(m);
+function spawn(x,y,z,n,curl){for(let i=0;i<n;i++){if(parts.length>90){const o=parts.shift();scene.remove(o.m)}const m=new THREE.Mesh(curl?curlG:dustG,curl?shavM:dustM);m.position.set(x,y,z);m.rotation.set(rnd(0,6),rnd(0,6),rnd(0,6));scene.add(m);
   parts.push({m,v:new THREE.Vector3(rnd(-1,1)*(curl?1.2:.8),rnd(.6,2)*(curl?1.4:1),rnd(-1,1)*(curl?1.2:.8)),life:rnd(.8,1.6),spin:rnd(-8,8)})}}
 function stepParts(dt){for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;p.v.y-=6*dt;p.m.position.addScaledVector(p.v,dt);p.m.rotation.x+=p.spin*dt;
-  if(p.m.position.y<.005&&Math.abs(p.m.position.x)<BENCH.w/2){p.m.position.y=.005;p.v.set(0,0,0);p.spin=0}if(p.life<=0&&p.v.lengthSq()<.01&&parts.length>120){scene.remove(p.m);parts.splice(i,1)}}}
+  if(p.m.position.y<.005&&Math.abs(p.m.position.x)<BENCH.w/2){p.m.position.y=.005;p.v.set(0,0,0);p.spin=0}if(p.life<=0&&p.v.lengthSq()<.01&&parts.length>40){scene.remove(p.m);parts.splice(i,1)}}}
 /* plansza wyniku */
 let made=null;
 function makeBoard(q){const g=new THREE.Group(),rm=new THREE.MeshStandardMaterial({map:plankTex,roughness:q===2?.35:q===1?.55:.8,color:plankM.color.clone()});
@@ -201,7 +201,7 @@ function next(fn,ms){act.disabled=true;setTimeout(()=>{act.disabled=false;fn()},
 function countdown(fn){const c=$('#cd');let n=3;act.disabled=true;c.hidden=false;c.textContent=n;knock();const it=setInterval(()=>{n--;if(n>0){c.textContent=n;knock()}else{clearInterval(it);c.textContent='Start!';setTimeout(()=>{c.hidden=true},500);act.disabled=false;fn()}},700)}
 /* ===== 1. PIŁA ===== */
 const P={len:10,dur:0,go:false,hold:false,lvl:.5,vel:0,inZone:0,zw:.2,ph:[rnd(0,6),rnd(0,6)],last:null,stroke:0};
-const zoneAt=t=>.5,grainAt=t=>.22*Math.sin(t*.8+P.ph[0])+.12*Math.sin(t*2.1+P.ph[1]);
+const zoneAt=t=>.5,grainAt=t=>.16*Math.sin(t*.8+P.ph[0])+.08*Math.sin(t*2.1+P.ph[1]);
 const xAt=t=>-PL.L/2+.2+(PL.L-.4)*Math.min(1,t/P.len),zAt=l=>(l-.5)*PL.W*.85;
 function drawLine(){mx.clearRect(0,0,mc.width,mc.height);const y=V(0),x0=U(-PL.L/2+.08),x1=U(PL.L/2-.08);mx.strokeStyle='rgba(35,28,22,.9)';mx.lineWidth=3.2;mx.lineCap='round';mx.beginPath();mx.moveTo(x0,y);mx.lineTo(x1,y);mx.stroke();
   mx.lineWidth=2;for(const xx of [x0+30,x1-30]){mx.beginPath();mx.moveTo(xx-9,y-14);mx.lineTo(xx+9,y+14);mx.moveTo(xx+9,y-14);mx.lineTo(xx-9,y+14);mx.stroke()}marks.needsUpdate=true}
@@ -210,10 +210,10 @@ function sawStart(){setStep(1);$('#intro').hidden=true;$('#res').hidden=true;$('
   act.textContent='Prowadź piłę';hint.textContent='Przytrzymaj przycisk, czas ruszy, gdy zaczniesz';hgDraw()}
 function hgDraw(){const z=$('#hg .zone'),c=zoneAt(P.dur);z.style.left=(c-P.zw/2)*100+'%';z.style.width=P.zw*100+'%';$('#hg .mk').style.left=P.lvl*100+'%'}
 function sawTick(dt){if(!P.go&&P.hold)P.go=true;const x=xAt(P.dur),z=zAt(P.lvl);
-  if(P.go){P.dur+=dt;P.vel=lerp(P.vel,(P.hold?.26:-.26)+grainAt(P.dur),Math.min(1,dt*6));P.lvl=Math.max(0,Math.min(1,P.lvl+P.vel*dt));
+  if(P.go){P.dur+=dt;P.vel=(P.hold?.55:-.55)+grainAt(P.dur);P.lvl=Math.max(0,Math.min(1,P.lvl+P.vel*dt));
     const c=zoneAt(P.dur),ok=Math.abs(P.lvl-c)<=P.zw/2;if(ok)P.inZone+=dt;$('#hg').classList.toggle('in',ok);
-    const nx=U(x),ny=V(z);if(P.last){mx.strokeStyle='rgba(22,12,5,.9)';mx.lineWidth=4;mx.lineCap='round';mx.beginPath();mx.moveTo(P.last[0],P.last[1]);mx.lineTo(nx,ny);mx.stroke();marks.needsUpdate=true}P.last=[nx,ny];
-    P.stroke+=dt*7;if(Math.random()<.7)spawn(x-.05,PL.T,z+rnd(-.03,.03),2);
+    const nx=U(x),ny=V(z);if(P.last){mx.strokeStyle='rgba(22,12,5,.9)';mx.lineWidth=4;mx.lineCap='round';mx.beginPath();mx.moveTo(P.last[0],P.last[1]);mx.lineTo(nx,ny);mx.stroke();P.dirty=(P.dirty||0)+dt;if(P.dirty>.12){P.dirty=0;marks.needsUpdate=true}}P.last=[nx,ny];
+    P.stroke+=dt*7;if(Math.random()<.35)spawn(x-.05,PL.T,z+rnd(-.03,.03),1);
     if(sawN){sawN.g.gain.setTargetAtTime(.1+.12*Math.abs(Math.sin(P.stroke)),ac.currentTime,.03);sawN.f.frequency.setTargetAtTime(1400+900*Math.abs(Math.cos(P.stroke)),ac.currentTime,.03)}
     $('#prog i').style.width=Math.min(100,P.dur/P.len*100)+'%';hint.textContent=`Prosto po linii: ${Math.round(Math.min(1,P.inZone/(P.len*.85))*100)}%`}
   saw.position.set(x+.15+Math.sin(P.stroke)*.18,PL.T-.06,z);saw.rotation.set(0,0,-.32);hgDraw();
