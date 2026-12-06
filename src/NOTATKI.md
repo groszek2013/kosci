@@ -33,6 +33,10 @@ Kolejność modułów: game, paint, village, extra, tourn, tavern, market, hall,
 Najważniejsze: `trail.py` (szlak), `kuz2.py` (kuźnia), `forge.py` (kucie), `inn_top.py`, `troph.py`.
 Część starych testów (k3online, k3tourn) klika przyciski, których już nie ma: to nie są błędy gry.
 
+## Wersja 2.21 (6.12.2026, „wrzucaj” Patryka)
+- Do gry weszły moduły `icons_gi` i `opp` (wcześniej tylko test): przeciwnicy na szlaku, schematy, kucie kości, stojak na narzędzia, Warsztat stolarza (dom z beczkami, wnętrze v/warsztat.jpg, stolarz gada), minigra stolarza 3D (kuc/stolarz.html), miniatury 3D (v/th), skup nadwyżek, ulepszenia chaty i kuźni, limit stawki online 500 gr, poprawki ekonomii.
+- Test i gra mają teraz te same moduły (MODS w build.py); test różni się tylko KTEST=1 (zero czekania, grosze, panel testowy), atrapą Firebase i osobnym zapisem.
+
 ## Co jest w grze (wersja 2.19)
 - Wioska z malowanymi scenami: Karczma (gra z karczmarzem, zakłady do 50/200/500 gr), Targ (wzory, plansze, stoły, narzędzia; kości specjalne już NIE są sprzedawane), Ratusz (turniej, osiągnięcia), Zajazd (ranking top 5 na pergaminach, gra online), Twoja chata (skrzynia, konto, kot), Tablica (wieści, zadania, nagrody), Kuźnia.
 - Szlak (`k3d_trail.js`): mapa, wyprawy na czas (las, kopalnia, kamieniołom, jezioro, pasieka), siły (max 100, +10/h), narzędzia z trwałością, jedzenie w karczmie, surowa ryba i miód psują się po 48 h. Miejsca „Wkrótce”: puszcza, sztolnia, pole, obóz, klasztor, ruiny.
