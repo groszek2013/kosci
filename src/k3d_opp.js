@@ -1139,12 +1139,12 @@ if(window.KTEST&&window.__tOverride){setInterval(()=>{try{if(!USER){let q='';try
   el.querySelector('b').textContent=h;el.querySelector('.tx span').textContent=p;el.querySelector('.go').textContent=g;el.hidden=false;
  }catch(e){el.hidden=true}};if(window.KTEST||window.T_CALL_LIVE){setInterval(tick,1500);setTimeout(tick,2500)}}
 /* herold: w czasie turnieju jego ogłoszenia mają pierwszeństwo przed zwykłymi komunikatami */
-if(window.KTEST||window.T_CALL_LIVE){const _h=heraldText;heraldText=function(){const now=tNow(),T0=TS_.T0||TS_.T;if(TS_.T&&TS_.ref&&now>=T0-15*60000&&now<TS_.T+T_LOBBY+5.5*T_ROUND){const base=typeof _xHeraldText==='function'?_xHeraldText:_h;const H=TS_.her;TS_.her=null;try{const t=base();if(t)return t}finally{TS_.her=H}}return _h()}}
+if(window.KTEST||window.T_CALL_LIVE){const _h=heraldText;heraldText=function(){const now=tNow(),T0=TS_.T0||TS_.T;if(TS_.T&&TS_.ref&&now>=T0-15*60000&&now<TS_.T+T_LOBBY+(T_ROUNDS.length+.5)*T_ROUND){const base=typeof _xHeraldText==='function'?_xHeraldText:_h;const H=TS_.her;TS_.her=null;try{const t=base();if(t)return t}finally{TS_.her=H}}return _h()}}
 /* przycisk „Graj” zawsze widoczny: dolny pasek okna turnieju przyklejony, przycisk pulsuje */
 if(window.KTEST||window.T_CALL_LIVE){const st=document.createElement('style');st.textContent=`#tournOv #tAct{position:sticky;bottom:-1px;z-index:3;padding:10px 0 4px;background:linear-gradient(transparent,#1e1008 30%)}#tPlay,#tPlayTop{font-size:19px!important;min-height:54px;animation:tPulse 1.4s ease-in-out infinite}@keyframes tPulse{50%{box-shadow:0 0 0 4px #ffd77a88,0 0 18px #ffd77a}}`;document.head.appendChild(st)}
 /* po meczu: licznik do następnej rundy */
 if(window.KTEST||window.T_CALL_LIVE){const _r2=tRender;tRender=function(){_r2();try{const ph=tPhase();if(ph[0]!=='r')return;const ri=+ph[1];const m=tMyMatch();if(!m||(!m.res&&m.oppSlot!=null))return;
-  const p=[...document.querySelectorAll('#tBody .acctmsg')].pop();if(!p)return;if(ri>=4){p.insertAdjacentHTML('beforeend',' To był ostatni mecz.');return}
+  const p=[...document.querySelectorAll('#tBody .acctmsg')].pop();if(!p)return;if(ri>=T_ROUNDS.length-1){p.insertAdjacentHTML('beforeend',' To był ostatni mecz.');return}
   const nx=tRoundWin(TS_.T,ri+1)[0];p.insertAdjacentHTML('beforeend',T_FAST&&!tRoundDone(ri)?` <b>Następna runda (${T_ROUNDS[ri+1].n}) najpóźniej za ${tLeft(nx-tNow())}.</b> Ruszy 30 s po ostatnim meczu tej rundy.`:` <b>Następna runda (${T_ROUNDS[ri+1].n}) za ${tLeft(nx-tNow())}.</b>`)}catch(e){}}}
 /* Na żywo: wyniki trwających meczów turnieju (także gracz kontra bot) */
 if(window.KTEST||window.T_CALL_LIVE){
@@ -1191,7 +1191,7 @@ function tPrizeScreen(pl,prize,onTake){
  o.querySelector('.take').onclick=()=>{o.hidden=true;o.innerHTML='';try{coinSfx(8)}catch(e){}if(onTake)onTake()};
 }
 /* w teście: po wypłacie z turnieju pokaż ekran nagrody */
-if(window.KTEST||window.T_CALL_LIVE){const _tp=tPayout;tPayout=function(){const st=SAVE.tourn&&TS_.tid&&SAVE.tourn[TS_.tid],was=st&&st.done;_tp();try{const s2=SAVE.tourn&&SAVE.tourn[TS_.tid];if(s2&&s2.done&&!was&&s2.prize){const draw=TS_.data.draw,M=TS_.data.m,me=tMySlot(draw),f=tMatches(draw,M).find(x=>x.mid==='f'),w=M.f.w===0?f.a:f.b;tPrizeScreen(me===w?1:(me===f.a||me===f.b)?2:3,s2.prize)}}catch(e){}}}
+if(0){const _tp=tPayout; /* zastąpione przez tPayoutFor (2.26) */tPayout=function(){const st=SAVE.tourn&&TS_.tid&&SAVE.tourn[TS_.tid],was=st&&st.done;_tp();try{const s2=SAVE.tourn&&SAVE.tourn[TS_.tid];if(s2&&s2.done&&!was&&s2.prize){const draw=TS_.data.draw,M=TS_.data.m,me=tMySlot(draw),f=tMatches(draw,M).find(x=>x.mid==='f'),w=M.f.w===0?f.a:f.b;tPrizeScreen(me===w?1:(me===f.a||me===f.b)?2:3,s2.prize)}}catch(e){}}}
 /* ---------- Podgląd gry na żywo (turniej): grający wysyła stan stołu do live/{mid}_v, inni mogą oglądać (T_FAST, na razie test) ---------- */
 if(T_FAST){
  let TW_last=0,TW_tm=0,TW_sig='';
