@@ -31,7 +31,7 @@ var T_DELAY={'2026-12-06':[20,30]};
 function tStartAt(y,m,d){const q=tWawParts(tWawTs(y,m,d,12,0)),k=`${q.y}-${String(q.m).padStart(2,'0')}-${String(q.d).padStart(2,'0')}`,hm=T_DELAY[k]||[20,0];return tWawTs(y,m,d,hm[0],hm[1])}
 function tHM(T){const p=tWawParts(T);return `${p.h}:${String(p.mi).padStart(2,'0')}`}
 /* turnieje dodatkowe (jednorazowe): T=0 znaczy „czeka na start”; start ustawiam na komendę Patryka */
-var T_EXTRA={'szansa-2026-12-06':{T:window.KTEST&&window.__tSzansaT?window.__tSzansaT:0,fee:0,prizes:[1000,500,300],name:'Turniej drugiej szansy',tr:'szansa'}};
+var T_EXTRA={'szansa-2026-12-06':{T:window.KTEST&&window.__tSzansaT?window.__tSzansaT:tWawTs(2026,12,6,22,15),fee:0,prizes:[1000,500,300],name:'Turniej drugiej szansy',tr:'szansa'}};
 const tExtra=tid=>T_EXTRA[tid===undefined?TS_.tid:tid]||null;
 const tFeeOf=tid=>{const e=T_EXTRA[tid];return e?e.fee:500};
 function tDelayed(T){if(Object.values(T_EXTRA).some(e=>e.T===T))return false;const p=tWawParts(T);return p.h!==20||p.mi!==0}
