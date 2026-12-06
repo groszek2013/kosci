@@ -4,8 +4,9 @@
    Puste miejsca i nieobecnych zastępują boty. Pula: 1. 60%, 2. 25%, półfinaliści po 7,5%.
    Rundy mają stały harmonogram (po 10 minut), więc wszystkie telefony wiedzą, co i kiedy się dzieje.
    Dane: tourn/{tid}/reg/{uid}, here/{uid}, draw, m/{mid}, live/{mid}. */
+window.T_CALL_LIVE=1; // pakiet turniejowy (herold, czekanie, 3000 pkt) włączony w grze od 2.24
 const T_LOBBY=window.__tLobby!=null?window.__tLobby:(window.KTEST||window.T_CALL_LIVE?3*60000:0); // poczekalnia: od godziny startu do losowania
-const T_BOTFEE=250,T_FEE=500,T_SEATS=16,T_ROUND=window.__tRound||10*60000,T_TARGET=window.__tTarget||1500;
+const T_BOTFEE=250,T_FEE=500,T_SEATS=16,T_ROUND=window.__tRound||10*60000,T_TARGET=window.__tTarget||3000;
 const T_ROUNDS=[{k:'r1',n:'Grupy, runda 1'},{k:'r2',n:'Grupy, runda 2'},{k:'r3',n:'Grupy, runda 3'},{k:'sf',n:'Półfinały'},{k:'f',n:'Finał'}];
 const T_BOTS=['Bartek','Kuno','Wacław','Zbyszko','Hanusz','Radek','Jarosz','Bogusz','Ottokar','Mikesz','Wit','Jaszko','Dobek','Sobek','Lutek','Marcin'];
 const T_PAIRS=[[[0,1],[2,3]],[[0,2],[1,3]],[[0,3],[1,2]]];
@@ -17,6 +18,8 @@ function tWawParts(t){const f=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/
 function tWawTs(y,m,d,h,mi){let t=Date.UTC(y,m-1,d,h,mi);for(let i=0;i<2;i++){const p=tWawParts(t);t-=Date.UTC(p.y,p.m-1,p.d,p.h,p.mi)-Date.UTC(y,m-1,d,h,mi)}return t}
 const tNow=()=>Date.now()+(TS_.offset||0);
 /* przesunięcia startu z powodów technicznych: 'RRRR-MM-DD':[godz,min] */
+/* turnieje z łatwiejszymi botami (pierwszy turniej) */
+var T_EASY={'2026-12-06':1};
 var T_DELAY={'2026-12-06':[20,30]};
 function tStartAt(y,m,d){const q=tWawParts(tWawTs(y,m,d,12,0)),k=`${q.y}-${String(q.m).padStart(2,'0')}-${String(q.d).padStart(2,'0')}`,hm=T_DELAY[k]||[20,0];return tWawTs(y,m,d,hm[0],hm[1])}
 function tHM(T){const p=tWawParts(T);return `${p.h}:${String(p.mi).padStart(2,'0')}`}
@@ -153,6 +156,7 @@ function tPlay(){
   const m=tMyMatch();if(!m||m.res||m.oppSlot==null)return;const draw=TS_.data.draw;
   $('#tournOv').classList.remove('show');$('#start').classList.remove('show');
   if(m.bot){TOURN={tid:TS_.tid,mid:m.mid,bot:draw.slots[m.oppSlot].bot,meA:m.meA};PENDING.stake=0;startMode('ai');
+    if(S&&(T_EASY[TS_.tid]||/^proba-/.test(TS_.tid))){S.diff='easy';try{$('#d1').textContent=DIFF.easy.name.toLowerCase()}catch(e){}}
     msg(`${T_ROUNDS[m.round].n}. Grasz z: ${TOURN.bot}. Gra do ${T_TARGET} pkt. Rzuć kośćmi.`);return}
   const code=tRoomCode(TS_.tid,m.mid),host=m.me<m.oppSlot;
   tRoom(code,host,m).catch(e=>toast('Nie udało się wejść do meczu: '+(e.message||errTxt(e))));
