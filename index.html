@@ -4403,7 +4403,7 @@ if(KTEST){
     <button type="button" class="btn ${OPPT.rare?'p':''}" data-t="prare">Pewny rarytas po wygranej: ${OPPT.rare?'WŁĄCZONY':'wyłączony'}</button>
     <button type="button" class="btn" data-t="win">Wygraj obecną partię z przeciwnikiem</button>
     <button type="button" class="btn" data-t="tourn">Daj schemat Planszy zwycięzcy (jak za turniej)</button>
-    <button type="button" class="btn p" data-t="ttest">Próbny turniej: start za 2 min, rundy po 3 min</button>
+    <button type="button" class="btn p" data-t="ttest">Próbny turniej: start za 30 s, rundy po 3 min</button>
     ${window.__tOverride?'<button type="button" class="btn" data-t="ttoff">Wyłącz próbny turniej (wróć do niedzielnego)</button>':''}
     <button type="button" class="btn" data-t="all">Daj wszystkie schematy</button>
     <button type="button" class="btn" data-t="none">Zabierz wszystkie schematy (poza Kością kowala)</button>
@@ -4420,7 +4420,7 @@ if(KTEST){
       if(t==='tourn'){s.bsch['b:zwyc']=1;n='Masz schemat Planszy zwycięzcy.'}
       if(t==='all'){for(const k of Object.keys(SCHEM))schOwned()[k]=1;for(const k of Object.keys(BT))s.bsch[k]=1;n='Masz wszystkie schematy.'}
       if(t==='none'){s.schem={kowal:1};s.bsch={};s.pity={};n='Schematy zabrane.'}
-      if(t==='ttest'){try{localStorage.setItem('kosci-test-tourn',JSON.stringify({tid:'proba-'+Date.now(),T:Date.now()+120000,R:180000}))}catch(e){}location.reload();return}
+      if(t==='ttest'){try{localStorage.setItem('kosci-test-tourn',JSON.stringify({tid:'proba-'+Date.now(),T:Date.now()+30000,R:180000}))}catch(e){}location.reload();return}
       if(t==='ttoff'){try{localStorage.removeItem('kosci-test-tourn')}catch(e){}location.reload();return}
       if(t==='reset'){try{localStorage.removeItem('kosci-test-save')}catch(e){}location.reload();return}
       saveGame();try{walletRender();trLabels()}catch(e){}if(t!=='win'||n)panel(n)});
@@ -5107,6 +5107,8 @@ var WSG={el:null,cb:null,q:null};
 function wsgClose(){if(!WSG.el)return;WSG.el.hidden=true;WSG.el.querySelector('iframe').src='about:blank';document.body.classList.remove('inkucie');const cb=WSG.cb;WSG.cb=null;if(cb)cb(WSG.q==null?-1:WSG.q)}
 addEventListener('message',e=>{const d=e.data||{};if(!WSG.el||WSG.el.hidden||e.source!==WSG.el.querySelector('iframe').contentWindow)return;
   if(d.type==='stolarz'&&WSG.q==null)WSG.q=Math.max(-1,Math.min(2,d.q|0));if(d.type==='stolarz-close')wsgClose()});
+/* TEST: próbny turniej bez logowania – lokalny gracz „Ty” (tylko KTEST + próbny turniej, chmura to atrapa) */
+if(window.KTEST&&window.__tOverride){setInterval(()=>{try{if(!USER){USER={uid:'proba-ty'};NICK='Ty';acctLoading=false}else if(!NICK)NICK='Ty'}catch(e){}},700)}
 
 }
 </script>
