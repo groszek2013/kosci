@@ -35,7 +35,7 @@ var KOS_LUCK={price:500,min:60};
 function kosLuckLeft(){const l=trS().kosl;return l?Math.max(0,l.t1-trNow()):0}
 function kosLuckBuy(){if(kosLuckLeft()>0)return 'Błogosławieństwo szczęścia już działa.';const p=kosPrice(KOS_LUCK.price);if(SAVE.gr<p)return 'Za mało groszy na tę ofiarę.';
   SAVE.gr-=p;stat('grSpent',p);stat('blessings');const n=trNow();trS().kosl={t1:n+KOS_LUCK.min*60000};saveGame();try{walletRender();coinSfx(5);vibe(30)}catch(x){}return 'ok'}
-function kosLuckOk(){return kosLuckLeft()>0&&MODE==='ai'&&(!TOURN||TOURN.opp)&&S&&S.cur===0&&!S.lkUsed}
+function kosLuckOk(){return kosLuckLeft()>0&&MODE==='ai'&&(!TOURN||TOURN.opp)&&S&&S.cur===0&&!S.lkUsed&&!(S.stake>0)} /* bez zakładów: inaczej farma groszy (przegląd ekonomii 6.12) */
 {const _td=throwDice;throwDice=async function(act,forced){await _td(act,forced);
   try{if(!forced&&kosLuckOk()&&!options(act.map(d=>d.v)).length){S.lkUsed=1;const G0=S;msg('Pudło… ale błogosławieństwo szczęścia daje Ci drugi rzut!');toast('Błogosławieństwo szczęścia: rzucasz jeszcze raz!',2600);try{vibe(40)}catch(x){}
     await wait(1300);if(S!==G0)return;await _td(act,forced)}}catch(x){}}}
@@ -109,7 +109,7 @@ function kosSheet(note,tab){if(tab)KOS_TAB=tab;const o=trOv(),sh=o.querySelector
         h+=`</div></div>`}}}
   else if(KOS_TAB==='luck'){const l=kosLuckLeft();
     h+=pr(l?'Opatrzność nad tobą czuwa. Graj śmiało.':'Kości to gra losu. Ale los można trochę prosić o łaskę.');
-    h+=`<div class="nw-card kos-card"><h4>Błogosławieństwo szczęścia</h4><div class="kos-it best" style="margin-bottom:8px">${kosIco('prayer',40)}<div><b>Darmowy przerzut</b><p>Przez ${KOS_LUCK.min} minut: gdy w partii wypadnie Ci pudło, raz na partię rzucasz jeszcze raz za darmo.</p><small>Działa z karczmarzem i z przeciwnikami na Szlaku. Nie działa w turnieju ani w grze online.</small></div></div>
+    h+=`<div class="nw-card kos-card"><h4>Błogosławieństwo szczęścia</h4><div class="kos-it best" style="margin-bottom:8px">${kosIco('prayer',40)}<div><b>Darmowy przerzut</b><p>Przez ${KOS_LUCK.min} minut: gdy w partii wypadnie Ci pudło, raz na partię rzucasz jeszcze raz za darmo.</p><small>Działa z przeciwnikami na Szlaku i z karczmarzem w grze bez zakładu. Nie działa przy zakładach, w turnieju ani online.</small></div></div>
       ${l?`<div class="kos-luck">Działa jeszcze: <span data-ll>${trClock(l)}</span></div>`:`<button type="button" class="btn ${SAVE.gr>=kosPrice(KOS_LUCK.price)?'p':''}" data-luck="1" ${SAVE.gr>=kosPrice(KOS_LUCK.price)?'':'disabled'}>${SAVE.gr>=kosPrice(KOS_LUCK.price)?'Ofiaruj ':'Brakuje groszy: '}${pp(KOS_LUCK.price)}</button>`}</div>`}
   else{const have=trHave(req.m),ok=have>=req.n;
     h+=pr(rq?'Bóg zapłać za dzisiejszą pomoc. Jutro będę miał nową prośbę.':req.t);
