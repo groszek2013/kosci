@@ -402,6 +402,7 @@ if(KTEST){
     <button type="button" class="btn" data-t="win">Wygraj obecną partię z przeciwnikiem</button>
     <button type="button" class="btn" data-t="tourn">Daj schemat Planszy zwycięzcy (jak za turniej)</button>
     <button type="button" class="btn p" data-t="ttest">Próbny turniej: start za 30 s, rundy po 6 min</button>
+    <div style="display:flex;gap:6px"><button type="button" class="btn" data-t="tprize1">Nagroda: 1. miejsce</button><button type="button" class="btn" data-t="tprize2">2. miejsce</button><button type="button" class="btn" data-t="tprize3">3. miejsce</button></div>
     ${window.__tOverride?'<button type="button" class="btn" data-t="ttoff">Wyłącz próbny turniej (wróć do niedzielnego)</button>':''}
     <button type="button" class="btn" data-t="all">Daj wszystkie schematy</button>
     <button type="button" class="btn" data-t="none">Zabierz wszystkie schematy (poza Kością kowala)</button>
@@ -418,6 +419,7 @@ if(KTEST){
       if(t==='tourn'){s.bsch['b:zwyc']=1;n='Masz schemat Planszy zwycięzcy.'}
       if(t==='all'){for(const k of Object.keys(SCHEM))schOwned()[k]=1;for(const k of Object.keys(BT))s.bsch[k]=1;n='Masz wszystkie schematy.'}
       if(t==='none'){s.schem={kowal:1};s.bsch={};s.pity={};n='Schematy zabrane.'}
+      if(/^tprize[123]$/.test(t)){const pl=+t.slice(6),pot=4250,prize=Math.round(pot*[0,.6,.25,.075][pl]);o.classList.remove('show');SAVE.gr+=prize;setTimeout(()=>coinSfx(8),300);if(pl===1)stat('tournWins');if(typeof trophyAward==='function'){const tr=SAVE.trophies||{};delete tr['xmas'+pl];trophyAward(Date.now(),pl)}saveGame();walletRender();toast(pl===1?`Wygrałeś turniej! Nagroda: ${fmtGr(prize)}.`:`Turniej zakończony. Twoja nagroda: ${fmtGr(prize)}.`);return}
       if(t==='ttest'){try{localStorage.setItem('kosci-test-tourn',JSON.stringify({tid:'proba-'+Date.now(),T:Date.now()+30000,R:360000}))}catch(e){}location.reload();return}
       if(t==='ttoff'){try{localStorage.removeItem('kosci-test-tourn')}catch(e){}location.reload();return}
       if(t==='reset'){try{localStorage.removeItem('kosci-test-save')}catch(e){}location.reload();return}
