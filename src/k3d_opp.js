@@ -1064,6 +1064,9 @@ function skupCard(m){const k=SKUP[m],h=trHave(m),l=skupLeft(m),n=Math.min(h,l);
 function skupWire(root,m,re){const c=root.querySelector(`[data-skup="${m}"]`);if(!c)return;c.querySelector('[data-sk1]').onclick=()=>{skupSell(m,1);re()};c.querySelector('[data-ska]').onclick=()=>{skupSell(m,999);re()}}
 {const _f=trFood;trFood=function(){_f();const sh=trOv().querySelector('.sheet'),bk=sh.querySelector('.nw-back');if(!bk)return;bk.insertAdjacentHTML('beforebegin',skupCard('miod'));skupWire(sh,'miod',()=>{const sc=sh.scrollTop;trFood();sh.scrollTop=sc})}}
 SHOP_TABS.skup={label:'Skup',list:()=>({}),buyOnly:1};
+/* Targ: osobny napis „Skup” na głównym ekranie (wcześniej zakładka była widoczna dopiero po wejściu w inny dział) */
+MKT_ICON.sack='<path d="M9 3h6l-1.6 3.2c3.6 1.6 6.6 5.6 6.6 9.3 0 3.4-3.6 5.5-8 5.5s-8-2.1-8-5.5c0-3.7 3-7.7 6.6-9.3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 6.2h4M12 10.5v7M14.2 12c-.5-.8-1.3-1.1-2.2-1.1-1.3 0-2.2.7-2.2 1.6 0 2.2 4.6 1.2 4.6 3.4 0 1-1 1.7-2.4 1.7-1 0-1.9-.4-2.4-1.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>';
+{const d=MKT_SPOTS.door;delete MKT_SPOTS.door;MKT_SPOTS.skup={r:[.78,.36,1,.50],a:[.85,.515],icon:'sack',name:'Skup',sub:'Sprzedaj nadwyżki'};MKT_SPOTS.door=d}
 {const _r=shopRender;shopRender=function(note){_r(note);if(shopTab!=='skup'||shopMode==='chest')return;const L=$('#shopList');$('#shopHint').textContent='Kupiec bierze nadwyżki kamienia. Miód skupuje karczmarz.';
   L.innerHTML=`<div class="nw">${skupCard('kamien')}</div>`;skupWire(L,'kamien',()=>shopRender())}}
 /* ---------- ulepszenia chaty i kuźni za grosze: cel na późną grę (bez nowych surowców, tylko wygoda i czas) ---------- */
