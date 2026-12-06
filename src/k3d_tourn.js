@@ -4,7 +4,7 @@
    Puste miejsca i nieobecnych zastępują boty. Pula: 1. 60%, 2. 25%, półfinaliści po 7,5%.
    Rundy mają stały harmonogram (po 10 minut), więc wszystkie telefony wiedzą, co i kiedy się dzieje.
    Dane: tourn/{tid}/reg/{uid}, here/{uid}, draw, m/{mid}, live/{mid}. */
-const T_BOTFEE=250,T_FEE=500,T_SEATS=16,T_ROUND=window.__tRound||10*60000,T_TARGET=1500;
+const T_BOTFEE=250,T_FEE=500,T_SEATS=16,T_ROUND=window.__tRound||10*60000,T_TARGET=window.__tTarget||1500;
 const T_ROUNDS=[{k:'r1',n:'Grupy, runda 1'},{k:'r2',n:'Grupy, runda 2'},{k:'r3',n:'Grupy, runda 3'},{k:'sf',n:'Półfinały'},{k:'f',n:'Finał'}];
 const T_BOTS=['Bartek','Kuno','Wacław','Zbyszko','Hanusz','Radek','Jarosz','Bogusz','Ottokar','Mikesz','Wit','Jaszko','Dobek','Sobek','Lutek','Marcin'];
 const T_PAIRS=[[[0,1],[2,3]],[[0,2],[1,3]],[[0,3],[1,2]]];

@@ -317,7 +317,7 @@ function oppPlay(k,oid){const o=oppFind(oid);if(!o)return;{const s=oppS();delete
   try{applySetFor(1);applySetFor(0)}catch(e){}$('#c1 h3').textContent=o.name;
   msg(`${o.name} (${OPP_D[o.d].n}) gra do ${oppTarget(k)} pkt. Rzuć kośćmi.`)}
 /* trudni: kości mistrzowskie i jedna kość więcej; w Ruinach partia do 2000 */
-function oppTarget(k){return k==='ruiny'?2000:T_TARGET}
+function oppTarget(k){return k==='ruiny'?2000:1500}
 function oppDice(o){const hard=o.d==='hard'||o.d==='vhard',L=hard?o.dice.concat([o.dice[0]]):o.dice;return L.slice(0,6).map(d=>d+(hard?'_k2':'_k1'))}
 {const _sf=setFor;setFor=function(p){if(MODE==='ai'&&p===1&&OPPG&&TOURN&&TOURN.opp){const L=oppDice(OPPG.o);return [0,1,2,3,4,5].map(i=>i<L.length?{style:L[i],w:SPECIAL[L[i]].w}:{style:'bone',w:UNI})}return _sf(p)}}
 {const _go=tGameOver;tGameOver=function(p){if(TOURN&&TOURN.opp&&OPPG){oppOver(p===0);return true}return _go(p)}}
@@ -401,7 +401,7 @@ if(KTEST){
     <button type="button" class="btn ${OPPT.rare?'p':''}" data-t="prare">Pewny rarytas po wygranej: ${OPPT.rare?'WŁĄCZONY':'wyłączony'}</button>
     <button type="button" class="btn" data-t="win">Wygraj obecną partię z przeciwnikiem</button>
     <button type="button" class="btn" data-t="tourn">Daj schemat Planszy zwycięzcy (jak za turniej)</button>
-    <button type="button" class="btn p" data-t="ttest">Próbny turniej: start za 30 s, rundy po 3 min</button>
+    <button type="button" class="btn p" data-t="ttest">Próbny turniej: start za 30 s, rundy po 6 min</button>
     ${window.__tOverride?'<button type="button" class="btn" data-t="ttoff">Wyłącz próbny turniej (wróć do niedzielnego)</button>':''}
     <button type="button" class="btn" data-t="all">Daj wszystkie schematy</button>
     <button type="button" class="btn" data-t="none">Zabierz wszystkie schematy (poza Kością kowala)</button>
@@ -418,7 +418,7 @@ if(KTEST){
       if(t==='tourn'){s.bsch['b:zwyc']=1;n='Masz schemat Planszy zwycięzcy.'}
       if(t==='all'){for(const k of Object.keys(SCHEM))schOwned()[k]=1;for(const k of Object.keys(BT))s.bsch[k]=1;n='Masz wszystkie schematy.'}
       if(t==='none'){s.schem={kowal:1};s.bsch={};s.pity={};n='Schematy zabrane.'}
-      if(t==='ttest'){try{localStorage.setItem('kosci-test-tourn',JSON.stringify({tid:'proba-'+Date.now(),T:Date.now()+30000,R:180000}))}catch(e){}location.reload();return}
+      if(t==='ttest'){try{localStorage.setItem('kosci-test-tourn',JSON.stringify({tid:'proba-'+Date.now(),T:Date.now()+30000,R:360000}))}catch(e){}location.reload();return}
       if(t==='ttoff'){try{localStorage.removeItem('kosci-test-tourn')}catch(e){}location.reload();return}
       if(t==='reset'){try{localStorage.removeItem('kosci-test-save')}catch(e){}location.reload();return}
       saveGame();try{walletRender();trLabels()}catch(e){}if(t!=='win'||n)panel(n)});
@@ -1137,3 +1137,5 @@ if(window.KTEST&&window.__tOverride){setInterval(()=>{try{if(!USER){USER={uid:'p
 if(window.KTEST||window.T_CALL_LIVE){const _h=heraldText;heraldText=function(){const now=tNow(),T0=TS_.T0||TS_.T;if(TS_.T&&TS_.her&&now>=T0-15*60000&&now<TS_.T+5.5*T_ROUND){const H=TS_.her;TS_.her=null;try{return _h()}finally{TS_.her=H}}return _h()}}
 /* przycisk meczu także na górze okna turnieju (bez przewijania) */
 if(window.KTEST||window.T_CALL_LIVE){const _r=tRender;tRender=function(){_r();try{const pb=document.getElementById('tPlay'),st=document.querySelector('#tBody .tstat');if(pb&&st){const c=pb.cloneNode(true);c.id='tPlayTop';c.style.cssText='width:100%;margin:6px 0 10px;font-size:18px';c.onclick=tPlay;st.after(c)}}catch(e){}}}
+/* przycisk „Graj” zawsze widoczny: dolny pasek okna turnieju przyklejony, przycisk pulsuje */
+if(window.KTEST||window.T_CALL_LIVE){const st=document.createElement('style');st.textContent=`#tournOv #tAct{position:sticky;bottom:-1px;z-index:3;padding:10px 0 4px;background:linear-gradient(transparent,#1e1008 30%)}#tPlay,#tPlayTop{font-size:19px!important;min-height:54px;animation:tPulse 1.4s ease-in-out infinite}@keyframes tPulse{50%{box-shadow:0 0 0 4px #ffd77a88,0 0 18px #ffd77a}}`;document.head.appendChild(st)}

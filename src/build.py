@@ -20,7 +20,7 @@ assert len(fb) == 3, fb
 tt = tt.replace(fb[0], '<script>' + rd('tests/fbmock3.js') + '</script>').replace(fb[1], '').replace(fb[2], '')
 tt = tt.replace("'kosci-save'", "'kosci-test-save'").replace("'serviceWorker' in navigator&&", "false&&")
 tt = tt.replace("if((L==='en')!==en)location.replace", "if(false)location.replace")
-tt = tt.replace('<head>', '<head><base href="../"><meta name="robots" content="noindex"><script>window.KTEST=1;try{const t=JSON.parse(localStorage.getItem("kosci-test-tourn")||"null");if(t&&Date.now()<t.T+5*t.R+600000){window.__tOverride={tid:t.tid,T:t.T};window.__tRound=t.R;window.__tLobby=30000}}catch(e){}</script>', 1)
+tt = tt.replace('<head>', '<head><base href="../"><meta name="robots" content="noindex"><script>window.KTEST=1;try{const t=JSON.parse(localStorage.getItem("kosci-test-tourn")||"null");if(t&&Date.now()<t.T+5*t.R+600000){window.__tOverride={tid:t.tid,T:t.T};window.__tRound=t.R;window.__tLobby=30000}window.__tTarget=3000;}catch(e){}</script>', 1)
 os.makedirs(os.path.join(R, 'test'), exist_ok=True)
 open(os.path.join(R, 'test', 'index.html'), 'w', encoding='utf-8').write(tt)
 subprocess.run(['python3', os.path.join(S, 'i18n', 'translate.py'), os.path.join(R, 'index.html'), os.path.join(R, 'en.html')], check=True)
