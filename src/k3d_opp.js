@@ -402,6 +402,8 @@ if(KTEST){
     <button type="button" class="btn" data-t="win">Wygraj obecną partię z przeciwnikiem</button>
     <button type="button" class="btn" data-t="tourn">Daj schemat Planszy zwycięzcy (jak za turniej)</button>
     <button type="button" class="btn p" data-t="ttest">Próbny turniej: start za 30 s, rundy po 6 min</button>
+    <button type="button" class="btn p" data-t="tszansa">Turniej drugiej szansy: start za 30 s</button>
+    <div style="display:flex;gap:6px"><button type="button" class="btn" data-t="tsz1">Podkowa: 1.</button><button type="button" class="btn" data-t="tsz2">2.</button><button type="button" class="btn" data-t="tsz3">3.</button></div>
     <button type="button" class="btn p" data-t="ttest6">Próbny turniej z 6 graczami (Ty + 5 gości)</button>
     <div style="display:flex;gap:6px"><button type="button" class="btn" data-t="tprize1">Nagroda: 1. miejsce</button><button type="button" class="btn" data-t="tprize2">2. miejsce</button><button type="button" class="btn" data-t="tprize3">3. miejsce</button></div>
     ${window.__tOverride?'<button type="button" class="btn" data-t="ttoff">Wyłącz próbny turniej (wróć do niedzielnego)</button>':''}
@@ -421,6 +423,8 @@ if(KTEST){
       if(t==='all'){for(const k of Object.keys(SCHEM))schOwned()[k]=1;for(const k of Object.keys(BT))s.bsch[k]=1;n='Masz wszystkie schematy.'}
       if(t==='none'){s.schem={kowal:1};s.bsch={};s.pity={};n='Schematy zabrane.'}
       if(/^tprize[123]$/.test(t)){const pl=+t.slice(6),pot=4250,prize=Math.round(pot*[0,.6,.25,.075][pl]);o.classList.remove('show');tPrizeScreen(pl,prize,()=>{SAVE.gr+=prize;if(pl===1)stat('tournWins');if(typeof trophyAward==='function'){const tr=SAVE.trophies||{};delete tr['xmas'+pl];trophyAward(Date.now(),pl)}saveGame();walletRender()});return}
+      if(t==='tszansa'){try{localStorage.removeItem('kosci-test-tourn');localStorage.setItem('kosci-test-szansa',JSON.stringify({T:Date.now()+30000}))}catch(e){}location.reload();return}
+      if(/^tsz[123]$/.test(t)){const pl=+t.slice(3),EX=T_EXTRA['szansa-2026-12-06'];o.classList.remove('show');tPrizeScreen(pl,EX.prizes[pl-1],()=>{SAVE.gr+=EX.prizes[pl-1];const tr=SAVE.trophies||{};delete tr[EX.tr+pl];tTrophyExtra(EX,pl);walletRender()},EX);return}
       if(t==='ttest6'){try{localStorage.setItem('kosci-test-tourn',JSON.stringify({tid:'proba-'+Date.now(),T:Date.now()+30000,R:360000,H:5}))}catch(e){}location.reload();return}
       if(t==='ttest'){try{localStorage.setItem('kosci-test-tourn',JSON.stringify({tid:'proba-'+Date.now(),T:Date.now()+30000,R:360000}))}catch(e){}location.reload();return}
       if(t==='ttoff'){try{localStorage.removeItem('kosci-test-tourn')}catch(e){}location.reload();return}
@@ -1156,7 +1160,7 @@ if(window.KTEST||window.T_CALL_LIVE){
   for(const m of ms){const l=L[m.mid],s=l&&l.s?l.s:[0,0];h+=`<div class="lm${m.a===me||m.b===me?' me':''}"><span>${esc(tName(draw,m.a))}</span><i>${s[0]} : ${s[1]}</i><span>${esc(tName(draw,m.b))}</span></div>`}
   const st2=document.querySelector('#tBody .tstat');if(st2)st2.insertAdjacentHTML('afterend',h+'</div>')}catch(e){}}}
 /* Ekran nagrody turniejowej: podium, nagroda, trofea, przycisk „Odbierz” (na razie tylko test) */
-function tPrizeScreen(pl,prize,onTake){
+function tPrizeScreen(pl,prize,onTake,EX){
  let o=document.getElementById('tPrizeOv');
  if(!o){const st=document.createElement('style');st.textContent=`#tPrizeOv{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#3a2410cc,#000e 70%);padding:16px;animation:tpFade .35s}
   #tPrizeOv[hidden]{display:none}#tPrizeOv .tp{position:relative;width:min(92vw,400px);padding:22px 18px 18px;border-radius:22px;text-align:center;color:#f6ead0;
@@ -1176,14 +1180,14 @@ function tPrizeScreen(pl,prize,onTake){
   #tPrizeOv .conf{position:absolute;top:-10px;width:8px;height:14px;border-radius:2px;animation:tpFall linear forwards;pointer-events:none}
   @keyframes tpFade{from{opacity:0}}@keyframes tpPop{from{transform:scale(.6);opacity:0}}@keyframes tpSpin{to{transform:rotate(360deg)}}@keyframes tpGlow{50%{box-shadow:0 0 22px #ffd77a}}@keyframes tpFall{to{transform:translateY(105vh) rotate(720deg)}}`;document.head.appendChild(st);
   o=document.createElement('div');o.id='tPrizeOv';o.hidden=true;document.body.appendChild(o)}
- const xm=typeof trophyDay==='function'&&trophyDay(TS_&&TS_.T||Date.now())===TROPHY_XMAS_DAY,T=TROPHIES,metal=['','gold','silver','bronze'][pl];
+ const xm=!EX&&typeof trophyDay==='function'&&trophyDay(TS_&&TS_.T||Date.now())===TROPHY_XMAS_DAY,T=TROPHIES,metal=['','gold','silver','bronze'][pl];
  const head=['','Zwycięzca turnieju!','2. miejsce!',T_FAST?'3. miejsce!':'Półfinał!'][pl],kick=['','Chwała mistrzowi','Wspaniały finał','Brąz turnieju'][pl];
  const coin='<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#e3b23c" stroke="#7a5414" stroke-width="3"/><circle cx="32" cy="32" r="14" fill="none" stroke="#fff2b0" stroke-width="2"/><text x="32" y="39" text-anchor="middle" font-size="18" font-weight="800" fill="#7a5414">gr</text></svg>';
- let items=`<li>${coin}<div><b>${fmtGr(prize)}</b><span>Nagroda z puli turnieju</span></div></li>`;
+ let items=`<li>${coin}<div><b>${fmtGr(prize)}</b><span>${EX?'Nagroda '+EX.name.replace('Turniej','turnieju'):'Nagroda z puli turnieju'}</span></div></li>`;
  if(xm)items+=`<li>${trophyArt('bell',false,metal)}<div><b>${T['xmas'+pl].name}</b><span>Trofeum na półkę w skrzyni</span></div></li>`;
- items+=`<li>${trophyArt('cup',false,metal)}<div><b>${T['t'+pl].name}</b><span>Trofeum na półkę w skrzyni</span></div></li>`;
+ items+=EX?`<li>${trophyArt('shoe',false,metal)}<div><b>${T[EX.tr+pl].name}</b><span>Trofeum na półkę w skrzyni</span></div></li>`:`<li>${trophyArt('cup',false,metal)}<div><b>${T['t'+pl].name}</b><span>Trofeum na półkę w skrzyni</span></div></li>`;
  if(pl===1)items+=`<li><svg viewBox="0 0 64 64"><rect x="12" y="8" width="40" height="48" rx="4" fill="#e8d6a8" stroke="#7a5414" stroke-width="2.5"/><path d="M20 20h24M20 28h24M20 36h16" stroke="#7a5414" stroke-width="3"/><circle cx="44" cy="46" r="7" fill="#b02a2a"/></svg><div><b>Schemat Planszy zwycięzcy</b><span>Zrobisz ją w Warsztacie stolarza</span></div></li>`;
- o.innerHTML=`<div class="tp"><div class="rays"></div><div class="kick">${kick}</div><h2>${head}</h2><div class="art">${trophyArt(xm?'bell':'cup',false,metal)}</div>
+ o.innerHTML=`<div class="tp"><div class="rays"></div><div class="kick">${kick}</div><h2>${head}</h2><div class="art">${trophyArt(EX?'shoe':xm?'bell':'cup',false,metal)}</div>
   <div class="pod"><div class="p2${pl===2?' me':''}">2</div><div class="p1${pl===1?' me':''}">1</div><div class="p3${pl===3?' me':''}">3</div></div>
   <div class="gr">+${prize} <small>gr</small></div><ul>${items}</ul><button type="button" class="take">Odbierz</button></div>`;
  o.hidden=false;try{coinSfx(4)}catch(e){}
