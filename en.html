@@ -975,7 +975,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='2.26';
+const VERSION='2.27';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -1429,13 +1429,13 @@ function render(){
   if(TUT)coach();
 }
 async function roll(forced){
-  const act=active();if(MODE==='daily'&&!forced)forced=dailyVals(act.length);S.phase='rolling';render();
+  const G0=S,act=active();if(MODE==='daily'&&!forced)forced=dailyVals(act.length);S.phase='rolling';render();
   shake(.34);await wait(300);
-  await throwDice(act,forced);
+  await throwDice(act,forced);if(S!==G0)return false;
   if(!options(act.map(d=>d.v)).length){
     S.phase='farkle';if(TUT)TUT.farkle=S.cur===0;render();sfxFarkle();kSay(S.cur?'myFarkle':'yourFarkle');if(S.cur===ME()&&!TUT){stat('farkles');S.farkle0=true;saveGame()}vibe([90,60,90]);
     msg(MODE!=='ai'?`${NM(S.cur)}: bust! Nothing scores, lost ${S.turn} pts.`:`${S.cur?NM(1)+' busts':'Bust'}! Nothing scores, you lose ${S.turn} pts.`,true);
-    await wait(1900);nextTurn();return false;
+    await wait(1900);if(S===G0)nextTurn();return false;
   }
   if(TUT&&S.cur===0){const vals=active().map(d=>d.v);let best=null,bv=-1;for(const o of options(vals)){const v=o.score+((vals.length-o.idx.length)||6)*55;if(v>bv){bv=v;best=o}}const act=active();D.forEach(d=>d.hint=false);best.idx.forEach(i=>act[i].hint=true);TUT.hintPts=best.score}
   S.phase='pick';render();return true;
@@ -1481,7 +1481,7 @@ async function bank(){
     $('#end').classList.add('show');if(typeof tGameOver==='function')tGameOver(p);return;
   }
   if(typeof tLiveBank==='function')tLiveBank();
-  await wait(1300);nextTurn();
+  const G0=S;await wait(1300);if(S===G0)nextTurn();
 }
 function nextTurn(){
   if(MODE==='daily'){dailyNextTurn();return}
@@ -1574,20 +1574,20 @@ function aiDecide(vals){
   return {pick,stop};
 }
 async function aiTurn(){
-  S.busy=true;msg(`${NM(1)} shakes the cup…`);render();await wait(900);
+  const G0=S;S.busy=true;msg(`${NM(1)} shakes the cup…`);render();await wait(900);
   for(;;){
-    if(!await roll())return;
+    if(S!==G0||!await roll()||S!==G0)return;
     msg(`${NM(1)} is thinking…`);
     const act=active(),vals=act.map(d=>d.v);
     const {pick,stop}=aiDecide(vals);
-    await wait(700);
+    await wait(700);if(S!==G0)return;
     pick.idx.forEach(i=>act[i].sel=true);render();
     const total=S.turn+pick.score;
     msg(`${NM(1)} sets aside ${pick.score} pts (turn total ${total}).`);
-    await wait(1100);
+    await wait(1100);if(S!==G0)return;
     if(stop){await bank();return}
     if(commit())msg(`${NM(1)} sets aside all dice and rolls the full set again!`);
-    render();await wait(800);
+    render();await wait(800);if(S!==G0)return;
   }
 }
 function hideScenes(){for(const f of ['tavHide','mktHide','halHide','innHide','homHide','trHide','kuzHide','boardClose'])if(typeof window[f]==='function')try{window[f]()}catch(e){}}
@@ -1603,11 +1603,11 @@ function newGame(){hideScenes();
 $('#rollBtn').addEventListener('click',async()=>{
   if(!human(S.cur)||S.busy)return;
   if(MODE==='online'){onlineRoll();return}
-  if(S.phase==='start'){S.busy=true;await roll();S.busy=false;render();return}
+  if(S.phase==='start'){S.busy=true;const g0=S,ok=await roll();if(ok&&S===g0){S.busy=false;render()}return}
   if(S.phase!=='pick'||scoreOf(selVals())<=0)return;
   S.busy=true;const hot=commit();render();
   if(hot){msg('All dice score! You roll the full set again.');await wait(900)}else await wait(450);
-  const ok=await roll();if(ok){S.busy=false;render()}
+  const g0=S,ok=await roll();if(ok&&S===g0){S.busy=false;render()}
 });
 $('#bankBtn').addEventListener('click',()=>{if(!human(S.cur)||S.busy||S.phase!=='pick'||scoreOf(selVals())<=0)return;if(MODE==='online'){S.busy=true;render();ON.myAct=Date.now();emit({a:'bank',sel:selIdx()});return}S.busy=true;bank()});
 const replay=()=>{if((MODE==='ai'&&typeof TOURN!=='undefined'&&TOURN)||(MODE==='online'&&ON&&ON.tourn)){tBackToTourn();return}if(MODE==='daily'){startDaily();return}if(MODE==='online'){if(ON&&ON.over){if(ON.stake>SAVE.gr)return;ON.ref.child('rematch/'+ON.me).set(true).catch(e=>rmStatus('Failed: '+errTxt(e)));ON.rm=Object.assign({},ON.rm,{[ON.me]:true});rematchUI();return}onlineLeave();showStart();openRoom();return}if(S&&S.busy&&S.phase!=='over')return;if(MODE==='ai')openPrep();else newGame()};
