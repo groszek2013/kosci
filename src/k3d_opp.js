@@ -402,6 +402,7 @@ if(KTEST){
     <button type="button" class="btn" data-t="win">Wygraj obecną partię z przeciwnikiem</button>
     <button type="button" class="btn" data-t="tourn">Daj schemat Planszy zwycięzcy (jak za turniej)</button>
     <button type="button" class="btn p" data-t="ttest">Próbny turniej: start za 30 s, rundy po 6 min</button>
+    <button type="button" class="btn p" data-t="ttest6">Próbny turniej z 6 graczami (Ty + 5 gości)</button>
     <div style="display:flex;gap:6px"><button type="button" class="btn" data-t="tprize1">Nagroda: 1. miejsce</button><button type="button" class="btn" data-t="tprize2">2. miejsce</button><button type="button" class="btn" data-t="tprize3">3. miejsce</button></div>
     ${window.__tOverride?'<button type="button" class="btn" data-t="ttoff">Wyłącz próbny turniej (wróć do niedzielnego)</button>':''}
     <button type="button" class="btn" data-t="all">Daj wszystkie schematy</button>
@@ -420,6 +421,7 @@ if(KTEST){
       if(t==='all'){for(const k of Object.keys(SCHEM))schOwned()[k]=1;for(const k of Object.keys(BT))s.bsch[k]=1;n='Masz wszystkie schematy.'}
       if(t==='none'){s.schem={kowal:1};s.bsch={};s.pity={};n='Schematy zabrane.'}
       if(/^tprize[123]$/.test(t)){const pl=+t.slice(6),pot=4250,prize=Math.round(pot*[0,.6,.25,.075][pl]);o.classList.remove('show');tPrizeScreen(pl,prize,()=>{SAVE.gr+=prize;if(pl===1)stat('tournWins');if(typeof trophyAward==='function'){const tr=SAVE.trophies||{};delete tr['xmas'+pl];trophyAward(Date.now(),pl)}saveGame();walletRender()});return}
+      if(t==='ttest6'){try{localStorage.setItem('kosci-test-tourn',JSON.stringify({tid:'proba-'+Date.now(),T:Date.now()+30000,R:360000,H:5}))}catch(e){}location.reload();return}
       if(t==='ttest'){try{localStorage.setItem('kosci-test-tourn',JSON.stringify({tid:'proba-'+Date.now(),T:Date.now()+30000,R:360000}))}catch(e){}location.reload();return}
       if(t==='ttoff'){try{localStorage.removeItem('kosci-test-tourn')}catch(e){}location.reload();return}
       if(t==='reset'){try{localStorage.removeItem('kosci-test-save')}catch(e){}location.reload();return}
@@ -1108,7 +1110,8 @@ function wsgClose(){if(!WSG.el)return;WSG.el.hidden=true;WSG.el.querySelector('i
 addEventListener('message',e=>{const d=e.data||{};if(!WSG.el||WSG.el.hidden||e.source!==WSG.el.querySelector('iframe').contentWindow)return;
   if(d.type==='stolarz'&&WSG.q==null)WSG.q=Math.max(-1,Math.min(2,d.q|0));if(d.type==='stolarz-close')wsgClose()});
 /* TEST: próbny turniej bez logowania – lokalny gracz „Ty” (tylko KTEST + próbny turniej, chmura to atrapa) */
-if(window.KTEST&&window.__tOverride){setInterval(()=>{try{if(!USER){USER={uid:'proba-ty'};NICK='Ty';acctLoading=false}else if(!NICK)NICK='Ty';if(TS_.ref&&TS_.data&&!tReg()&&tNow()<TS_.T+T_LOBBY&&!window.__tAuto){window.__tAuto=1;TS_.ref.child('reg/'+USER.uid).set({nick:NICK,t:Date.now()}).then(()=>{try{toast('Próbny turniej: jesteś już zapisany.')}catch(e){}}).catch(()=>{window.__tAuto=0})}}catch(e){}},700)}
+if(window.KTEST&&window.__tOverride){setInterval(()=>{try{if(!USER){USER={uid:'proba-ty'};NICK='Ty';acctLoading=false}else if(!NICK)NICK='Ty';if(TS_.ref&&TS_.data&&!tReg()&&tNow()<TS_.T+T_LOBBY&&!window.__tAuto){window.__tAuto=1;
+  for(let i=1;i<=(window.__tOverride.H||0);i++){const u='proba-g'+i;TS_.ref.child('reg/'+u).set({nick:['Jagna','Mszczuj','Dorota','Przybek','Hela','Imram'][i-1]||'Gość '+i,t:Date.now()-60000+i}).catch(()=>{});TS_.ref.child('here/'+u).set(Date.now()).catch(()=>{})}TS_.ref.child('reg/'+USER.uid).set({nick:NICK,t:Date.now()}).then(()=>{try{toast('Próbny turniej: jesteś już zapisany.')}catch(e){}}).catch(()=>{window.__tAuto=0})}}catch(e){}},700)}
 /* turniej zawsze na wierzchu: zamyka inne okna (np. zadania), żeby nic go nie zasłaniało */
 {const _t=tOpen;tOpen=function(){document.querySelectorAll('.ov.show').forEach(o=>{if(o.id!=='tournOv')o.classList.remove('show')});const b=document.getElementById('boardOv');if(b)b.classList.remove('show');_t()};const tb=document.getElementById('tournBtn');if(tb){tb.removeEventListener('click',_t);tb.addEventListener('click',()=>tOpen())}}
 /* Wezwanie herolda na turniej: duży pasek na ekranie z przyciskiem „Dołącz do turnieju” (od 5 min przed startem) */
@@ -1142,7 +1145,7 @@ if(window.KTEST||window.T_CALL_LIVE){const st=document.createElement('style');st
 /* po meczu: licznik do następnej rundy */
 if(window.KTEST||window.T_CALL_LIVE){const _r2=tRender;tRender=function(){_r2();try{const ph=tPhase();if(ph[0]!=='r')return;const ri=+ph[1];const m=tMyMatch();if(!m||(!m.res&&m.oppSlot!=null))return;
   const p=[...document.querySelectorAll('#tBody .acctmsg')].pop();if(!p)return;if(ri>=4){p.insertAdjacentHTML('beforeend',' To był ostatni mecz.');return}
-  const nx=tRoundWin(TS_.T,ri+1)[0];p.insertAdjacentHTML('beforeend',` <b>Następna runda (${T_ROUNDS[ri+1].n}) za ${tLeft(nx-tNow())}.</b>`)}catch(e){}}}
+  const nx=tRoundWin(TS_.T,ri+1)[0];p.insertAdjacentHTML('beforeend',T_FAST&&!tRoundDone(ri)?` <b>Następna runda (${T_ROUNDS[ri+1].n}) najpóźniej za ${tLeft(nx-tNow())}.</b> Ruszy 30 s po ostatnim meczu tej rundy.`:` <b>Następna runda (${T_ROUNDS[ri+1].n}) za ${tLeft(nx-tNow())}.</b>`)}catch(e){}}}
 /* Na żywo: wyniki trwających meczów turnieju (także gracz kontra bot) */
 if(window.KTEST||window.T_CALL_LIVE){
  const _lb=tLiveBank;tLiveBank=function(){_lb();try{if(MODE==='ai'&&TOURN&&S)tLive(TOURN.mid,TOURN.meA?[S.scores[0],S.scores[1]]:[S.scores[1],S.scores[0]])}catch(e){}};
