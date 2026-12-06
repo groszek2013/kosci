@@ -182,6 +182,8 @@ function tPayoutFor(tid,D,T,past){
   tDbg('payoutFor',{past:!!past,reg:!!(D.reg&&D.reg[USER.uid]),draw:!!D.draw,f:!!(D.m&&D.m.f),st:st?JSON.stringify(st):'brak'});
   if(!st&&D.reg&&D.reg[USER.uid])st=SAVE.tourn[tid]={paid:1,auto:1};
   // 2.29: lokalna (optymistyczna) próba losowania mogła na chwilę pokazać „turniej odwołany” i oznaczyć wypłatę jako zrobioną (zwrot wpisowego, bez nagrody). Naprawa: liczymy jeszcze raz.
+  if(st&&st.done&&st.prize>0&&!st.tr&&D.draw&&!D.draw.cancelled&&D.m&&D.m.f){st.tr=1;try{const ms=tMatches(D.draw,D.m),f=ms.find(x=>x.mid==='f'),me=D.draw.slots.findIndex(x=>x&&x.uid===USER.uid),w=D.m.f.w===0?f.a:f.b,s2=D.m.f.w===0?f.b:f.a,pl=me===w?1:me===s2?2:3,tr=SAVE.trophies||{};
+    if(EX){if(!tr[EX.tr+pl])tTrophyExtra(EX,pl)}else if(tid==='2026-12-06'){if(!tr['xmas'+pl])trophyAward(T,pl)}}catch(e){}saveGame()}
   if(st&&st.done&&!('prize' in st)&&!st.fix&&D.draw&&!D.draw.cancelled&&D.draw.slots&&D.draw.slots.some(x=>x&&x.uid===USER.uid)&&D.m&&D.m.f){st.done=0;st.fix=1;st.paid=1}if(!st||!st.paid||st.done)return;
   if(D.draw&&D.draw.cancelled&&!T_FEE){st.done=1;saveGame();return}
   if(D.draw&&D.draw.cancelled){SAVE.gr+=T_FEE;st.done=1;saveGame();walletRender();toast(`Turniej się nie odbył. Wpisowe ${fmtGr(T_FEE)} wróciło do sakiewki.`);return}
@@ -193,9 +195,9 @@ function tPayoutFor(tid,D,T,past){
   if(tIsV2(draw)){const t3=ms.find(x=>x.mid==='t3'),th=M.t3.w===0?t3.a:t3.b,fo=M.t3.w===0?t3.b:t3.a;pl=me===win?1:me===second?2:me===th?3:me===fo?4:0;prize=pl?Math.round(pot*[0,.6,.25,.15,0][pl]):0}
   else{const sfl=['sf0','sf1'].map(k=>{const m=ms.find(x=>x.mid===k);return M[k]?(M[k].w===0?m.b:m.a):null});pl=me===win?1:me===second?2:sfl.includes(me)?3:0;prize=pl?Math.round(pot*[0,.6,.25,.075][pl]):0}
   if(EX)prize=pl&&pl<=3?EX.prizes[pl-1]:0;
-  st.done=1;st.prize=prize;if(prize)SAVE.gr+=prize;if(pl===1)stat('tournWins');saveGame();walletRender();
+  st.done=1;st.prize=prize;st.pl=pl;st.tr=1;if(prize)SAVE.gr+=prize;if(pl===1)stat('tournWins');saveGame();walletRender();
   const give=()=>{try{if(EX)tTrophyExtra(EX,pl);else if(typeof trophyAward==='function')trophyAward(T,pl)}catch(e){console.warn(e)}};
-  if(prize&&pl<=3&&typeof tPrizeScreen==='function'){try{tPrizeScreen(pl,prize,give,EX);try{coinSfx(8)}catch(e){}return}catch(e){console.warn(e)}}
+  if(prize&&pl<=3&&typeof tPrizeScreen==='function'){give();try{tPrizeScreen(pl,prize,null,EX);try{coinSfx(8)}catch(e){}return}catch(e){console.warn(e)}}
   if(!prize&&(past||st.auto))return;give();toast(prize?`Turniej zakończony${pl===4?', 4. miejsce':''}. Twoja nagroda: ${fmtGr(prize)}.`:'Turniej zakończony. Tym razem bez nagrody.');
 }
 var T_PAST={},T_DBG={};
@@ -212,7 +214,7 @@ function tPayoutPast(){tDbg('tick');if(!USER||!fbDb||(typeof cloudReady!=='undef
     fbDb.ref('tourn/'+tid).once('value').then(s=>{const D=s.val();if(D)tPayoutFor(tid,D,e.T,true)}).catch(()=>{T_PAST[tid]=0})}
   for(let w=0;w<=1;w++){const p=tWawParts(now-w*7*86400000),back=p.wd,T=tStartAt(p.y,p.m,p.d-back);if(T>now-15*60000||now-T>8*86400000)continue;
     const q=tWawParts(T),tid=`${q.y}-${String(q.m).padStart(2,'0')}-${String(q.d).padStart(2,'0')}`;if(tid===TS_.tid||T_PAST[tid]||tid<'2026-12-06')continue;
-    const st=SAVE.tourn&&SAVE.tourn[tid];if(st&&st.done&&('prize' in st||st.fix)){T_PAST[tid]=1;continue}T_PAST[tid]=1;
+    const st=SAVE.tourn&&SAVE.tourn[tid];if(st&&st.done&&('prize' in st||st.fix)&&(st.tr||!st.prize)){T_PAST[tid]=1;continue}T_PAST[tid]=1;
     fbDb.ref('tourn/'+tid).once('value').then(s=>{const D=s.val();if(D)tPayoutFor(tid,D,T,true)}).catch(()=>{T_PAST[tid]=0})}}
 tPayout=function(){if(USER&&!/^proba-/.test(USER.uid)&&typeof cloudReady!=='undefined'&&!cloudReady)return;tPayoutFor(TS_.tid,TS_.data,TS_.T)};setInterval(()=>{try{tPayoutPast();if(TS_.ref)tPayout()}catch(e){}},15000); // 2.26: także w grze (zaległa nagroda 6.12)
 function tAfterData(){tRoundsFix();heraldRender();if($('#tournOv').classList.contains('show'))tRender();tPayout()}
