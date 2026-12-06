@@ -14,7 +14,8 @@ const xmasEve=()=>!XPREV&&xmasPhase()==='eve'&&!xmasClaimed();
 
 /* --- herold i tablica --- */
 const _xHeraldText=heraldText;
-heraldText=function(){if(xmasEve()){HER_KEY=XMAS.flag+'-wigilia';return 'Wieść z karczmy: tej nocy przybędzie Mikołaj! Jutro prezenty na tablicy, a o 20:00 turniej o dzwonki Mikołaja.'}if(xmasGiftAvail()){HER_KEY=XMAS.flag+(XPREV?'-podglad':'');return 'Mikołaj zostawił prezenty na tablicy ogłoszeń!'+((typeof trophyDay==='function'&&trophyDay(Date.now())===TROPHY_XMAS_DAY)?' A dziś o 20:00 turniej mikołajkowy: najlepsza trójka dostanie dzwonki Mikołaja.':' Zajrzyj tam po swój.')}return _xHeraldText()};
+{const _hO=heraldText;heraldText=function(){{const t=_hO();if(HER_KEY.startsWith('delay:')||HER_KEY.startsWith('c:'))return t}return _hX()}}
+function _hX(){if(xmasEve()){HER_KEY=XMAS.flag+'-wigilia';return 'Wieść z karczmy: tej nocy przybędzie Mikołaj! Jutro prezenty na tablicy, a o 20:00 turniej o dzwonki Mikołaja.'}if(xmasGiftAvail()){HER_KEY=XMAS.flag+(XPREV?'-podglad':'');return 'Mikołaj zostawił prezenty na tablicy ogłoszeń!'+((typeof trophyDay==='function'&&trophyDay(Date.now())===TROPHY_XMAS_DAY)?` A dziś o ${typeof TS_!=='undefined'&&TS_.T?tHM(TS_.T):'20:00'} turniej mikołajkowy: najlepsza trójka dostanie dzwonki Mikołaja.`:' Zajrzyj tam po swój.')}return _xHeraldText()};
 const _xBoardNotes=boardNotes;
 boardNotes=function(){let a=_xBoardNotes();if(xmasEve()){a=a.filter(n=>n.k!=='her');a.unshift({k:'giftlock',wide:1,t:'Prezent od Mikołaja',b:'Mikołaj już tu był! Prezent otworzysz jutro, 6 grudnia.',seal:'Jutro',tilt:1.2,gift:1})}if(xmasGiftAvail()){a=a.filter(n=>n.k!=='her');a.unshift({k:'gift',wide:1,t:'Prezent od Mikołaja',b:XPREV?'Podgląd: otwórz i zobacz, co dostaną gracze.':'Coś tu na Ciebie czeka. Otwórz!',seal:'Otwórz',tilt:1.2,gift:1})}return a};
 const _xBoardTap=boardTap;

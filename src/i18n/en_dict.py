@@ -1093,3 +1093,5 @@ D.update({", dziś wyjątkowo o":", today exceptionally at",". Bądź w grze o":
 D.update({"To był ostatni mecz.":"That was the last match.","Następna runda":"Next round"})
 D.update({"Czekamy na graczy. Można się jeszcze zapisać. Losowanie grup za":"Waiting for players. You can still sign up. Group draw in"})
 D.update({"Turniej się zaczyna! Czekamy na graczy, losowanie grup za":"The tournament is starting! Waiting for players, group draw in"})
+D.update({"Z powodów technicznych turniej dziś o":"For technical reasons, today's tournament is at"})
+D.update({"A dziś o":"And today at","turniej mikołajkowy: najlepsza trójka dostanie dzwonki Mikołaja.":"the Saint Nicholas tournament: the top three get Saint Nicholas' bells."})

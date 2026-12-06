@@ -219,7 +219,7 @@ function heraldText(){
   const D=TS_.data,T=TS_.T,now=tNow(),ph=TS_.ref?tPhase():null,n=Object.keys(D.reg||{}).length,id=TS_.tid||'';HER_KEY='';
   const HG=TS_.her;if(HG&&HG.t&&(!HG.until||now<HG.until)){HER_KEY='c:'+HG.t;return HG.t}
   if(!ph)return '';
-  if((ph==='reg'||ph==='lock')&&tDelayed(T)&&T-now<=2*86400000&&T-now>15*60000){HER_KEY='delay:'+id;return `Uwaga! Z powodów technicznych turniej rozpocznie się dziś o ${tHM(T)}. Zapisani: ${n}/${T_SEATS}.`}
+  if((ph==='reg'||ph==='lock')&&tDelayed(T)&&T-now<=2*86400000&&T-now>15*60000){HER_KEY='delay:'+id;return `Z powodów technicznych turniej dziś o ${tHM(T)}!`}
   if(ph==='reg'){if(now>=T){HER_KEY='lobby:'+id;return `Turniej się zaczyna! Czekamy na graczy, losowanie grup za ${tLeft(T+T_LOBBY-now)}. Zapisani: ${n}/${T_SEATS}.`}
     if(T-now<=15*60000){HER_KEY='soon:'+id;return `Turniej za ${tLeft(T-now)}! Zapisani: ${n}/${T_SEATS}. Bądź w grze o ${tHM(T)}.`}
     if(T-now<=2*86400000){HER_KEY='reg2:'+id;return `Turniej w niedzielę o ${tHM(T)}. Wpisowe ${fmtGr(T_FEE)}, pula ${fmtGr(tPot(D))}. Zapisy w Ratuszu!`}
@@ -239,7 +239,7 @@ function heraldRender(){const el=$('#herald');if(!el)return;const t=heraldText()
   if(!t||!HER_KEY||HER_KEY===herLS('herToast'))return;
   const b=document.body.classList;const vl=document.getElementById('vLoad');if(!b.contains('vil')||b.contains('intav')||b.contains('inboard')||document.querySelector('.ov.show')||(vl&&vl.offsetParent!==null))return;
   herLS('herToast',HER_KEY);$('#heraldT').textContent=t;el.hidden=false;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');try{sfxBank(true)}catch(e){}
-  clearTimeout(HER_TIMER);HER_TIMER=setTimeout(()=>{el.classList.remove('show');setTimeout(()=>{if(!el.classList.contains('show'))el.hidden=true},600)},7000);
+  clearTimeout(HER_TIMER);HER_TIMER=setTimeout(()=>{el.classList.remove('show');setTimeout(()=>{if(!el.classList.contains('show'))el.hidden=true},600)},HER_KEY.startsWith('delay:')?5000:7000);
 }
 
 /* ---------- start ---------- */

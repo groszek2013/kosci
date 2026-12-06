@@ -1008,7 +1008,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='2.22';
+const VERSION='2.23';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-test-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -3016,7 +3016,7 @@ function heraldText(){
   const D=TS_.data,T=TS_.T,now=tNow(),ph=TS_.ref?tPhase():null,n=Object.keys(D.reg||{}).length,id=TS_.tid||'';HER_KEY='';
   const HG=TS_.her;if(HG&&HG.t&&(!HG.until||now<HG.until)){HER_KEY='c:'+HG.t;return HG.t}
   if(!ph)return '';
-  if((ph==='reg'||ph==='lock')&&tDelayed(T)&&T-now<=2*86400000&&T-now>15*60000){HER_KEY='delay:'+id;return `Uwaga! Z powodów technicznych turniej rozpocznie się dziś o ${tHM(T)}. Zapisani: ${n}/${T_SEATS}.`}
+  if((ph==='reg'||ph==='lock')&&tDelayed(T)&&T-now<=2*86400000&&T-now>15*60000){HER_KEY='delay:'+id;return `Z powodów technicznych turniej dziś o ${tHM(T)}!`}
   if(ph==='reg'){if(now>=T){HER_KEY='lobby:'+id;return `Turniej się zaczyna! Czekamy na graczy, losowanie grup za ${tLeft(T+T_LOBBY-now)}. Zapisani: ${n}/${T_SEATS}.`}
     if(T-now<=15*60000){HER_KEY='soon:'+id;return `Turniej za ${tLeft(T-now)}! Zapisani: ${n}/${T_SEATS}. Bądź w grze o ${tHM(T)}.`}
     if(T-now<=2*86400000){HER_KEY='reg2:'+id;return `Turniej w niedzielę o ${tHM(T)}. Wpisowe ${fmtGr(T_FEE)}, pula ${fmtGr(tPot(D))}. Zapisy w Ratuszu!`}
@@ -3036,7 +3036,7 @@ function heraldRender(){const el=$('#herald');if(!el)return;const t=heraldText()
   if(!t||!HER_KEY||HER_KEY===herLS('herToast'))return;
   const b=document.body.classList;const vl=document.getElementById('vLoad');if(!b.contains('vil')||b.contains('intav')||b.contains('inboard')||document.querySelector('.ov.show')||(vl&&vl.offsetParent!==null))return;
   herLS('herToast',HER_KEY);$('#heraldT').textContent=t;el.hidden=false;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');try{sfxBank(true)}catch(e){}
-  clearTimeout(HER_TIMER);HER_TIMER=setTimeout(()=>{el.classList.remove('show');setTimeout(()=>{if(!el.classList.contains('show'))el.hidden=true},600)},7000);
+  clearTimeout(HER_TIMER);HER_TIMER=setTimeout(()=>{el.classList.remove('show');setTimeout(()=>{if(!el.classList.contains('show'))el.hidden=true},600)},HER_KEY.startsWith('delay:')?5000:7000);
 }
 
 /* ---------- start ---------- */
@@ -3608,7 +3608,8 @@ const xmasEve=()=>!XPREV&&xmasPhase()==='eve'&&!xmasClaimed();
 
 /* --- herold i tablica --- */
 const _xHeraldText=heraldText;
-heraldText=function(){if(xmasEve()){HER_KEY=XMAS.flag+'-wigilia';return 'Wieść z karczmy: tej nocy przybędzie Mikołaj! Jutro prezenty na tablicy, a o 20:00 turniej o dzwonki Mikołaja.'}if(xmasGiftAvail()){HER_KEY=XMAS.flag+(XPREV?'-podglad':'');return 'Mikołaj zostawił prezenty na tablicy ogłoszeń!'+((typeof trophyDay==='function'&&trophyDay(Date.now())===TROPHY_XMAS_DAY)?' A dziś o 20:00 turniej mikołajkowy: najlepsza trójka dostanie dzwonki Mikołaja.':' Zajrzyj tam po swój.')}return _xHeraldText()};
+{const _hO=heraldText;heraldText=function(){{const t=_hO();if(HER_KEY.startsWith('delay:')||HER_KEY.startsWith('c:'))return t}return _hX()}}
+function _hX(){if(xmasEve()){HER_KEY=XMAS.flag+'-wigilia';return 'Wieść z karczmy: tej nocy przybędzie Mikołaj! Jutro prezenty na tablicy, a o 20:00 turniej o dzwonki Mikołaja.'}if(xmasGiftAvail()){HER_KEY=XMAS.flag+(XPREV?'-podglad':'');return 'Mikołaj zostawił prezenty na tablicy ogłoszeń!'+((typeof trophyDay==='function'&&trophyDay(Date.now())===TROPHY_XMAS_DAY)?` A dziś o ${typeof TS_!=='undefined'&&TS_.T?tHM(TS_.T):'20:00'} turniej mikołajkowy: najlepsza trójka dostanie dzwonki Mikołaja.`:' Zajrzyj tam po swój.')}return _xHeraldText()};
 const _xBoardNotes=boardNotes;
 boardNotes=function(){let a=_xBoardNotes();if(xmasEve()){a=a.filter(n=>n.k!=='her');a.unshift({k:'giftlock',wide:1,t:'Prezent od Mikołaja',b:'Mikołaj już tu był! Prezent otworzysz jutro, 6 grudnia.',seal:'Jutro',tilt:1.2,gift:1})}if(xmasGiftAvail()){a=a.filter(n=>n.k!=='her');a.unshift({k:'gift',wide:1,t:'Prezent od Mikołaja',b:XPREV?'Podgląd: otwórz i zobacz, co dostaną gracze.':'Coś tu na Ciebie czeka. Otwórz!',seal:'Otwórz',tilt:1.2,gift:1})}return a};
 const _xBoardTap=boardTap;
