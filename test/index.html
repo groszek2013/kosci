@@ -3026,7 +3026,7 @@ function tRender(){
     // faza pucharowa
     const ko=k=>{const m=ms.find(x=>x.mid===k),r=M[k];const n=i=>i==null?'?':esc(tName(draw,i));const cls=i=>(r&&((r.w===0?m.a:m.b)===i)?'w':'')+(i===me?' me':'');
       return `<div class="tko"><span class="${cls(m.a)}">${n(m.a)}</span><i>${r?r.s[0]+' : '+r.s[1]:'vs'}</i><span class="${cls(m.b)}">${n(m.b)}</span></div>`};
-    h+=`<p class="lbl">Półfinały i finał</p>${ko('sf0')}${ko('sf1')}<div class="tfin">${ko('f')}</div>`;
+    h+=T_FAST?`<p class="lbl">Półfinały</p>${ko('sf0')}${ko('sf1')}<p class="lbl">Finał</p><div class="tfin">${ko('f')}</div>`:`<p class="lbl">Półfinały i finał</p>${ko('sf0')}${ko('sf1')}<div class="tfin">${ko('f')}</div>`;
     h+='<p class="lbl">Grupy</p><div class="tgroups">';
     for(let g=0;g<4;g++){h+=`<div class="tg"><b>Grupa ${'ABCD'[g]}</b>`+tTable(draw,M,g).map((r,i)=>`<div class="${r.slot===me?'me':''}${i===0&&tGroupWinner(draw,M,g)!=null?' w':''}"><span>${esc(tName(draw,r.slot))}</span><em>${r.w}/${r.p}</em></div>`).join('')+'</div>'}
     h+='</div>';
