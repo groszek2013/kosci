@@ -6,6 +6,7 @@ import os, subprocess
 S = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(S)
 rd = lambda p: open(os.path.join(S, p), encoding='utf-8').read()
 MODS = ['game','paint','village','extra','tourn','tavern','market','hall','inn','home','kuz','board','xmas','trophy','trail','icons_gi','opp']
+TMODS = MODS + ['kosciol']  # tylko test, do „wrzucaj” Patryka
 t = rd('k3d_template.html')
 t = t.replace('/*LOGIC*/', rd('parts/parts_logic.js')).replace('/*SOUND*/', rd('k3d_audio.js')).replace('/*WOOD*/', rd('parts/parts_wood.js'))
 t = t.replace('/*GAME3D*/', '\n'.join(rd(f'k3d_{m}.js') for m in MODS))
@@ -13,7 +14,7 @@ open(os.path.join(R, 'index.html'), 'w', encoding='utf-8').write(t)
 # wersja testowa (test/index.html): przeciwnicy, rarytasy, warsztat; atrapa Firebase, osobny zapis, czas 0, bez service workera
 tt = rd('k3d_template.html')
 tt = tt.replace('/*LOGIC*/', rd('parts/parts_logic.js')).replace('/*SOUND*/', rd('k3d_audio.js')).replace('/*WOOD*/', rd('parts/parts_wood.js'))
-tt = tt.replace('/*GAME3D*/', '\n'.join(rd(f'k3d_{m}.js') for m in MODS))
+tt = tt.replace('/*GAME3D*/', '\n'.join(rd(f'k3d_{m}.js') for m in TMODS))
 import re as _re
 fb = _re.findall(r'<script src="https://cdnjs\.cloudflare\.com/ajax/libs/firebase/[^"]*"[^>]*></script>', tt)
 assert len(fb) == 3, fb
