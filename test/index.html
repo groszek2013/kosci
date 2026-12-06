@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl">
-<head><base href="../"><meta name="robots" content="noindex"><script>window.KTEST=1</script>
+<head><base href="../"><meta name="robots" content="noindex"><script>window.KTEST=1;try{const t=JSON.parse(localStorage.getItem("kosci-test-tourn")||"null");if(t&&Date.now()<t.T+5*t.R+600000){window.__tOverride={tid:t.tid,T:t.T};window.__tRound=t.R}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Kości w karczmie 3D</title>
@@ -4436,6 +4436,8 @@ if(KTEST){
     <button type="button" class="btn ${OPPT.rare?'p':''}" data-t="prare">Pewny rarytas po wygranej: ${OPPT.rare?'WŁĄCZONY':'wyłączony'}</button>
     <button type="button" class="btn" data-t="win">Wygraj obecną partię z przeciwnikiem</button>
     <button type="button" class="btn" data-t="tourn">Daj schemat Planszy zwycięzcy (jak za turniej)</button>
+    <button type="button" class="btn p" data-t="ttest">Próbny turniej: start za 2 min, rundy po 3 min</button>
+    ${window.__tOverride?'<button type="button" class="btn" data-t="ttoff">Wyłącz próbny turniej (wróć do niedzielnego)</button>':''}
     <button type="button" class="btn" data-t="all">Daj wszystkie schematy</button>
     <button type="button" class="btn" data-t="none">Zabierz wszystkie schematy (poza Kością kowala)</button>
     <button type="button" class="btn" data-t="reset">Wyczyść cały zapis testowy</button>
@@ -4451,6 +4453,8 @@ if(KTEST){
       if(t==='tourn'){s.bsch['b:zwyc']=1;n='Masz schemat Planszy zwycięzcy.'}
       if(t==='all'){for(const k of Object.keys(SCHEM))schOwned()[k]=1;for(const k of Object.keys(BT))s.bsch[k]=1;n='Masz wszystkie schematy.'}
       if(t==='none'){s.schem={kowal:1};s.bsch={};s.pity={};n='Schematy zabrane.'}
+      if(t==='ttest'){try{localStorage.setItem('kosci-test-tourn',JSON.stringify({tid:'proba-'+Date.now(),T:Date.now()+120000,R:180000}))}catch(e){}location.reload();return}
+      if(t==='ttoff'){try{localStorage.removeItem('kosci-test-tourn')}catch(e){}location.reload();return}
       if(t==='reset'){try{localStorage.removeItem('kosci-test-save')}catch(e){}location.reload();return}
       saveGame();try{walletRender();trLabels()}catch(e){}if(t!=='win'||n)panel(n)});
     o.classList.add('show')};

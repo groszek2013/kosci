@@ -4404,6 +4404,8 @@ if(KTEST){
     <button type="button" class="btn ${OPPT.rare?'p':''}" data-t="prare">Pewny rarytas po wygranej: ${OPPT.rare?'ON':'off'}</button>
     <button type="button" class="btn" data-t="win">Win the current game against the opponent</button>
     <button type="button" class="btn" data-t="tourn">Give the Champion's board blueprint (as for a tournament)</button>
+    <button type="button" class="btn p" data-t="ttest">Próbny turniej: start za 2 min, rundy po 3 min</button>
+    ${window.__tOverride?'<button type="button" class="btn" data-t="ttoff">Wyłącz próbny turniej (wróć do niedzielnego)</button>':''}
     <button type="button" class="btn" data-t="all">Daj wszystkie schematy</button>
     <button type="button" class="btn" data-t="none">Remove all blueprints (except the Smith's die)</button>
     <button type="button" class="btn" data-t="reset">Clear the whole test save</button>
@@ -4419,6 +4421,8 @@ if(KTEST){
       if(t==='tourn'){s.bsch['b:zwyc']=1;n='You have the Champion\'s board blueprint.'}
       if(t==='all'){for(const k of Object.keys(SCHEM))schOwned()[k]=1;for(const k of Object.keys(BT))s.bsch[k]=1;n='Masz wszystkie schematy.'}
       if(t==='none'){s.schem={kowal:1};s.bsch={};s.pity={};n='Schematy zabrane.'}
+      if(t==='ttest'){try{localStorage.setItem('kosci-test-tourn',JSON.stringify({tid:'proba-'+Date.now(),T:Date.now()+120000,R:180000}))}catch(e){}location.reload();return}
+      if(t==='ttoff'){try{localStorage.removeItem('kosci-test-tourn')}catch(e){}location.reload();return}
       if(t==='reset'){try{localStorage.removeItem('kosci-test-save')}catch(e){}location.reload();return}
       saveGame();try{walletRender();trLabels()}catch(e){}if(t!=='win'||n)panel(n)});
     o.classList.add('show')};
