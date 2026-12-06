@@ -77,7 +77,7 @@ footer{width:100%;max-width:460px}
   <div id="cd" hidden></div>
   <div id="score"></div>
   <div id="intro">
-   <p><b>1. Piła.</b> Piła sama idzie wzdłuż deski. Przytrzymaj przycisk, żeby zjechała w prawo, puść, a zjedzie w lewo. Trzymaj ją na linii ołówka (złote pole). Czas rusza dopiero, gdy pierwszy raz naciśniesz.</p>
+   <p><b>1. Piła.</b> Tniesz deskę wzdłuż prostej linii ołówka. Słoje ściągają piłę na boki. Przytrzymaj przycisk, żeby szła w prawo, puść, żeby szła w lewo, i trzymaj ją w złotym polu. Czas rusza dopiero, gdy pierwszy raz naciśniesz.</p>
    <p><b>2. Strug.</b> Pierścień zwęża się do celu na desce. Pchnij strug, gdy się z nim pokryje. Sześć pociągnięć, coraz szybciej.</p>
    <p><b>3. Wosk.</b> Drewno ciemnieje od wosku. Przestań nacierać, gdy znacznik dojdzie do koloru celu.</p>
    <p class="note" style="background:none;border:0">Wersja testowa. Nic się nie zapisuje.</p>
@@ -124,8 +124,8 @@ for(const sx of [-1,1])for(const sz of [-1,1]){const l=new THREE.Mesh(new THREE.
 const stretch=new THREE.Mesh(new THREE.BoxGeometry(BENCH.w-.6,.14,.14),beamM);stretch.position.set(0,-1.6,0);scene.add(stretch);
 const vise=new THREE.Mesh(new THREE.BoxGeometry(.5,.36,.22),beamM);vise.position.set(-2.35,-.1,BENCH.d/2+.05);vise.castShadow=true;scene.add(vise);
 /* wióry na stole i młotek, ekierka */
-const shavM=new THREE.MeshStandardMaterial({color:0xe3c08a,roughness:.7,side:THREE.DoubleSide});
-for(let i=0;i<26;i++){const m=new THREE.Mesh(new THREE.TorusGeometry(.03+Math.random()*.025,.008,4,10,4),shavM);m.position.set(rnd(-2.4,2.4),.01,rnd(-.9,.9));if(Math.abs(m.position.z)<.6&&Math.abs(m.position.x)<1.9)m.position.z=Math.sign(m.position.z||1)*rnd(.65,.9);m.rotation.set(Math.PI/2,0,rnd(0,6));scene.add(m)}
+const shavM=new THREE.MeshStandardMaterial({color:0xc89a62,roughness:.7,side:THREE.DoubleSide});
+for(let i=0;i<8;i++){const m=new THREE.Mesh(new THREE.TorusGeometry(.03+Math.random()*.025,.008,4,10,4),shavM);m.position.set(rnd(-2.4,2.4),.01,rnd(-.9,.9));if(Math.abs(m.position.z)<.6&&Math.abs(m.position.x)<1.9)m.position.z=Math.sign(m.position.z||1)*rnd(.65,.9);m.rotation.set(Math.PI/2,0,rnd(0,6));scene.add(m)}
 const sq=new THREE.Mesh(new THREE.BoxGeometry(.9,.02,.08),toolM);sq.position.set(1.9,.01,-.75);sq.rotation.y=.3;scene.add(sq);const sq2=sq.clone();sq2.scale.x=.5;sq2.position.set(2.15,.01,-.55);sq2.rotation.y=.3+Math.PI/2;scene.add(sq2);
 /* deska do obróbki: drewno albo kamień (plansza kamienna) */
 const PL={L:3.6,W:.9,T:.14};
@@ -201,23 +201,24 @@ function next(fn,ms){act.disabled=true;setTimeout(()=>{act.disabled=false;fn()},
 function countdown(fn){const c=$('#cd');let n=3;act.disabled=true;c.hidden=false;c.textContent=n;knock();const it=setInterval(()=>{n--;if(n>0){c.textContent=n;knock()}else{clearInterval(it);c.textContent='Start!';setTimeout(()=>{c.hidden=true},500);act.disabled=false;fn()}},700)}
 /* ===== 1. PIŁA ===== */
 const P={len:10,dur:0,go:false,hold:false,lvl:.5,vel:0,inZone:0,zw:.2,ph:[rnd(0,6),rnd(0,6)],last:null,stroke:0};
-const zoneAt=t=>.5+.24*Math.sin(t*.42+P.ph[0])+.07*Math.sin(t*1.1+P.ph[1]);
+const zoneAt=t=>.5,grainAt=t=>.22*Math.sin(t*.8+P.ph[0])+.12*Math.sin(t*2.1+P.ph[1]);
 const xAt=t=>-PL.L/2+.2+(PL.L-.4)*Math.min(1,t/P.len),zAt=l=>(l-.5)*PL.W*.85;
-function drawLine(){mx.clearRect(0,0,mc.width,mc.height);mx.strokeStyle='rgba(40,30,22,.85)';mx.lineWidth=3;mx.setLineDash([14,9]);mx.beginPath();for(let t=0;t<=P.len;t+=.05){const x=U(xAt(t)),y=V(zAt(zoneAt(t)));t?mx.lineTo(x,y):mx.moveTo(x,y)}mx.stroke();mx.setLineDash([]);marks.needsUpdate=true}
+function drawLine(){mx.clearRect(0,0,mc.width,mc.height);const y=V(0),x0=U(-PL.L/2+.08),x1=U(PL.L/2-.08);mx.strokeStyle='rgba(35,28,22,.9)';mx.lineWidth=3.2;mx.lineCap='round';mx.beginPath();mx.moveTo(x0,y);mx.lineTo(x1,y);mx.stroke();
+  mx.lineWidth=2;for(const xx of [x0+30,x1-30]){mx.beginPath();mx.moveTo(xx-9,y-14);mx.lineTo(xx+9,y+14);mx.moveTo(xx+9,y-14);mx.lineTo(xx-9,y+14);mx.stroke()}marks.needsUpdate=true}
 function sawStart(){setStep(1);$('#intro').hidden=true;$('#res').hidden=true;$('#prog').hidden=false;$('#prog i').style.width='0';$('#hg').hidden=false;
   Object.assign(P,{dur:0,go:false,hold:false,lvl:zoneAt(0),vel:0,inZone:0,last:null,stroke:0});drawLine();saw.visible=true;plane.visible=false;rag.visible=false;if(made){scene.remove(made);made=null}
   act.textContent='Prowadź piłę';hint.textContent='Przytrzymaj przycisk, czas ruszy, gdy zaczniesz';hgDraw()}
 function hgDraw(){const z=$('#hg .zone'),c=zoneAt(P.dur);z.style.left=(c-P.zw/2)*100+'%';z.style.width=P.zw*100+'%';$('#hg .mk').style.left=P.lvl*100+'%'}
 function sawTick(dt){if(!P.go&&P.hold)P.go=true;const x=xAt(P.dur),z=zAt(P.lvl);
-  if(P.go){P.dur+=dt;P.vel=lerp(P.vel,P.hold?.32:-.28,Math.min(1,dt*7));P.lvl=Math.max(0,Math.min(1,P.lvl+P.vel*dt));
+  if(P.go){P.dur+=dt;P.vel=lerp(P.vel,(P.hold?.26:-.26)+grainAt(P.dur),Math.min(1,dt*6));P.lvl=Math.max(0,Math.min(1,P.lvl+P.vel*dt));
     const c=zoneAt(P.dur),ok=Math.abs(P.lvl-c)<=P.zw/2;if(ok)P.inZone+=dt;$('#hg').classList.toggle('in',ok);
-    const nx=U(x),ny=V(z);if(P.last){mx.strokeStyle='rgba(18,10,4,.95)';mx.lineWidth=7;mx.beginPath();mx.moveTo(P.last[0],P.last[1]);mx.lineTo(nx,ny);mx.stroke();marks.needsUpdate=true}P.last=[nx,ny];
+    const nx=U(x),ny=V(z);if(P.last){mx.strokeStyle='rgba(22,12,5,.9)';mx.lineWidth=4;mx.lineCap='round';mx.beginPath();mx.moveTo(P.last[0],P.last[1]);mx.lineTo(nx,ny);mx.stroke();marks.needsUpdate=true}P.last=[nx,ny];
     P.stroke+=dt*7;if(Math.random()<.7)spawn(x-.05,PL.T,z+rnd(-.03,.03),2);
     if(sawN){sawN.g.gain.setTargetAtTime(.1+.12*Math.abs(Math.sin(P.stroke)),ac.currentTime,.03);sawN.f.frequency.setTargetAtTime(1400+900*Math.abs(Math.cos(P.stroke)),ac.currentTime,.03)}
     $('#prog i').style.width=Math.min(100,P.dur/P.len*100)+'%';hint.textContent=`Prosto po linii: ${Math.round(Math.min(1,P.inZone/(P.len*.85))*100)}%`}
   saw.position.set(x+.15+Math.sin(P.stroke)*.18,PL.T-.06,z);saw.rotation.set(0,0,-.32);hgDraw();
   if(P.go&&P.dur>=P.len){S.res[0]=Math.min(1,P.inZone/(P.len*.85));if(sawN){sawN.g.gain.setTargetAtTime(0,ac.currentTime,.05)}P.hold=false;act.classList.remove('down');
-    pop(S.res[0]>.85?'Równiutko!':S.res[0]>.5?'Dobre cięcie':'Krzywo',S.res[0]>.85?2:S.res[0]>.5?1:0);setStep(1.5);next(()=>countdown(planeStart),900)}}
+    mx.clearRect(0,0,mc.width,mc.height);marks.needsUpdate=true;pop(S.res[0]>.85?'Równiutko!':S.res[0]>.5?'Dobre cięcie':'Krzywo',S.res[0]>.85?2:S.res[0]>.5?1:0);setStep(1.5);next(()=>countdown(planeStart),900)}}
 /* ===== 2. STRUG ===== */
 const A={hit:0,n:6,r:0,spd:0,target:20,res:[],wait:0,slide:0};
 function planeStart(){setStep(2);$('#hg').hidden=true;$('#prog i').style.width='0';saw.visible=false;plane.visible=true;hint.textContent='Pchnij strug, gdy pierścień dotknie celu';act.textContent='Strugaj!';Object.assign(A,{hit:0,res:[],wait:.6,slide:0});ringReset()}
