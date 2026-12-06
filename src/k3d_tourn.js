@@ -15,10 +15,15 @@ function tWawParts(t){const f=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/
   const o={};f.formatToParts(new Date(t)).forEach(p=>o[p.type]=p.value);return {y:+o.year,m:+o.month,d:+o.day,h:+o.hour%24,mi:+o.minute,wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(o.weekday)}}
 function tWawTs(y,m,d,h,mi){let t=Date.UTC(y,m-1,d,h,mi);for(let i=0;i<2;i++){const p=tWawParts(t);t-=Date.UTC(p.y,p.m-1,p.d,p.h,p.mi)-Date.UTC(y,m-1,d,h,mi)}return t}
 const tNow=()=>Date.now()+(TS_.offset||0);
+/* przesunięcia startu z powodów technicznych: 'RRRR-MM-DD':[godz,min] */
+var T_DELAY={'2026-12-06':[20,30]};
+function tStartAt(y,m,d){const q=tWawParts(tWawTs(y,m,d,12,0)),k=`${q.y}-${String(q.m).padStart(2,'0')}-${String(q.d).padStart(2,'0')}`,hm=T_DELAY[k]||[20,0];return tWawTs(y,m,d,hm[0],hm[1])}
+function tHM(T){const p=tWawParts(T);return `${p.h}:${String(p.mi).padStart(2,'0')}`}
+function tDelayed(T){const p=tWawParts(T);return p.h!==20||p.mi!==0}
 function tCurrent(){
   if(window.__tOverride)return window.__tOverride;
   const now=tNow(),p=tWawParts(now);let add=(7-p.wd)%7;
-  let T=tWawTs(p.y,p.m,p.d+add,20,0);if(now>T+60*60000)T=tWawTs(p.y,p.m,p.d+add+7,20,0);
+  let T=tStartAt(p.y,p.m,p.d+add);if(now>T+60*60000)T=tStartAt(p.y,p.m,p.d+add+7);
   const q=tWawParts(T);return {tid:`${q.y}-${String(q.m).padStart(2,'0')}-${String(q.d).padStart(2,'0')}`,T};
 }
 const tWhen=T=>new Date(T).toLocaleString('pl-PL',{weekday:'long',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -177,6 +182,7 @@ function tOpen(){tWatch();$('#start').classList.remove('show');$('#tournOv').cla
 function tRender(){
   const D=TS_.data,T=TS_.T,now=tNow(),ph=tPhase(),regs=Object.entries(D.reg||{}).sort((a,b)=>(a[1].t||0)-(b[1].t||0)),pot=tPot(D),mine=!!tReg();
   $('#tWhen').textContent=tWhen(T);
+  {const x=$('#tDelay');if(x){const d=tDelayed(T)&&['reg','lock'].includes(tPhase());x.hidden=!d;if(d)x.textContent=`Z powodów technicznych turniej rozpocznie się o ${tHM(T)}.`}}
   {const x=$('#tXmas');if(x)x.hidden=!(typeof trophyDay==='function'&&trophyDay(T)===TROPHY_XMAS_DAY)}
   $('#tPot').innerHTML=`Pula: <b>${fmtGr(pot)}</b> · 1. miejsce ${fmtGr(Math.round(pot*.6))} · 2. miejsce ${fmtGr(Math.round(pot*.25))} · półfinały po ${fmtGr(Math.round(pot*.075))}`;
   const body=$('#tBody'),act=$('#tAct');let h='',a='';
@@ -201,7 +207,7 @@ function tRender(){
     for(let g=0;g<4;g++){h+=`<div class="tg"><b>Grupa ${'ABCD'[g]}</b>`+tTable(draw,M,g).map((r,i)=>`<div class="${r.slot===me?'me':''}${i===0&&tGroupWinner(draw,M,g)!=null?' w':''}"><span>${esc(tName(draw,r.slot))}</span><em>${r.w}/${r.p}</em></div>`).join('')+'</div>'}
     h+='</div>';
   }
-  h+=`<details class="trules"><summary>Zasady turnieju</summary><p>Turniej odbywa się co niedzielę o 20:00 (czas polski). Wpisowe ${fmtGr(T_FEE)}. Gra 16 graczy w 4 grupach po 4: każdy z każdym, partie do ${T_TARGET} pkt. Zwycięzcy grup grają półfinały, a potem finał. Każda runda trwa 10 minut. Nierozegrany mecz rozstrzyga wynik w chwili końca rundy, a mecz z botem bez gry wygrywa bot.</p><p>Bądź w grze o 20:00. Kto się nie pojawi, tego zastąpi bot, a wpisowe przepada. Wolne miejsca też zajmują boty. Do puli trafia wpisowe graczy, a karczma dokłada ${fmtGr(T_BOTFEE)} za każdego bota. Podział puli: 1. miejsce 60%, 2. miejsce 25%, przegrani półfinaliści po 7,5%.</p></details>`;
+  h+=`<details class="trules"><summary>Zasady turnieju</summary><p>Turniej odbywa się co niedzielę o 20:00 (czas polski)${tDelayed(T)?`, dziś wyjątkowo o ${tHM(T)}`:''}. Wpisowe ${fmtGr(T_FEE)}. Gra 16 graczy w 4 grupach po 4: każdy z każdym, partie do ${T_TARGET} pkt. Zwycięzcy grup grają półfinały, a potem finał. Każda runda trwa 10 minut. Nierozegrany mecz rozstrzyga wynik w chwili końca rundy, a mecz z botem bez gry wygrywa bot.</p><p>Bądź w grze o 20:00. Kto się nie pojawi, tego zastąpi bot, a wpisowe przepada. Wolne miejsca też zajmują boty. Do puli trafia wpisowe graczy, a karczma dokłada ${fmtGr(T_BOTFEE)} za każdego bota. Podział puli: 1. miejsce 60%, 2. miejsce 25%, przegrani półfinaliści po 7,5%.</p></details>`;
   body.innerHTML=h;act.innerHTML=a;
   const rb=$('#tReg'),ub=$('#tUnreg'),pb=$('#tPlay');if(rb)rb.onclick=tRegister;if(ub)ub.onclick=tUnregister;if(pb)pb.onclick=tPlay;
 }
@@ -212,8 +218,9 @@ function heraldText(){
   const D=TS_.data,T=TS_.T,now=tNow(),ph=TS_.ref?tPhase():null,n=Object.keys(D.reg||{}).length,id=TS_.tid||'';HER_KEY='';
   const HG=TS_.her;if(HG&&HG.t&&(!HG.until||now<HG.until)){HER_KEY='c:'+HG.t;return HG.t}
   if(!ph)return '';
-  if(ph==='reg'){if(T-now<=15*60000){HER_KEY='soon:'+id;return `Turniej za ${tLeft(T-now)}! Zapisani: ${n}/${T_SEATS}. Bądź w grze o 20:00.`}
-    if(T-now<=2*86400000){HER_KEY='reg2:'+id;return `Turniej w niedzielę o 20:00. Wpisowe ${fmtGr(T_FEE)}, pula ${fmtGr(tPot(D))}. Zapisy w Ratuszu!`}
+  if((ph==='reg'||ph==='lock')&&tDelayed(T)&&T-now<=2*86400000&&T-now>15*60000){HER_KEY='delay:'+id;return `Uwaga! Z powodów technicznych turniej rozpocznie się dziś o ${tHM(T)}. Zapisani: ${n}/${T_SEATS}.`}
+  if(ph==='reg'){if(T-now<=15*60000){HER_KEY='soon:'+id;return `Turniej za ${tLeft(T-now)}! Zapisani: ${n}/${T_SEATS}. Bądź w grze o ${tHM(T)}.`}
+    if(T-now<=2*86400000){HER_KEY='reg2:'+id;return `Turniej w niedzielę o ${tHM(T)}. Wpisowe ${fmtGr(T_FEE)}, pula ${fmtGr(tPot(D))}. Zapisy w Ratuszu!`}
     HER_KEY='reg:'+id;return `Zapisy na niedzielny turniej otwarte! Pula ${fmtGr(tPot(D))}. Szczegóły w Ratuszu.`}
   if(ph==='lock'){HER_KEY='lock:'+id;return 'Losowanie grup turniejowych…'}
   if(ph[0]==='r'){const m=tMyMatch();if(m&&!m.res&&m.oppSlot!=null){HER_KEY='m:'+id+ph;return `${T_ROUNDS[+ph[1]].n}: czas na Twój mecz z ${m.opp}!`}HER_KEY='r:'+id+ph;return `Trwa turniej: ${T_ROUNDS[+ph[1]].n}.`}

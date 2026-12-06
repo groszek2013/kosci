@@ -63,7 +63,7 @@ function halSheetLines(){
   if(typeof TS_==='undefined'||!TS_.T)return ['Turniej','co niedzielę','o 20:00','','Zapisy u pisarza'];
   const D=TS_.data||{},ph=tPhase(),n=Object.keys(D.reg||{}).length,day=new Date(TS_.T).toLocaleDateString('pl-PL',{day:'numeric',month:'numeric'});
   const nm=i=>i==null?'?':String(tName(D.draw,i)).replace(' (bot)','');
-  if(ph==='reg'||ph==='lock')return ['Turniej '+day,'godz. 20:00','Pula '+fmtGr(tPot(D)),'Zapisani '+n+'/'+T_SEATS,ph==='lock'?'Losowanie…':tReg()?'Jesteś zapisany':'Zapisy otwarte'];
+  if(ph==='reg'||ph==='lock')return ['Turniej '+day,'godz. '+tHM(TS_.T),'Pula '+fmtGr(tPot(D)),'Zapisani '+n+'/'+T_SEATS,ph==='lock'?'Losowanie…':tReg()?'Jesteś zapisany':'Zapisy otwarte'];
   if(ph==='cancelled')return ['Turniej '+day,'odwołany','','Brak graczy','na starcie'];
   const M=D.m||{},ms=tMatches(D.draw,M),f=ms.find(x=>x.mid==='f'),s0=ms.find(x=>x.mid==='sf0'),s1=ms.find(x=>x.mid==='sf1');
   if(ph==='over'&&M.f){const w=M.f.w===0?f.a:f.b,sec=M.f.w===0?f.b:f.a;return ['Mistrz turnieju',nm(w),'2. miejsce',nm(sec),'Chwała zwycięzcy!']}
