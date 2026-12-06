@@ -5264,6 +5264,56 @@ function tPrizeScreen(pl,prize,onTake){
 }
 /* w teście: po wypłacie z turnieju pokaż ekran nagrody */
 if(window.KTEST||window.T_CALL_LIVE){const _tp=tPayout;tPayout=function(){const st=SAVE.tourn&&TS_.tid&&SAVE.tourn[TS_.tid],was=st&&st.done;_tp();try{const s2=SAVE.tourn&&SAVE.tourn[TS_.tid];if(s2&&s2.done&&!was&&s2.prize){const draw=TS_.data.draw,M=TS_.data.m,me=tMySlot(draw),f=tMatches(draw,M).find(x=>x.mid==='f'),w=M.f.w===0?f.a:f.b;tPrizeScreen(me===w?1:(me===f.a||me===f.b)?2:3,s2.prize)}}catch(e){}}}
+/* ---------- Podgląd gry na żywo (turniej): grający wysyła stan stołu do live/{mid}_v, inni mogą oglądać (T_FAST, na razie test) ---------- */
+if(T_FAST){
+ let TW_last=0,TW_tm=0,TW_sig='';
+ const twCtx=()=>{try{
+   if(MODE==='ai'&&typeof TOURN!=='undefined'&&TOURN&&S)return {mid:TOURN.mid,aIsP0:!!TOURN.meA,send:true};
+   if(MODE==='online'&&ON&&ON.tourn&&S&&ON.started){const m=tMatches(TS_.data.draw||{slots:[]},TS_.data.m||{}).find(x=>x.mid===ON.tourn.mid);return {mid:ON.tourn.mid,aIsP0:m?m.a===ON.tourn.slots[0]:true,send:S.cur===ON.me}}
+ }catch(e){}return null};
+ const twSnap=c=>{const ab=x=>c.aIsP0?[x[0],x[1]]:[x[1],x[0]];let ss=0;try{ss=Math.max(0,scoreOf(selVals()))}catch(e){}
+   return {sc:ab(S.scores),cur:(S.cur===0)===c.aIsP0?0:1,tp:S.turn+(S.phase==='pick'?ss:0),ph:S.phase,d:S.dice.map(d=>[d.v|0,d.kept?1:0,d.sel?1:0]),fb:S.phase==='farkle'?S.turn:0}};
+ const twSend=()=>{TW_tm=0;const c=twCtx();if(!c||!c.send||!TS_.ref)return;const v=twSnap(c),sig=JSON.stringify(v);if(sig===TW_sig)return;TW_sig=sig;TW_last=Date.now();v.t=TS();TS_.ref.child('live/'+c.mid+'_v').set(v).catch(()=>{})};
+ const _rnd=render;render=function(){_rnd.apply(this,arguments);try{if(!twCtx())return;if(TW_tm)return;const w=Math.max(0,450-(Date.now()-TW_last));TW_tm=setTimeout(twSend,w)}catch(e){}};
+ /* widok widza */
+ const st=document.createElement('style');st.textContent=`#tWatchOv{position:fixed;inset:0;z-index:65;display:grid;place-items:center;background:#000c;padding:14px}#tWatchOv[hidden]{display:none}
+  #tWatchOv .tw{position:relative;width:min(94vw,420px);padding:14px 14px 12px;border-radius:20px;color:#f6ead0;background:linear-gradient(160deg,#4a2c14,#21120a);border:2px solid #e9c873;box-shadow:0 0 0 4px #0006,0 10px 30px #000c}
+  #tWatchOv .twh{display:flex;align-items:center;gap:8px;font:800 13px "Alegreya Sans";letter-spacing:.12em;color:#ff8a6a}#tWatchOv .twh::before{content:"";width:9px;height:9px;border-radius:50%;background:#ff5a3a;animation:tPulse 1.2s infinite}
+  #tWatchOv .twh{padding-right:30px}#tWatchOv .twh small{margin-left:auto;color:#cdbb98;letter-spacing:0;font-weight:600}#tWatchOv .x{position:absolute;right:8px;top:4px;background:none;border:0;color:#e9c873;font:800 26px sans-serif;cursor:pointer}
+  #tWatchOv .twp{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:10px 0 6px}#tWatchOv .twp>div{padding:8px;border-radius:12px;background:#0004;border:1px solid #e9c87322;text-align:center}
+  #tWatchOv .twp>div.on{border-color:#ffd77a;box-shadow:0 0 12px #ffd77a55}#tWatchOv .twp b{display:block;font:800 15px "Alegreya Sans";white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tWatchOv .twp em{display:block;font:800 26px "Alegreya";font-style:normal;color:#ffd77a}
+  #tWatchOv .twp i{font:700 13px "Alegreya Sans";font-style:normal;color:#cdbb98}#tWatchOv .twt{margin:8px 0 4px;padding:10px 6px;border-radius:16px;background:radial-gradient(ellipse at 50% 40%,#2f5a3a,#173020);border:3px solid #6a4424;box-shadow:inset 0 0 18px #000a}
+  #tWatchOv .twd{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;min-height:52px}#tWatchOv .twd svg{width:46px;height:46px;filter:drop-shadow(0 3px 2px #0009);transition:transform .25s}
+  #tWatchOv .twd svg.sel{transform:translateY(-6px);filter:drop-shadow(0 0 6px #ffd77a)}#tWatchOv .twk{display:flex;justify-content:center;gap:4px;margin-top:8px;min-height:30px}#tWatchOv .twk svg{width:28px;height:28px;opacity:.85}
+  #tWatchOv .twk:empty::before{content:"Odłożone kości pojawią się tutaj";font:600 12px "Alegreya Sans";color:#9fbfa6;align-self:center}
+  #tWatchOv .twm{text-align:center;font:700 16px "Alegreya Sans";min-height:22px;margin:8px 0 2px}#tWatchOv .twm.bad{color:#ff9a7a}#tWatchOv .twm.ok{color:#9fe0b8}
+  #tWatchOv .twr{display:flex;gap:6px;overflow-x:auto;margin-top:8px}#tWatchOv .twr button{flex:none;padding:6px 10px;border-radius:10px;border:1px solid #e9c87355;background:#0004;color:#f6ead0;font:700 13px "Alegreya Sans";cursor:pointer}#tWatchOv .twr button.on{background:#e9c87333;border-color:#ffd77a}
+  .tlive .lm .tw-go{grid-column:1/4;justify-self:center;margin-top:2px;padding:4px 14px;border-radius:10px;border:1px solid #ffd77a88;background:#ffd77a22;color:#ffd77a;font:800 13px "Alegreya Sans";cursor:pointer}`;document.head.appendChild(st);
+ const ov=document.createElement('div');ov.id='tWatchOv';ov.hidden=true;ov.innerHTML='<div class="tw"><button type="button" class="x" aria-label="Zamknij">×</button><div class="twh">NA ŻYWO <small></small></div><div class="twp"></div><div class="twt"><div class="twd"></div><div class="twk"></div></div><div class="twm"></div><div class="twr"></div></div>';document.body.appendChild(ov);
+ let TW_mid=null;
+ ov.querySelector('.x').onclick=()=>{ov.hidden=true;TW_mid=null};ov.addEventListener('click',e=>{if(e.target===ov){ov.hidden=true;TW_mid=null}});
+ const die=(v,cls)=>{v=Math.max(1,Math.min(6,v|0));return `<svg viewBox="0 0 128 128" class="${cls||''}"><rect x="6" y="6" width="116" height="116" rx="22" fill="#f4ead2" stroke="#8a6a3a" stroke-width="4"/>${PIPS[v].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="11" fill="${v===1?'#a8281e':'#2a1a0e'}"/>`).join('')}</svg>`};
+ const twMatches=()=>{const D=TS_.data,draw=D.draw;if(!draw||draw.cancelled)return [];const ph=tPhase();if(ph[0]!=='r')return [];const ri=+ph[1],M=D.m||{};
+   return tMatches(draw,M).filter(m=>m.round===ri&&m.a!=null&&m.b!=null&&!(tIsBot(draw,m.a)&&tIsBot(draw,m.b)))};
+ function twRender(){if(ov.hidden||!TW_mid)return;const D=TS_.data,draw=D.draw;if(!draw)return;const L=D.live||{},v=L[TW_mid+'_v'],M=(D.m||{})[TW_mid];
+   const m=tMatches(draw,D.m||{}).find(x=>x.mid===TW_mid);if(!m)return;const nA=esc(tName(draw,m.a)),nB=esc(tName(draw,m.b));
+   const sc=M?M.s:v?v.sc:(L[TW_mid]&&L[TW_mid].s)||[0,0],cur=v&&!M?v.cur:-1;
+   ov.querySelector('.twp').innerHTML=`<div class="${cur===0?'on':''}"><b>${nA}</b><em>${sc[0]}</em>${cur===0?`<i>tura: ${v.tp} pkt</i>`:'<i>&nbsp;</i>'}</div><i>do ${T_TARGET}</i><div class="${cur===1?'on':''}"><b>${nB}</b><em>${sc[1]}</em>${cur===1?`<i>tura: ${v.tp} pkt</i>`:'<i>&nbsp;</i>'}</div>`;
+   const ago=v&&v.t?Math.max(0,Math.round((tNow()-v.t)/1000)):null;ov.querySelector('.twh small').textContent=M?'mecz zakończony':ago==null?'czekamy na pierwszy rzut':ago<5?'teraz':`${ago} s temu`;
+   const dd=v?v.d||[]:[],free=dd.filter(x=>!x[1]),kept=dd.filter(x=>x[1]);
+   ov.querySelector('.twd').innerHTML=v&&v.ph!=='start'?free.map(x=>die(x[0],x[2]?'sel':'')).join(''):'';ov.querySelector('.twk').innerHTML=kept.map(x=>die(x[0])).join('');
+   const who=v?(v.cur===0?nA:nB):'',mm=ov.querySelector('.twm');let t='',c='';
+   if(M){const w=M.w===0?nA:nB;t=`Wygrywa ${w}!`;c='ok'}else if(!v)t='Mecz jeszcze się nie zaczął.';
+   else if(v.ph==='farkle'){t=`${who}: pudło! Przepada ${v.fb} pkt.`;c='bad'}else if(v.ph==='rolling')t=`${who} rzuca…`;else if(v.ph==='pick')t=`${who} wybiera kości`;else if(v.ph==='over')t='Koniec meczu';else t=`Kolej: ${who}`;
+   mm.innerHTML=t;mm.className='twm '+c;
+   const me=tMySlot(draw),ms=twMatches().filter(x=>x.a!==me&&x.b!==me);ov.querySelector('.twr').innerHTML=ms.length>1?ms.map(x=>`<button type="button" data-m="${x.mid}" class="${x.mid===TW_mid?'on':''}">${esc(tName(draw,x.a)).replace(' (bot)','')} – ${esc(tName(draw,x.b)).replace(' (bot)','')}</button>`).join(''):'';
+   ov.querySelectorAll('.twr button').forEach(b=>b.onclick=()=>{TW_mid=b.dataset.m;twRender()})}
+ window.tWatchOpen=function(mid){TW_mid=mid;ov.hidden=false;twRender()};
+ setInterval(twRender,1000);const _ad=tAfterData;tAfterData=function(){_ad();try{twRender()}catch(e){}};
+ /* przycisk „Oglądaj” przy meczach w sekcji NA ŻYWO (oprócz własnego meczu) */
+ const _r4=tRender;tRender=function(){_r4();try{const D=TS_.data,draw=D.draw;if(!draw)return;const me=tMySlot(draw),ms=twMatches().filter(m=>!(D.m||{})[m.mid]);
+   const rows=document.querySelectorAll('#tBody .tlive .lm');rows.forEach((r,i)=>{const m=ms[i];if(!m||m.a===me||m.b===me)return;const b=document.createElement('button');b.type='button';b.className='tw-go';b.textContent='▶ Oglądaj';b.onclick=()=>tWatchOpen(m.mid);r.appendChild(b)})}catch(e){}};
+}
 
 }
 </script>
