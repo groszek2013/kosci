@@ -15,13 +15,54 @@ function kosDur(m){const h=Math.floor(m/60),r=m%60;return h?h+' godz.'+(r?' '+r+
 function kosLeftN(){return Math.max(0,KOS_DAY-kosS().n)}
 function kosIco(k,sz){return `<svg viewBox="0 0 512 512" style="width:${sz||30}px;height:${sz||30}px;color:#e9c873;fill:currentColor" aria-hidden="true">${KOS_ICO[k]||''}</svg>`}
 /* ile minut skróci dana ofiara i ile kosztuje (przy obecnej wyprawie) */
+/* odpust w niedzielę: wszystkie ofiary taniej */
+var KOS_ODPUST=.3;
+function kosOdpust(){return new Date(trNow()).getDay()===0}
+function kosPrice(g){return kosOdpust()?Math.round(g*(1-KOS_ODPUST)/5)*5:g}
 function kosCalc(of){const e=trExp();if(!e)return null;const left=Math.ceil(Math.max(0,e.t1-trNow())/60000);if(left<=0)return null;
-  const m=of.min?Math.min(of.min,left):left;return {m,left,full:m>=left,price:Math.max(KOS_MIN_PRICE,m*KOS_GR_MIN)}}
-function kosBless(id){const of=KOS_OFF.find(o=>o.id===id),e=trExp(),c=of&&kosCalc(of);if(!c||!trTimeOk())return '';
-  if(kosLeftN()<=0)return 'Na dziś wystarczy. Zakonnik błogosławi najwyżej '+KOS_DAY+' razy dziennie.';
-  if(SAVE.gr<c.price)return 'Za mało groszy na tę ofiarę.';
-  SAVE.gr-=c.price;stat('grSpent',c.price);stat('blessings');kosS().n++;e.t1=c.full?trNow():Math.max(trNow(),e.t1-c.m*60000);saveGame();
+  const m=of.min?Math.min(of.min,left):left,base=Math.max(KOS_MIN_PRICE,m*KOS_GR_MIN);return {m,left,full:m>=left,base,price:kosPrice(base)}}
+/* darmowe świece za prośby zakonnika */
+function kosQ(){const s=trS();s.kosq=s.kosq||{free:0,streak:0,last:'',done:''};return s.kosq}
+function kosBless(id,free){const of=KOS_OFF.find(o=>o.id===id),e=trExp(),c=of&&kosCalc(of);if(!c||!trTimeOk())return '';
+  if(free){const q=kosQ();if(id!=='swieca'||q.free<=0)return '';q.free--}
+  else{if(kosLeftN()<=0)return 'Na dziś wystarczy. Zakonnik błogosławi najwyżej '+KOS_DAY+' razy dziennie.';
+    if(SAVE.gr<c.price)return 'Za mało groszy na tę ofiarę.';
+    SAVE.gr-=c.price;stat('grSpent',c.price);kosS().n++}
+  stat('blessings');e.t1=c.full?trNow():Math.max(trNow(),e.t1-c.m*60000);saveGame();
   try{walletRender();coinSfx(5);vibe(30);trLabels()}catch(x){}return c.full?'ok-full':'ok'}
+/* błogosławieństwo szczęścia: przez godzinę jeden darmowy przerzut na partię (karczmarz i przeciwnicy na szlaku; nie turniej, nie online) */
+var KOS_LUCK={price:500,min:60};
+function kosLuckLeft(){const l=trS().kosl;return l?Math.max(0,l.t1-trNow()):0}
+function kosLuckBuy(){if(kosLuckLeft()>0)return 'Błogosławieństwo szczęścia już działa.';const p=kosPrice(KOS_LUCK.price);if(SAVE.gr<p)return 'Za mało groszy na tę ofiarę.';
+  SAVE.gr-=p;stat('grSpent',p);stat('blessings');const n=trNow();trS().kosl={t1:n+KOS_LUCK.min*60000};saveGame();try{walletRender();coinSfx(5);vibe(30)}catch(x){}return 'ok'}
+function kosLuckOk(){return kosLuckLeft()>0&&MODE==='ai'&&(!TOURN||TOURN.opp)&&S&&S.cur===0&&!S.lkUsed}
+{const _td=throwDice;throwDice=async function(act,forced){await _td(act,forced);
+  try{if(!forced&&kosLuckOk()&&!options(act.map(d=>d.v)).length){S.lkUsed=1;const G0=S;msg('Pudło… ale błogosławieństwo szczęścia daje Ci drugi rzut!');toast('Błogosławieństwo szczęścia: rzucasz jeszcze raz!',2600);try{vibe(40)}catch(x){}
+    await wait(1300);if(S!==G0)return;await _td(act,forced)}}catch(x){}}}
+/* prośby zakonnika: raz dziennie przynieś surowce; nagroda: grosze (dużo więcej niż w skupie) i darmowa świeca; 7 dni z rzędu = trofeum */
+var KOS_REQ=[
+  {m:'miod',n:5,gr:150,t:'Potrzebuję miodu na świece woskowe i dla chorych braci.'},
+  {m:'ryba',n:4,gr:120,t:'Jutro post. Przynieś ryb dla ubogich przy furcie.'},
+  {m:'kamien',n:10,gr:150,t:'Mur przy dzwonnicy się sypie. Przydałby się kamień.'},
+  {m:'drewno',n:8,gr:120,t:'Zimno w kaplicy. Przynieś drewna do pieca.'},
+  {m:'kosc',n:4,gr:120,t:'Rzeźbię różańce z kości. Przyniesiesz trochę?'},
+  {m:'ruda',n:6,gr:150,t:'Kowal ma wykuć nowe okucia do drzwi kościoła. Brakuje rudy.'},
+  {m:'wegiel',n:6,gr:150,t:'W kadzielnicy i w piecu skończył się węgiel.'}];
+var KOS_REQ_N={drewno:'Drewno',ruda:'Ruda żelaza',kamien:'Kamień',kosc:'Kość zwierzęca',ryba:'Ryba',miod:'Miód',wegiel:'Węgiel'},KOS_STREAK=7;
+function kosReq(){const d=dayKey();let h=0;for(const c of d)h=(h*31+c.charCodeAt(0))>>>0;return KOS_REQ[h%KOS_REQ.length]}
+function kosReqDo(){const q=kosQ(),r=kosReq(),d=dayKey();if(q.done===d)return '';if(trHave(r.m)<r.n)return 'Masz za mało: '+KOS_REQ_N[r.m]+'.';
+  for(let i=0;i<r.n;i++)trTake(r.m);const y=dayKey(new Date(Date.now()-864e5));q.streak=q.last===y?q.streak+1:1;q.last=d;q.done=d;q.free++;SAVE.gr+=r.gr;stat('monkTasks');
+  let tr='';if(q.streak>=KOS_STREAK){SAVE.trophies=SAVE.trophies||{};if(!SAVE.trophies.pielgrzym){SAVE.trophies.pielgrzym=Date.now();tr=1;try{pubT=0;pubPush()}catch(x){}}}
+  saveGame();try{walletRender();coinSfx(5);vibe(30);if(typeof kuzInv==='function')kuzInv()}catch(x){}
+  if(tr)setTimeout(()=>{toast('Nowe trofeum na półce w skrzyni: '+TROPHIES.pielgrzym.name+'.',5000);try{coinSfx(8)}catch(x){}},1800);return 'ok'}
+TROPHIES.pielgrzym={name:'Różaniec pielgrzyma',sub:'Za '+KOS_STREAK+' dni z rzędu próśb zakonnika.',art:'rosary',metal:'gold',hidden:1};
+{const _ta=trophyArt;trophyArt=function(a,dim,metal){if(a!=='rosary')return _ta(a,dim,metal);const m=TR_METAL[metal||'gold'],gid='trGr'+(metal||'gold'),g=dim?'#6a5a44':`url(#${gid})`,d=dim?'#4a3e2e':m[3];
+  const defs=dim?'':`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m[0]}"/><stop offset=".45" stop-color="${m[1]}"/><stop offset="1" stop-color="${m[2]}"/></linearGradient></defs>`;
+  let b='';for(let i=0;i<16;i++){const a2=(i/16)*Math.PI*2-Math.PI/2,x=32+15*Math.cos(a2),y=22+13*Math.sin(a2);if(i===4||i===12)continue;b+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="${g}" stroke="${d}" stroke-width=".8"/>`}
+  return `<svg viewBox="0 0 64 64" aria-hidden="true">${defs}<path d="M18 61h28l-3-5H21z" fill="${d}" opacity=".6"/>${b}<circle cx="32" cy="38" r="2.6" fill="${g}" stroke="${d}" stroke-width=".8"/><circle cx="32" cy="43" r="2.6" fill="${g}" stroke="${d}" stroke-width=".8"/><path d="M29.5 46h5v4h4v4h-4v4h-5v-4h-4v-4h4z" fill="${g}" stroke="${d}" stroke-width="1"/></svg>`}}
+/* wolniejsze odnawianie Sił (Patryk 6.12: ładują się za szybko); jedzenie z karczmy dalej stawia od razu */
+SIL_RG=[5,6,6,8];
+UPG.chata.lv[0].desc='Lepiej śpisz. Siły wracają 6 na godzinę zamiast 5.';UPG.chata.lv[2].desc='Ciepło i sucho. Siły wracają 8 na godzinę.';
 {const st=document.createElement('style');st.textContent=`
 .kos-exp{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center}.kos-exp .mi,.kos-exp svg{width:48px;height:48px}
 .kos-exp b{font:800 17px/1.15 "Alegreya Sans";color:#f6ead0}.kos-exp small{display:block;font:600 13.5px/1.3 "Alegreya Sans";color:#cdbb98;margin-top:3px}
@@ -32,36 +73,63 @@ function kosBless(id){const of=KOS_OFF.find(o=>o.id===id),e=trExp(),c=of&&kosCal
 .kos-it b{font:800 16px/1.15 "Alegreya Sans";color:#f6ead0}.kos-it p{margin:3px 0 4px;font:500 13.5px/1.3 "Alegreya Sans";color:#e2d2b0}
 .kos-it small{display:block;font:600 13px/1.3 "Alegreya Sans";color:#cdbb98;margin:0 0 6px}.kos-it .btn{margin:0;min-height:42px;width:100%}
 .kos-pr{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;margin:8px 0;background:#00000030;border:1px dashed #e9c87344;font:italic 600 14.5px/1.35 "Alegreya Sans";color:#efe2c4}
+.kos-odp{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;margin:8px 0;background:linear-gradient(120deg,#6a4a12cc,#3a2408cc);border:1px solid #f0cf7a;font:700 15px/1.3 "Alegreya Sans";color:#fff2c8;box-shadow:0 0 14px #e9c87344}
+.kos-odp b{color:#ffe08a}.kos-old{text-decoration:line-through;opacity:.6;font-weight:600;margin-left:4px}
+.kos-req{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center}.kos-req .mi{width:48px;height:48px}.kos-req b{font:800 16px/1.15 "Alegreya Sans";color:#f6ead0}.kos-req p{margin:3px 0 0;font:italic 500 14px/1.3 "Alegreya Sans";color:#e2d2b0}
+.kos-rw{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.kos-rw span{padding:3px 9px;border-radius:10px;background:#e9c87322;border:1px solid #e9c87355;font:700 13px "Alegreya Sans";color:#f3dc9a}
+.kos-stk{display:flex;gap:4px;align-items:center;margin:6px 0 8px;font:600 13px "Alegreya Sans";color:#cdbb98}.kos-stk i{width:14px;height:14px;border-radius:4px;background:#3a2a18;border:1px solid #8a6a3a}.kos-stk i.on{background:#e9c873;border-color:#f0cf7a}
+.kos-card .btn{margin:0;min-height:42px;width:100%}.kos-luck{color:#9fe0b8;font:800 18px "Alegreya Sans"}
+.kos-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin:8px 0 4px;border-radius:14px;background:#00000050;border:1px solid #e9c87333}.kos-tabs button{min-height:40px;border:0;border-radius:10px;background:none;color:#e2d2b0;font:800 15px "Alegreya Sans";cursor:pointer}.kos-tabs button.on{background:linear-gradient(#e9c873,#c9a24a);color:#2a170a}
 .kos-pr svg{flex:0 0 auto}.kos-day{display:flex;gap:6px;align-items:center;font:600 13px "Alegreya Sans";color:#cdbb98;margin:2px 0 0}.kos-day i{width:12px;height:12px;border-radius:50%;background:#e9c873;box-shadow:0 0 6px #e9c87388}.kos-day i.u{background:#3a2a18;box-shadow:none;border:1px solid #8a6a3a}
 #kos{position:fixed;inset:0;z-index:3;overflow:hidden;background:#0c0705}#kos .vp-bg{position:absolute;inset:-40px;background:#1a0e07 url(v/kosciol.jpg) center/cover;filter:blur(26px) brightness(.4)}body.inkos #herald{display:none}`;document.head.appendChild(st)}
-function kosSheet(note){const o=trOv(),sh=o.querySelector('.sheet'),e=trExp(),n=kosLeftN();
-  let h=nwHd(kosIco('church',34),'Kościół','Złóż ofiarę, a zakonnik pobłogosławi Twoją wyprawę. Błogosławieństwo skraca czas, który jej został.');
-  if(note)h+=nwSt(note,/^Za mało|^Na dziś|^Nie /.test(note)?'bad':'good');
+var KOS_TAB='exp';
+function kosSheet(note,tab){if(tab)KOS_TAB=tab;const o=trOv(),sh=o.querySelector('.sheet'),e=trExp(),n=kosLeftN(),q=kosQ(),odp=kosOdpust();
   const pr=t=>`<div class="kos-pr">${kosIco('holy',26)}<span>Zakonnik: „${t}”</span></div>`;
-  if(!e){h+=pr('Nikogo z twoich nie ma teraz w drodze. Wróć, gdy wyruszysz na wyprawę.');
-    h+=`<div class="nw-card"><h4>Jak to działa</h4><p style="margin:0;font:500 14px/1.4 'Alegreya Sans';color:#e2d2b0">Wyślij wyprawę na Szlaku (las, kopalnia, przeciwnicy…). Potem przyjdź tutaj: za każdą skróconą minutę płacisz ${KOS_GR_MIN} gr, najmniej ${KOS_MIN_PRICE} gr. Najwyżej ${KOS_DAY} błogosławieństwa dziennie.</p></div>
-      <button type="button" class="btn p nw-go" data-a="trail">Idź na Szlak</button>`}
-  else{const p=TR_PLACES[e.p]||{name:'Wyprawa'},left=e.t1-trNow(),done=left<=0,pc=Math.min(100,Math.max(0,(trNow()-e.t0)/Math.max(1,e.t1-e.t0)*100));
-    h+=`<div class="nw-card"><h4>Twoja wyprawa</h4><div class="kos-exp">${NW_TIME}<div><b>${p.name}</b>${done?'<small>Już na miejscu! Idź na Szlak.</small>':`<small>Wraca za</small><div class="kos-left" data-kl>${trClock(left)}</div>`}</div></div><div class="kos-bar"><i data-kb style="width:${pc}%"></i></div></div>`;
-    if(done)h+=pr('Droga pobłogosławiona. Twoi już są u celu.')+'<button type="button" class="btn p nw-go" data-a="trail">Idź na Szlak</button>';
-    else{h+=pr(n?'Za każdą minutę krótszej drogi: '+KOS_GR_MIN+' groszy na kościół.':'Na dziś dość. Przyjdź jutro, dziecko.');
-      h+=`<div class="nw-card"><h4>Ofiara</h4><div class="kos-day">Dziś jeszcze: ${[0,1,2].slice(0,KOS_DAY).map(i=>`<i class="${i<n?'':'u'}"></i>`).join('')} <span>${n} z ${KOS_DAY}</span></div><div class="kos-of" style="margin-top:8px">`;
-      const seen=new Set();for(const of of KOS_OFF){const c=kosCalc(of);if(!c)continue;if(c.full&&of.min&&of.id!=='pelne'){continue}if(seen.has(c.m))continue;seen.add(c.m);
-        const can=n>0&&SAVE.gr>=c.price,best=of.id==='pelne';
-        h+=`<div class="kos-it${best?' best':''}${can?'':' off'}">${kosIco(of.ico,40)}<div><b>${of.name}</b><p>${of.desc}</p><small>Skraca o ${kosDur(c.m)}${c.full?' (do końca)':''}${c.m*KOS_GR_MIN<KOS_MIN_PRICE?' · najmniejsza ofiara':''}</small>
-          <button type="button" class="btn ${can?'p':''}" data-of="${of.id}" ${can?'':'disabled'}>${n?(SAVE.gr>=c.price?'Ofiaruj ':'Brakuje groszy: ')+fmtGr(c.price):'Jutro znowu'}</button></div></div>`}
-      h+=`</div></div>`}}
+  const pp=(base)=>odp&&kosPrice(base)!==base?`${fmtGr(kosPrice(base))}<span class="kos-old">${fmtGr(base)}</span>`:fmtGr(base);
+  let h=nwHd(kosIco('church',34),'Kościół','Ofiara i błogosławieństwo. Wybierz, z czym przychodzisz do zakonnika.');
+  if(odp)h+=`<div class="kos-odp">${kosIco('candles',30)}<span><b>Niedziela: odpust!</b> Wszystkie ofiary ${Math.round(KOS_ODPUST*100)}% taniej.</span></div>`;
+  if(note)h+=nwSt(note,/^Za mało|^Na dziś|^Masz za mało|^Nie |już działa/.test(note)?'bad':'good');
+  const req=kosReq(),rq=q.done===dayKey();
+  h+=`<div class="kos-tabs" role="tablist">${[['exp','Wyprawa'],['luck','Szczęście'],['req','Prośba'+(rq?'':' •')]].map(([k,t])=>`<button type="button" role="tab" data-tab="${k}" class="${KOS_TAB===k?'on':''}">${t}</button>`).join('')}</div>`;
+  if(KOS_TAB==='exp'){
+    if(!e){h+=pr('Nikogo z twoich nie ma teraz w drodze. Wróć, gdy wyruszysz na wyprawę.');
+      h+=`<div class="nw-card"><h4>Jak to działa</h4><p style="margin:0;font:500 14px/1.4 'Alegreya Sans';color:#e2d2b0">Wyślij wyprawę na Szlaku. Potem przyjdź tutaj: za każdą skróconą minutę płacisz ${KOS_GR_MIN} gr, najmniej ${KOS_MIN_PRICE} gr. Najwyżej ${KOS_DAY} błogosławieństwa dziennie.${q.free?` Masz też ${q.free} ${q.free===1?'darmową świecę':'darmowe świece'} od zakonnika.`:''}</p></div>
+        <button type="button" class="btn p nw-go" data-a="trail">Idź na Szlak</button>`}
+    else{const p=TR_PLACES[e.p]||{name:'Wyprawa'},left=e.t1-trNow(),done=left<=0,pc=Math.min(100,Math.max(0,(trNow()-e.t0)/Math.max(1,e.t1-e.t0)*100));
+      h+=`<div class="nw-card"><h4>Twoja wyprawa</h4><div class="kos-exp">${NW_TIME}<div><b>${p.name}</b>${done?'<small>Już na miejscu! Idź na Szlak.</small>':`<small>Wraca za</small><div class="kos-left" data-kl>${trClock(left)}</div>`}</div></div><div class="kos-bar"><i data-kb style="width:${pc}%"></i></div></div>`;
+      if(done)h+=pr('Droga pobłogosławiona. Twoi już są u celu.')+'<button type="button" class="btn p nw-go" data-a="trail">Idź na Szlak</button>';
+      else{h+=pr(n?'Za każdą minutę krótszej drogi: '+KOS_GR_MIN+' groszy na kościół.':'Na dziś dość ofiar. Przyjdź jutro, dziecko.');
+        h+=`<div class="nw-card"><h4>Ofiara</h4><div class="kos-day">Dziś jeszcze: ${Array.from({length:KOS_DAY},(_,i)=>`<i class="${i<n?'':'u'}"></i>`).join('')} <span>${n} z ${KOS_DAY}</span></div><div class="kos-of" style="margin-top:8px">`;
+        if(q.free){const c=kosCalc(KOS_OFF[0]);if(c)h+=`<div class="kos-it best">${kosIco('candles',40)}<div><b>Darmowa świeca</b><p>Od zakonnika za prośbę. Nie liczy się do dziennego limitu.</p><small>Skraca o ${kosDur(c.m)} · masz ${q.free}</small><button type="button" class="btn p" data-free="1">Zapal za darmo</button></div></div>`}
+        const seen=new Set();for(const of of KOS_OFF){const c=kosCalc(of);if(!c)continue;if(c.full&&of.min&&of.id!=='pelne')continue;if(seen.has(c.m))continue;seen.add(c.m);
+          const can=n>0&&SAVE.gr>=c.price,best=of.id==='pelne'&&!q.free;
+          h+=`<div class="kos-it${best?' best':''}${can?'':' off'}">${kosIco(of.ico,40)}<div><b>${of.name}</b><p>${of.desc}</p><small>Skraca o ${kosDur(c.m)}${c.full?' (do końca)':''}${c.m*KOS_GR_MIN<KOS_MIN_PRICE?' · najmniejsza ofiara':''}</small>
+            <button type="button" class="btn ${can?'p':''}" data-of="${of.id}" ${can?'':'disabled'}>${n?(SAVE.gr>=c.price?'Ofiaruj ':'Brakuje groszy: ')+pp(c.base):'Jutro znowu'}</button></div></div>`}
+        h+=`</div></div>`}}}
+  else if(KOS_TAB==='luck'){const l=kosLuckLeft();
+    h+=pr(l?'Opatrzność nad tobą czuwa. Graj śmiało.':'Kości to gra losu. Ale los można trochę prosić o łaskę.');
+    h+=`<div class="nw-card kos-card"><h4>Błogosławieństwo szczęścia</h4><div class="kos-it best" style="margin-bottom:8px">${kosIco('prayer',40)}<div><b>Darmowy przerzut</b><p>Przez ${KOS_LUCK.min} minut: gdy w partii wypadnie Ci pudło, raz na partię rzucasz jeszcze raz za darmo.</p><small>Działa z karczmarzem i z przeciwnikami na Szlaku. Nie działa w turnieju ani w grze online.</small></div></div>
+      ${l?`<div class="kos-luck">Działa jeszcze: <span data-ll>${trClock(l)}</span></div>`:`<button type="button" class="btn ${SAVE.gr>=kosPrice(KOS_LUCK.price)?'p':''}" data-luck="1" ${SAVE.gr>=kosPrice(KOS_LUCK.price)?'':'disabled'}>${SAVE.gr>=kosPrice(KOS_LUCK.price)?'Ofiaruj ':'Brakuje groszy: '}${pp(KOS_LUCK.price)}</button>`}</div>`}
+  else{const have=trHave(req.m),ok=have>=req.n;
+    h+=pr(rq?'Bóg zapłać za dzisiejszą pomoc. Jutro będę miał nową prośbę.':req.t);
+    h+=`<div class="nw-card kos-card"><h4>Prośba na dziś</h4><div class="kos-req">${matIco(req.m)||kosIco('holy',44)}<div><b>Przynieś: ${req.n} × ${KOS_REQ_N[req.m]}</b><p>Masz ${have}.</p></div></div>
+      <div class="kos-rw"><span>Nagroda: ${fmtGr(req.gr)}</span><span>+ darmowa świeca (−15 min wyprawy)</span></div>
+      <div class="kos-stk">Dni z rzędu: ${Array.from({length:KOS_STREAK},(_,i)=>`<i class="${i<Math.min(KOS_STREAK,q.last===dayKey()||q.last===dayKey(new Date(Date.now()-864e5))?q.streak:0)?'on':''}"></i>`).join('')}</div>
+      <p style="margin:0 0 8px;font:500 13px/1.3 'Alegreya Sans';color:#cdbb98">${SAVE.trophies&&SAVE.trophies.pielgrzym?'Masz już trofeum: '+TROPHIES.pielgrzym.name+'.':'Za '+KOS_STREAK+' dni z rzędu dostaniesz trofeum: '+TROPHIES.pielgrzym.name+'.'}</p>
+      ${rq?'<button type="button" class="btn" disabled>Zrobione na dziś ✓</button>':`<button type="button" class="btn ${ok?'p':''}" data-req="1" ${ok?'':'disabled'}>${ok?'Oddaj zakonnikowi':'Brakuje: '+(req.n-have)+' × '+KOS_REQ_N[req.m]}</button>`}</div>`}
   h+=`<button type="button" class="btn nw-back" data-a="close">Wróć</button>`;
   sh.innerHTML=`<div class="nw">${h}</div>`;
   sh.querySelector('[data-a=close]').onclick=()=>o.classList.remove('show');
+  sh.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{try{sfxUI()}catch(x){}kosSheet('',b.dataset.tab)});
   const tg=sh.querySelector('[data-a=trail]');if(tg)tg.onclick=()=>{o.classList.remove('show');try{kosHide();hideScenes()}catch(x){}trOpen()};
-  sh.querySelectorAll('[data-of]').forEach(b=>b.onclick=()=>{const r=kosBless(b.dataset.of);if(!r)return;
-    if(r==='ok-full'){kosSheet('Błogosławieństwo udzielone! Wyprawa już jest u celu.');kosSay('Idź z Bogiem. Twoi już są na miejscu.')}
-    else if(r==='ok'){kosSheet('Błogosławieństwo udzielone! Wyprawa wróci szybciej.');kosSay('Bóg zapłać. Droga będzie krótsza.')}
-    else kosSheet(r)});
+  const res=r=>{if(r==='ok-full'){kosSheet('Błogosławieństwo udzielone! Wyprawa już jest u celu.');kosSay('Idź z Bogiem. Twoi już są na miejscu.')}else if(r==='ok'){kosSheet('Błogosławieństwo udzielone! Wyprawa wróci szybciej.');kosSay('Bóg zapłać. Droga będzie krótsza.')}else if(r)kosSheet(r)};
+  sh.querySelectorAll('[data-of]').forEach(b=>b.onclick=()=>res(kosBless(b.dataset.of)));
+  const fr=sh.querySelector('[data-free]');if(fr)fr.onclick=()=>res(kosBless('swieca',1));
+  const lk=sh.querySelector('[data-luck]');if(lk)lk.onclick=()=>{const r=kosLuckBuy();if(r==='ok'){kosSheet('Błogosławieństwo szczęścia działa przez '+KOS_LUCK.min+' minut.');kosSay('Niech ci kości sprzyjają.')}else kosSheet(r)};
+  const rb=sh.querySelector('[data-req]');if(rb)rb.onclick=()=>{const r=kosReqDo();if(r==='ok'){kosSheet('Dziękuję! Dostajesz '+fmtGr(req.gr)+' i darmową świecę.');kosSay('Bóg zapłać, dobry człowieku.')}else if(r)kosSheet(r)};
   o.classList.add('show')}
 /* żywy licznik w oknie */
-setInterval(()=>{const sh=document.querySelector('#trOv.show .sheet');if(!sh)return;const kl=sh.querySelector('[data-kl]');if(!kl)return;const e=trExp();if(!e||e.t1<=trNow())return kosSheet();
+setInterval(()=>{const sh=document.querySelector('#trOv.show .sheet');if(!sh)return;const ll=sh.querySelector('[data-ll]');if(ll){const l=kosLuckLeft();if(l<=0)return kosSheet();ll.textContent=trClock(l)}const kl=sh.querySelector('[data-kl]');if(!kl)return;const e=trExp();if(!e||e.t1<=trNow())return kosSheet();
   kl.textContent=trClock(e.t1-trNow());const b=sh.querySelector('[data-kb]');if(b)b.style.width=Math.min(100,(trNow()-e.t0)/Math.max(1,e.t1-e.t0)*100)+'%'},1000);
 
 /* ---------- budynek we wsi: kościół na wzgórzu (prawa góra) ---------- */
