@@ -1106,7 +1106,7 @@ function wsgClose(){if(!WSG.el)return;WSG.el.hidden=true;WSG.el.querySelector('i
 addEventListener('message',e=>{const d=e.data||{};if(!WSG.el||WSG.el.hidden||e.source!==WSG.el.querySelector('iframe').contentWindow)return;
   if(d.type==='stolarz'&&WSG.q==null)WSG.q=Math.max(-1,Math.min(2,d.q|0));if(d.type==='stolarz-close')wsgClose()});
 /* TEST: próbny turniej bez logowania – lokalny gracz „Ty” (tylko KTEST + próbny turniej, chmura to atrapa) */
-if(window.KTEST&&window.__tOverride){setInterval(()=>{try{if(!USER){USER={uid:'proba-ty'};NICK='Ty';acctLoading=false}else if(!NICK)NICK='Ty'}catch(e){}},700)}
+if(window.KTEST&&window.__tOverride){setInterval(()=>{try{if(!USER){USER={uid:'proba-ty'};NICK='Ty';acctLoading=false}else if(!NICK)NICK='Ty';if(TS_.ref&&TS_.data&&!tReg()&&tNow()<TS_.T&&!window.__tAuto){window.__tAuto=1;TS_.ref.child('reg/'+USER.uid).set({nick:NICK,t:Date.now()}).then(()=>{try{toast('Próbny turniej: jesteś już zapisany.')}catch(e){}}).catch(()=>{window.__tAuto=0})}}catch(e){}},700)}
 /* turniej zawsze na wierzchu: zamyka inne okna (np. zadania), żeby nic go nie zasłaniało */
 {const _t=tOpen;tOpen=function(){document.querySelectorAll('.ov.show').forEach(o=>{if(o.id!=='tournOv')o.classList.remove('show')});const b=document.getElementById('boardOv');if(b)b.classList.remove('show');_t()};const tb=document.getElementById('tournBtn');if(tb){tb.removeEventListener('click',_t);tb.addEventListener('click',()=>tOpen())}}
 /* Wezwanie herolda na turniej: duży pasek na ekranie z przyciskiem „Dołącz do turnieju” (od 5 min przed startem) */
