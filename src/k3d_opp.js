@@ -2,6 +2,7 @@
    Na razie tylko w wersji testowej (test/index.html, window.KTEST). Opis: dokument projektowy „schematy, przeciwnicy i przepisy”. */
 var KTEST=!!window.KTEST,OTQ=KTEST?0:1; /* mnożnik czasu: w teście 0 = wszystko od razu */
 if(KTEST)window.__trShift=window.__trShift||0;
+if(KTEST)try{window.__realSily=localStorage.getItem('kosci-test-realsily')==='1'}catch(e){} /* TEST: „prawdziwe Siły” (odnawianie i koszt jak w grze) */
 
 /* ---------- rarytasy miejsc ---------- */
 Object.assign(TR_MAT,{loj:'Niedźwiedzi łój',srebro:'Srebro',dymask:'Dymaskowa stal',zloto:'Złoto',boraks:'Boraks',gwiazd:'Gwiezdne żelazo'});
@@ -305,7 +306,7 @@ function oppSheet(k,note){const o=trOv(),sh=o.querySelector('.sheet'),p=TR_PLACE
     if(a==='duel'){o.classList.remove('show');return oppPlay(k,s.duel.o)}
     if(a==='iwin'&&KTEST){const oo=oppFind(s.duel.o);delete s.duel;s.wins[oo.id]=(s.wins[oo.id]||0)+1;const got=oppLoot(k,oo);saveGame();try{walletRender()}catch(e){}return oppSheet(k,`Wygrana z: ${oo.name}. Łup: ${got.join(', ')}.`)}});
   o.classList.add('show')}
-function oppGo(k,oid){const p=TR_PLACES[k],s=oppS();if(trExp()||s.duel||trSily()<p.sily||!trTimeOk())return;if(!KTEST)trSetSily(trSily()-p.sily);const n=trNow();
+function oppGo(k,oid){const p=TR_PLACES[k],s=oppS();if(trExp()||s.duel||trSily()<p.sily||!trTimeOk())return;if(!KTEST||window.__realSily)trSetSily(trSily()-p.sily);const n=trNow();
   s.exp={p:k,t0:n,t1:n+p.min*60000,o:oid};saveGame();try{vibe(20)}catch(e){}trLabels();
   if(p.min<=0){s.duel={p:k,o:oid};delete s.exp;saveGame();trLabels()}oppSheet(k)}
 
@@ -380,11 +381,11 @@ if(KTEST){
   for(const f of Object.values(FORGE)){f.base=0;f.per=0}
   /* zwykłe wyprawy: czas 0, łup od razu, narzędzia zawsze są */
   for(const p of Object.values(TR_PLACES))if(p.min)p.min=0;
-  {const _g=trGo;trGo=function(k){const t=trS().tools;for(const x of Object.keys(TR_TOOLS))t[x]=Math.max(t[x]||0,10);trSetSily(TR_MAX);delete trS().exp;_g(k);if(trS().exp&&trS().exp.p===k){trS().exp.t1=trNow();trClaim()}}}
+  {const _g=trGo;trGo=function(k){const t=trS().tools;for(const x of Object.keys(TR_TOOLS))t[x]=Math.max(t[x]||0,10);if(!window.__realSily)trSetSily(TR_MAX);delete trS().exp;_g(k);if(trS().exp&&trS().exp.p===k){trS().exp.t1=trNow();trClaim()}}}
   /* piece: wynik od razu, bez odbierania */
   {const _fg=fgSheet;fgSheet=function(k){const j=fgJobs()[k];if(j){const out=fgOut(k,j);for(const [m,c] of Object.entries(out))trAdd(m,c);delete fgJobs()[k];saveGame();setTimeout(()=>toast('Gotowe od razu: '+Object.entries(out).map(([m,c])=>c+' × '+TR_MAT[m]).join(', ')+'.'),50);try{if(typeof kuzInv==='function')kuzInv()}catch(e){}}return _fg(k)}}
   /* bez limitu groszy i sił */
-  const topUp=()=>{try{if(SAVE.gr<999999){SAVE.gr=999999;walletRender()}if(trSily()<TR_MAX)trSetSily(TR_MAX)}catch(e){}};topUp();setInterval(topUp,1000);
+  const topUp=()=>{try{if(SAVE.gr<999999){SAVE.gr=999999;walletRender()}if(!window.__realSily&&trSily()<TR_MAX)trSetSily(TR_MAX)}catch(e){}};topUp();setInterval(topUp,1000);
   const bar=document.createElement('div');bar.id='ktestBar';bar.innerHTML='<button type="button" data-k="tog">TEST ▾</button><button type="button" data-k="trail">Szlak</button><button type="button" data-k="kuz">Kuźnia</button><button type="button" data-k="ws">Warsztat</button><button type="button" data-k="panel">Panel</button>';document.body.appendChild(bar);
   const st=document.createElement('style');st.textContent=`#ktestBar{position:fixed;right:4px;bottom:calc(env(safe-area-inset-bottom) + 120px);flex-direction:column;z-index:90;background:#8a1c1cee;color:#fff;font:600 12px "Alegreya Sans",sans-serif;padding:5px;border-radius:12px;white-space:nowrap;display:flex;gap:4px;align-items:center;box-shadow:0 2px 8px #0008}#ktestBar.min button:not([data-k=tog]){display:none}#ktestBar button{margin-left:2px;font:700 12px "Alegreya Sans";border-radius:10px;border:0;padding:3px 8px;background:#fff;color:#8a1c1c}
   .opp-drops{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.opp-drop{font-style:normal;text-transform:none;letter-spacing:0;padding:2px 7px;border-radius:9px;font-size:12px}.opp-drop.sch-r0{background:#eadcbc;color:#2a170a}.opp-drop.sch-r1{background:#2a4272;color:#e8eef8}.opp-drop.sch-r2{background:#b8892e;color:#fff3d6}.opp-drop.got{opacity:.55}
@@ -736,7 +737,7 @@ const nwBars=w=>`<div class="nw-q hd" style="grid-template-columns:repeat(6,1fr)
 .nw-fd .mi{width:44px;height:44px}.nw-fd b{font:800 16px/1.1 "Alegreya Sans";color:#f6ead0}.nw-fd small{display:block;font:600 13px "Alegreya Sans";color:#cdbb98}.nw-fd small.plus{color:#b9e28f}.nw-fd .btn{margin:0;min-width:84px}.nw-fd.off{opacity:.5}
 .nw-sil{display:flex;align-items:center;gap:10px}.nw-sil .mi{width:36px;height:36px}.nw-sil div{flex:1}.nw-sil .nw-prog{margin:4px 0 0}.nw-sil b{font:800 18px "Alegreya Sans";color:#f6ead0}
 .nw-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nw-tl{display:flex;gap:8px;align-items:center;padding:8px;border-radius:12px;background:#00000040;border:1px solid #8a6a3a44}.nw-tl svg{width:36px;height:36px;color:#d8c8a8;fill:currentColor;flex:0 0 auto}.nw-tl b{font:800 13px/1.1 "Alegreya Sans";color:#f6ead0;display:block}.nw-tl small{font:600 12px "Alegreya Sans";color:#cdbb98}.nw-tl .nw-prog{height:7px;margin:4px 0 0}.nw-tl.none{opacity:.5}`;document.head.appendChild(st)}
-trFood=function(){const o=trOv(),sh=o.querySelector('.sheet'),sil=trSily(),today=new Date().toISOString().slice(0,10),s=trS();
+trFood=function(){const o=trOv(),sh=o.querySelector('.sheet'),sil=trSily(),today=dayKey(),s=trS(); /* uczta odnawia się o północy czasu lokalnego (było UTC) */
   const fi=k=>typeof FOOD_ICO!=='undefined'&&FOOD_ICO[k]?`<svg class="mi" viewBox="0 0 512 512" style="color:#e9c873;fill:currentColor">${FOOD_ICO[k]}</svg>`:'';
   sh.innerHTML=`<div class="nw">${nwHd(fi('piwo'),'Strawa u karczmarza','Siły wracają same, '+silRg()+' na godzinę. Strawa stawia na nogi od razu.')}
     <div class="nw-card"><h4>Twoje siły</h4><div class="nw-sil">${nwIco('_sily','#e07a5a')}<div><b>${sil} / ${TR_MAX}</b><div class="nw-prog"><i style="width:${sil/TR_MAX*100}%"></i></div></div></div></div>
