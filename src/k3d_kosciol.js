@@ -61,9 +61,9 @@ TROPHIES.pielgrzym={name:'Różaniec pielgrzyma',sub:'Za '+KOS_STREAK+' dni z rz
   let b='';for(let i=0;i<16;i++){const a2=(i/16)*Math.PI*2-Math.PI/2,x=32+15*Math.cos(a2),y=22+13*Math.sin(a2);if(i===4||i===12)continue;b+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="${g}" stroke="${d}" stroke-width=".8"/>`}
   return `<svg viewBox="0 0 64 64" aria-hidden="true">${defs}<path d="M18 61h28l-3-5H21z" fill="${d}" opacity=".6"/>${b}<circle cx="32" cy="38" r="2.6" fill="${g}" stroke="${d}" stroke-width=".8"/><circle cx="32" cy="43" r="2.6" fill="${g}" stroke="${d}" stroke-width=".8"/><path d="M29.5 46h5v4h4v4h-4v4h-5v-4h-4v-4h4z" fill="${g}" stroke="${d}" stroke-width="1"/></svg>`}}
 /* wolniejsze odnawianie Sił (Patryk 6.12: ładują się za szybko); jedzenie z karczmy dalej stawia od razu */
-/* tylko test, do zatwierdzenia przeglądu Sił przez Patryka (nie wchodzi z wydaniem Kościoła) */
-if(KTEST){SIL_RG=[5,6,6,8];
-UPG.chata.lv[0].desc='Lepiej śpisz. Siły wracają 6 na godzinę zamiast 5.';UPG.chata.lv[2].desc='Ciepło i sucho. Siły wracają 8 na godzinę.'}
+/* Patryk 6.12 wybrał 4/5/6 na godzinę (bez ulepszeń / Siennik / Kominek) */
+SIL_RG=[4,5,5,6];
+UPG.chata.lv[0].desc='Lepiej śpisz. Siły wracają 5 na godzinę zamiast 4.';UPG.chata.lv[2].desc='Ciepło i sucho. Siły wracają 6 na godzinę.';
 {const st=document.createElement('style');st.textContent=`
 .kos-exp{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center}.kos-exp .mi,.kos-exp svg{width:48px;height:48px}
 .kos-exp b{font:800 17px/1.15 "Alegreya Sans";color:#f6ead0}.kos-exp small{display:block;font:600 13.5px/1.3 "Alegreya Sans";color:#cdbb98;margin-top:3px}
