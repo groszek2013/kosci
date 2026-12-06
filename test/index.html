@@ -5170,6 +5170,8 @@ if(window.KTEST&&window.__tOverride){setInterval(()=>{try{if(!USER){USER={uid:'p
  }catch(e){el.hidden=true}};if(window.KTEST||window.T_CALL_LIVE){setInterval(tick,1500);setTimeout(tick,2500)}}
 /* herold: w czasie turnieju jego ogłoszenia mają pierwszeństwo przed zwykłymi komunikatami */
 if(window.KTEST||window.T_CALL_LIVE){const _h=heraldText;heraldText=function(){const now=tNow(),T0=TS_.T0||TS_.T;if(TS_.T&&TS_.her&&now>=T0-15*60000&&now<TS_.T+5.5*T_ROUND){const H=TS_.her;TS_.her=null;try{return _h()}finally{TS_.her=H}}return _h()}}
+/* przycisk meczu także na górze okna turnieju (bez przewijania) */
+if(window.KTEST||window.T_CALL_LIVE){const _r=tRender;tRender=function(){_r();try{const pb=document.getElementById('tPlay'),st=document.querySelector('#tBody .tstat');if(pb&&st){const c=pb.cloneNode(true);c.id='tPlayTop';c.style.cssText='width:100%;margin:6px 0 10px;font-size:18px';c.onclick=tPlay;st.after(c)}}catch(e){}}}
 
 }
 </script>
