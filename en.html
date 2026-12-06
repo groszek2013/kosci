@@ -975,7 +975,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='2.26';
+const VERSION='2.27';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -2774,9 +2774,9 @@ const T_LOBBY=window.__tLobby!=null?window.__tLobby:(window.KTEST||window.T_CALL
 const T_BOTFEE=250,T_FEE=500,T_SEATS=16,T_ROUND=window.__tRound||10*60000,T_TARGET=window.__tTarget||3000;
 /* T_FAST (na razie tylko test): runda kończy się, gdy wszystkie jej mecze mają wynik, i po T_GAP rusza następna (najpóźniej po T_ROUND jak dotąd);
    losowanie rozkłada żywych graczy po grupach jak najrówniej (A, C, B, D…), boty dopełniają */
-var T_FAST=!!window.KTEST;var T_GAP=30000;
+var T_FAST=1;var T_GAP=30000; // 2.27: pakiet turniejowy w grze (Patryk „wrzucaj” 6.12)
 const T_R5=[{k:'r1',n:'Groups, round 1'},{k:'r2',n:'Groups, round 2'},{k:'r3',n:'Groups, round 3'},{k:'sf',n:'Semi-finals'},{k:'f',n:'Final'}];
-const T_R6=[T_R5[0],T_R5[1],T_R5[2],{k:'qf',n:'Ćwierćfinały'},T_R5[3],T_R5[4]];
+const T_R6=[T_R5[0],T_R5[1],T_R5[2],{k:'qf',n:'Quarter-finals'},T_R5[3],T_R5[4]];
 const T_ROUNDS=T_R5.slice(); // v2 (T_FAST): z grupy wychodzą 2 osoby, ćwierćfinały na krzyż; format zapisany w draw.v, więc stare turnieje liczą się po staremu
 const tIsV2=draw=>!!(draw&&draw.v===2);
 function tRoundsFix(){const d=TS_.data&&TS_.data.draw,v2=d&&!d.cancelled?tIsV2(d):T_FAST,want=v2?T_R6:T_R5;if(T_ROUNDS.length!==want.length)T_ROUNDS.splice(0,99,...want)}
@@ -2826,7 +2826,8 @@ function tMatches(draw,M){ // lista meczów z graczami (sloty), o ile znani
   if(tIsV2(draw)){const t2=[0,1,2,3].map(g=>tGroupTop(draw,M,g)),X=(g,i)=>t2[g]?t2[g][i]:null;
     out.push({mid:'qf0',round:3,a:X(0,0),b:X(1,1)},{mid:'qf1',round:3,a:X(2,0),b:X(3,1)},{mid:'qf2',round:3,a:X(1,0),b:X(0,1)},{mid:'qf3',round:3,a:X(3,0),b:X(2,1)});
     out.push({mid:'sf0',round:4,a:w('qf0'),b:w('qf1')},{mid:'sf1',round:4,a:w('qf2'),b:w('qf3')});
-    out.push({mid:'f',round:5,a:w('sf0'),b:w('sf1')});return out}
+    const l=mid=>{const r=M[mid];if(!r)return null;const m=out.find(x=>x.mid===mid);return r.w===0?m.b:m.a};
+    out.push({mid:'f',round:5,a:w('sf0'),b:w('sf1')},{mid:'t3',round:5,a:l('sf0'),b:l('sf1')});return out}
   const gw=[0,1,2,3].map(g=>tGroupWinner(draw,M,g));
   out.push({mid:'sf0',round:3,a:gw[0],b:gw[1]},{mid:'sf1',round:3,a:gw[2],b:gw[3]});
   out.push({mid:'f',round:4,a:w('sf0'),b:w('sf1')});
@@ -2857,8 +2858,9 @@ function tRS(T){const st=[T+T_LOBBY];const D=TS_.data||{},draw=D.draw;
   return st}
 function tRoundWin(T,ri){const st=tRS(T),L=st.length-1;return ri>=L?[st[L],st[L]]:[st[ri],st[ri]+T_ROUND]}
 function tRoundDone(ri){const D=TS_.data||{},draw=D.draw;if(!draw||draw.cancelled)return false;const M=D.m||{},rm=tMatches(draw,M).filter(m=>m.round===ri);return rm.length>0&&rm.every(m=>M[m.mid])}
+const tDone=D=>!!(D.m&&D.m.f&&(!tIsV2(D.draw)||D.m.t3)); // v2: koniec dopiero po finale i meczu o 3. miejsce
 function tPhase(){const {T}=TS_,now=tNow(),D=TS_.data;if(D.draw&&D.draw.cancelled)return 'cancelled';if(!D.draw)return now<T+T_LOBBY?'reg':'lock';
-  if(D.m&&D.m.f)return 'over';const st=tRS(T),L=st.length-1;let ri=0;while(ri<L&&now>=st[ri+1])ri++;if(ri>=L)return 'over';return 'r'+ri}
+  if(tDone(D))return 'over';const st=tRS(T),L=st.length-1;let ri=0;while(ri<L&&now>=st[ri+1])ri++;if(ri>=L)return 'over';return 'r'+ri}
 
 /* ---------- Firebase ---------- */
 function tWatch(){
@@ -2937,26 +2939,34 @@ function tPayout(){ // nagrody i zwroty wypłaca sobie każdy telefon sam, raz
    (zapis na innym telefonie / nadpisany zapis). Sprawdzamy też turnieje z ostatnich 8 dni, więc zaległa nagroda wpada przy następnym wejściu do gry. */
 function tPayoutFor(tid,D,T,past){
   if(!USER||!tid||!D)return;SAVE.tourn=SAVE.tourn||{};let st=SAVE.tourn[tid];
+  tDbg('payoutFor',{past:!!past,reg:!!(D.reg&&D.reg[USER.uid]),draw:!!D.draw,f:!!(D.m&&D.m.f),st:st?JSON.stringify(st):'none'});
   if(!st&&D.reg&&D.reg[USER.uid])st=SAVE.tourn[tid]={paid:1,auto:1};if(!st||!st.paid||st.done)return;
   if(D.draw&&D.draw.cancelled){SAVE.gr+=T_FEE;st.done=1;saveGame();walletRender();toast(`The tournament didn't take place. Entry fee ${fmtGr(T_FEE)} is back in your purse.`);return}
   const draw=D.draw;if(!draw)return;const me=draw.slots.findIndex(x=>x&&x.uid===USER.uid);
   if(me<0){if((draw.extra||[]).includes(USER.uid)){SAVE.gr+=T_FEE;st.done=1;saveGame();walletRender();toast(`No seats left in the tournament. Entry fee ${fmtGr(T_FEE)} is back in your purse.`)}return}
-  const M=D.m||{};if(!M.f)return;
+  const M=D.m||{};if(!tDone(D))return;
   const ms=tMatches(draw,M),pot=tPot(D),f=ms.find(x=>x.mid==='f'),win=M.f.w===0?f.a:f.b,second=M.f.w===0?f.b:f.a;
-  const sfl=['sf0','sf1'].map(k=>{const m=ms.find(x=>x.mid===k);return M[k]?(M[k].w===0?m.b:m.a):null});
-  const pl=me===win?1:me===second?2:sfl.includes(me)?3:0,prize=pl?Math.round(pot*[0,.6,.25,.075][pl]):0;
+  let pl,prize;
+  if(tIsV2(draw)){const t3=ms.find(x=>x.mid==='t3'),th=M.t3.w===0?t3.a:t3.b,fo=M.t3.w===0?t3.b:t3.a;pl=me===win?1:me===second?2:me===th?3:me===fo?4:0;prize=pl?Math.round(pot*[0,.6,.25,.15,0][pl]):0}
+  else{const sfl=['sf0','sf1'].map(k=>{const m=ms.find(x=>x.mid===k);return M[k]?(M[k].w===0?m.b:m.a):null});pl=me===win?1:me===second?2:sfl.includes(me)?3:0;prize=pl?Math.round(pot*[0,.6,.25,.075][pl]):0}
   st.done=1;st.prize=prize;if(prize)SAVE.gr+=prize;if(pl===1)stat('tournWins');saveGame();walletRender();
   const give=()=>{try{if(typeof trophyAward==='function')trophyAward(T,pl)}catch(e){console.warn(e)}};
-  if(prize&&typeof tPrizeScreen==='function'){try{tPrizeScreen(pl,prize,give);try{coinSfx(8)}catch(e){}return}catch(e){console.warn(e)}}
-  if(!prize&&(past||st.auto))return;give();toast(prize?`Tournament over. Your prize: ${fmtGr(prize)}.`:'Tournament over. No prize this time.');
+  if(prize&&pl<=3&&typeof tPrizeScreen==='function'){try{tPrizeScreen(pl,prize,give);try{coinSfx(8)}catch(e){}return}catch(e){console.warn(e)}}
+  if(!prize&&(past||st.auto))return;give();toast(prize?`Tournament over${pl===4?', 4th place':''}. Twoja nagroda: ${fmtGr(prize)}.`:'Tournament over. No prize this time.');
 }
-var T_PAST={};
-function tPayoutPast(){if(!USER||!fbDb)return;const now=tNow();
+var T_PAST={},T_DBG={};
+/* diagnostyka wypłaty 6.12 (tymczasowo): stan telefonu zwyciężczyni zapisywany w tle co 15 s, gdy się zmieni (tourn/2026-12-06/live/dbg_<uid>) */
+var T_DBG_LAST='';
+function tDbg(step,x){try{if(!USER||!fbDb||USER.uid!=='qiqPoAnqXwQyeX2SS2Mefitbzaz1')return;const st=SAVE.tourn&&SAVE.tourn['2026-12-06'];
+  const o=Object.assign({step,ver:VERSION,cloud:typeof cloudReady!=='undefined'?cloudReady:null,cloudErr:typeof cloudErr!=='undefined'?String(cloudErr).slice(0,120):'',nick:NICK||'',cur:TS_.tid||'',save:st?JSON.stringify(st):'none',gr:SAVE.gr,
+    ios:/iP(hone|ad|od)/.test(navigator.userAgent)?1:0,pwa:((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone)?1:0,merge:!!(document.getElementById('merge')&&document.getElementById('merge').classList.contains('show'))},x||{});
+  const k=JSON.stringify(o);if(k===T_DBG_LAST)return;T_DBG_LAST=k;o.t=TS();fbDb.ref('tourn/2026-12-06/live/dbg_'+USER.uid).set(o).catch(()=>{})}catch(e){}}
+function tPayoutPast(){tDbg('tick');if(!USER||!fbDb||(typeof cloudReady!=='undefined'&&!cloudReady))return;const now=tNow();
   for(let w=0;w<=1;w++){const p=tWawParts(now-w*7*86400000),back=p.wd,T=tStartAt(p.y,p.m,p.d-back);if(T>now-15*60000||now-T>8*86400000)continue;
     const q=tWawParts(T),tid=`${q.y}-${String(q.m).padStart(2,'0')}-${String(q.d).padStart(2,'0')}`;if(tid===TS_.tid||T_PAST[tid]||tid<'2026-12-06')continue;
     const st=SAVE.tourn&&SAVE.tourn[tid];if(st&&st.done){T_PAST[tid]=1;continue}T_PAST[tid]=1;
     fbDb.ref('tourn/'+tid).once('value').then(s=>{const D=s.val();if(D)tPayoutFor(tid,D,T,true)}).catch(()=>{T_PAST[tid]=0})}}
-tPayout=function(){tPayoutFor(TS_.tid,TS_.data,TS_.T)};setInterval(()=>{try{tPayoutPast()}catch(e){}},15000); // 2.26: także w grze (zaległa nagroda 6.12)
+tPayout=function(){if(USER&&!/^proba-/.test(USER.uid)&&typeof cloudReady!=='undefined'&&!cloudReady)return;tPayoutFor(TS_.tid,TS_.data,TS_.T)};setInterval(()=>{try{tPayoutPast();if(TS_.ref)tPayout()}catch(e){}},15000); // 2.26: także w grze (zaległa nagroda 6.12)
 function tAfterData(){tRoundsFix();heraldRender();if($('#tournOv').classList.contains('show'))tRender();tPayout()}
 function tTick(){
   tWatch();tRoundsFix();if(!TS_.ref)return;tBeat();const now=tNow();
@@ -3020,7 +3030,7 @@ function tRender(){
   $('#tWhen').textContent=tWhen(T);
   {const x=$('#tDelay');if(x){const d=tDelayed(T)&&['reg','lock'].includes(tPhase());x.hidden=!d;if(d)x.textContent=`For technical reasons, the tournament will start at ${tHM(T)}.`}}
   {const x=$('#tXmas');if(x)x.hidden=!(typeof trophyDay==='function'&&trophyDay(T)===TROPHY_XMAS_DAY)}
-  $('#tPot').innerHTML=`Pot: <b>${fmtGr(pot)}</b> · 1st place ${fmtGr(Math.round(pot*.6))} · 2nd place ${fmtGr(Math.round(pot*.25))} · semi-finals ${fmtGr(Math.round(pot*.075))}`;
+  $('#tPot').innerHTML=`Pot: <b>${fmtGr(pot)}</b> · 1st place ${fmtGr(Math.round(pot*.6))} · 2nd place ${fmtGr(Math.round(pot*.25))} · `+(T_FAST?`3. miejsce ${fmtGr(Math.round(pot*.15))}`:`semi-finals ${fmtGr(Math.round(pot*.075))}`);
   const body=$('#tBody'),act=$('#tAct');let h='',a='';
   if(ph==='reg'||ph==='lock'){
     h+=`<p class="tstat">${ph!=='reg'?'Drawing groups…':now<T?'Sign-ups open. Starts in <b>'+tLeft(T-now)+'</b>':'Waiting for players. You can still sign up. Group draw in <b>'+tLeft(T+T_LOBBY-now)+'</b>'}</p>`;
@@ -3030,7 +3040,7 @@ function tRender(){
   }else if(ph==='cancelled'){h+='<p class="tstat">Nobody showed up at the start, so the tournament didn\'t take place. Entry fees were returned.</p>'}
   else{
     const draw=D.draw,M=D.m||{},ms=tMatches(draw,M),me=tMySlot(draw);
-    if(ph==='over'&&M.f){const f=ms.find(x=>x.mid==='f'),w=M.f.w===0?f.a:f.b;h+=`<p class="tstat">Tournament winner: <b>${esc(tName(draw,w))}</b></p>`}
+    if(ph==='over'&&tDone(D)){const f=ms.find(x=>x.mid==='f'),w=M.f.w===0?f.a:f.b;h+=`<p class="tstat">Tournament winner: <b>${esc(tName(draw,w))}</b></p>`}
     else if(ph[0]==='r'){const ri=+ph[1],[,e]=tRoundWin(T,ri);h+=T_FAST&&ri<T_ROUNDS.length-1&&tRoundDone(ri)?`<p class="tstat">${T_ROUNDS[ri].n} · all matches finished. ${T_ROUNDS[ri+1].n} in <b>${tLeft(tRoundWin(T,ri+1)[0]-now)}</b></p>`:`<p class="tstat">${T_ROUNDS[ri].n} · time left <b>${tLeft(e-now)}</b></p>`;
       const m=tMyMatch();if(m){if(m.res)h+=`<p class="acctmsg">${m.res.w===(m.meA?0:1)?'You won this match.':'You lost this match.'} Wait for the next round.</p>`;
         else if(m.oppSlot==null)h+='<p class="acctmsg">Waiting for your opponent from the other group.</p>';
@@ -3038,13 +3048,13 @@ function tRender(){
     // faza pucharowa
     const ko=k=>{const m=ms.find(x=>x.mid===k),r=M[k];const n=i=>i==null?'?':esc(tName(draw,i));const cls=i=>(r&&((r.w===0?m.a:m.b)===i)?'w':'')+(i===me?' me':'');
       return `<div class="tko"><span class="${cls(m.a)}">${n(m.a)}</span><i>${r?r.s[0]+' : '+r.s[1]:'vs'}</i><span class="${cls(m.b)}">${n(m.b)}</span></div>`};
-    if(tIsV2(draw))h+=`<p class="lbl">Ćwierćfinały</p>${ko('qf0')}${ko('qf1')}${ko('qf2')}${ko('qf3')}`;
-    h+=T_FAST?`<p class="lbl">Semi-finals</p>${ko('sf0')}${ko('sf1')}<p class="lbl">Final</p><div class="tfin">${ko('f')}</div>`:`<p class="lbl">Semi-finals and final</p>${ko('sf0')}${ko('sf1')}<div class="tfin">${ko('f')}</div>`;
+    if(tIsV2(draw))h+=`<p class="lbl">Final</p><div class="tfin">${ko('f')}</div><p class="lbl">Match for 3rd place</p>${ko('t3')}<p class="lbl">Semi-finals</p>${ko('sf0')}${ko('sf1')}<p class="lbl">Quarter-finals</p>${ko('qf0')}${ko('qf1')}${ko('qf2')}${ko('qf3')}`;
+    else h+=`<p class="lbl">Semi-finals and final</p>${ko('sf0')}${ko('sf1')}<div class="tfin">${ko('f')}</div>`;
     h+='<p class="lbl">Grupy</p><div class="tgroups">';
     for(let g=0;g<4;g++){h+=`<div class="tg"><b>Group ${'ABCD'[g]}</b>`+tTable(draw,M,g).map((r,i)=>`<div class="${r.slot===me?'me':''}${(i===0||(i===1&&tIsV2(draw)))&&tGroupWinner(draw,M,g)!=null?' w':''}"><span>${esc(tName(draw,r.slot))}</span><em>${r.w}/${r.p}</em></div>`).join('')+'</div>'}
     h+='</div>';
   }
-  h+=`<details class="trules"><summary>Tournament rules</summary><p>The tournament takes place every Sunday at 20:00 (Polish time)${tDelayed(T)?`, today exceptionally at ${tHM(T)}`:''}. Wpisowe ${fmtGr(T_FEE)}. 16 players in 4 groups of 4: everyone plays everyone, games to ${T_TARGET} pts. ${T_FAST?'Z każdej grupy awansują 2 osoby do ćwierćfinałów, potem półfinały i finał.':'Zwycięzcy grup grają półfinały, a potem finał.'} ${T_FAST?'A round lasts at most 10 minutes. When all matches of the round are finished, the next one starts after 30 seconds.':'Each round lasts 10 minutes.'} An unfinished match is decided by the score when the round ends, and an unplayed match against a bot goes to the bot.</p><p>Be in the game at 8 pm. Anyone who doesn't show up is replaced by a bot and loses the entry fee. Empty seats are filled with bots too. The pot holds the players' entry fees, and the tavern adds ${fmtGr(T_BOTFEE)} for each bot. Pot split: 1st place 60%, 2nd place 25%, losing semi-finalists 7.5% each.</p></details>`;
+  h+=`<details class="trules"><summary>Tournament rules</summary><p>The tournament takes place every Sunday at 20:00 (Polish time)${tDelayed(T)?`, today exceptionally at ${tHM(T)}`:''}. Wpisowe ${fmtGr(T_FEE)}. 16 players in 4 groups of 4: everyone plays everyone, games to ${T_TARGET} pts. ${T_FAST?'The top 2 of each group go to the quarter-finals, then the semi-finals and the final.':'Group winners play the semi-finals, then the final.'} ${T_FAST?'A round lasts at most 10 minutes. When all matches of the round are finished, the next one starts after 30 seconds.':'Each round lasts 10 minutes.'} An unfinished match is decided by the score when the round ends, and an unplayed match against a bot goes to the bot.</p><p>Be in the game at 8 pm. Anyone who doesn't show up is replaced by a bot and loses the entry fee. Empty seats are filled with bots too. The pot holds the players' entry fees, and the tavern adds ${fmtGr(T_BOTFEE)} for each bot. Pot split: 1st place 60%, 2nd place 25%, ${T_FAST?'3rd place 15%. The semi-final losers play for 3rd place alongside the final; 4th place gets no prize.':'losing semi-finalists 7.5% each.'}</p></details>`;
   body.innerHTML=h;act.innerHTML=a;
   const rb=$('#tReg'),ub=$('#tUnreg'),pb=$('#tPlay');if(rb)rb.onclick=tRegister;if(ub)ub.onclick=tUnregister;if(pb)pb.onclick=tPlay;
 }
@@ -3062,7 +3072,7 @@ function heraldText(){
     HER_KEY='reg:'+id;return `Sign-ups for Sunday's tournament are open! Pot ${fmtGr(tPot(D))}. Details at the Town hall.`}
   if(ph==='lock'){HER_KEY='lock:'+id;return 'Drawing tournament groups…'}
   if(ph[0]==='r'){const m=tMyMatch();if(m&&!m.res&&m.oppSlot!=null){HER_KEY='m:'+id+ph;return `${T_ROUNDS[+ph[1]].n}: time for your match against ${m.opp}!`}HER_KEY='r:'+id+ph;return `Tournament in progress: ${T_ROUNDS[+ph[1]].n}.`}
-  if(ph==='over'&&D.draw&&D.m&&D.m.f){const f=tMatches(D.draw,D.m).find(x=>x.mid==='f');HER_KEY='over:'+id;return `The tournament winner is ${tName(D.draw,D.m.f.w===0?f.a:f.b)}! Glory to the champion!`}
+  if(ph==='over'&&D.draw&&tDone(D)){const f=tMatches(D.draw,D.m).find(x=>x.mid==='f');HER_KEY='over:'+id;return `The tournament winner is ${tName(D.draw,D.m.f.w===0?f.a:f.b)}! Glory to the champion!`}
   return '';
 }
 const herLS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return ''}};
@@ -5262,7 +5272,7 @@ function tPrizeScreen(pl,prize,onTake){
   @keyframes tpFade{from{opacity:0}}@keyframes tpPop{from{transform:scale(.6);opacity:0}}@keyframes tpSpin{to{transform:rotate(360deg)}}@keyframes tpGlow{50%{box-shadow:0 0 22px #ffd77a}}@keyframes tpFall{to{transform:translateY(105vh) rotate(720deg)}}`;document.head.appendChild(st);
   o=document.createElement('div');o.id='tPrizeOv';o.hidden=true;document.body.appendChild(o)}
  const xm=typeof trophyDay==='function'&&trophyDay(TS_&&TS_.T||Date.now())===TROPHY_XMAS_DAY,T=TROPHIES,metal=['','gold','silver','bronze'][pl];
- const head=['','Tournament champion!','2nd place!','Semi-final!'][pl],kick=['','Glory to the champion','A splendid final','Tournament bronze'][pl];
+ const head=['','Tournament champion!','2nd place!',T_FAST?'3rd place!':'Semi-final!'][pl],kick=['','Glory to the champion','A splendid final','Tournament bronze'][pl];
  const coin='<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#e3b23c" stroke="#7a5414" stroke-width="3"/><circle cx="32" cy="32" r="14" fill="none" stroke="#fff2b0" stroke-width="2"/><text x="32" y="39" text-anchor="middle" font-size="18" font-weight="800" fill="#7a5414">gr</text></svg>';
  let items=`<li>${coin}<div><b>${fmtGr(prize)}</b><span>Prize from the tournament pool</span></div></li>`;
  if(xm)items+=`<li>${trophyArt('bell',false,metal)}<div><b>${T['xmas'+pl].name}</b><span>A trophy for the shelf in your chest</span></div></li>`;
