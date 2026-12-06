@@ -1188,4 +1188,4 @@ function tPrizeScreen(pl,prize,onTake){
  o.querySelector('.take').onclick=()=>{o.hidden=true;o.innerHTML='';try{coinSfx(8)}catch(e){}if(onTake)onTake()};
 }
 /* w teście: po wypłacie z turnieju pokaż ekran nagrody */
-if(window.KTEST){const _tp=tPayout;tPayout=function(){const st=SAVE.tourn&&TS_.tid&&SAVE.tourn[TS_.tid],was=st&&st.done;_tp();try{const s2=SAVE.tourn&&SAVE.tourn[TS_.tid];if(s2&&s2.done&&!was&&s2.prize){const draw=TS_.data.draw,M=TS_.data.m,me=tMySlot(draw),f=tMatches(draw,M).find(x=>x.mid==='f'),w=M.f.w===0?f.a:f.b;tPrizeScreen(me===w?1:(me===f.a||me===f.b)?2:3,s2.prize)}}catch(e){}}}
+if(window.KTEST||window.T_CALL_LIVE){const _tp=tPayout;tPayout=function(){const st=SAVE.tourn&&TS_.tid&&SAVE.tourn[TS_.tid],was=st&&st.done;_tp();try{const s2=SAVE.tourn&&SAVE.tourn[TS_.tid];if(s2&&s2.done&&!was&&s2.prize){const draw=TS_.data.draw,M=TS_.data.m,me=tMySlot(draw),f=tMatches(draw,M).find(x=>x.mid==='f'),w=M.f.w===0?f.a:f.b;tPrizeScreen(me===w?1:(me===f.a||me===f.b)?2:3,s2.prize)}}catch(e){}}}
