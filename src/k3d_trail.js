@@ -123,7 +123,7 @@ function trClaim(){const s=trS(),e=s.exp;if(!e||!trTimeOk()||trNow()<e.t1)return
   trSheet(e.p);trLabels();toast(`Łup z wyprawy: ${got.join(', ')}. Leży w zapasach w chacie.`);if(sk)setTimeout(()=>{toast(`Rarytas! Znalazłeś schemat: ${SCHEM[sk].name}. Wykujesz ją przy kowadle w Kuźni.`,6000);try{vibe([40,30,40])}catch(e){}},2600)}
 /* ---------- strawa u karczmarza ---------- */
 function trFood(){
-  const o=trOv(),sh=o.querySelector('.sheet'),sil=trSily(),today=new Date().toISOString().slice(0,10),s=trS();
+  const o=trOv(),sh=o.querySelector('.sheet'),sil=trSily(),today=dayKey(),s=trS();
   sh.innerHTML=`<h2>Strawa u karczmarza</h2>${trBar()}<p class="acctmsg">Siły wracają same, 10 na godzinę, ale strawa stawia na nogi od razu.</p><div class="tr-food">${TR_FOOD.map(f=>{
     const lack=f.need&&!trHave(f.need),used=f.daily&&s.feast===today,dis=lack||used||SAVE.gr<f.price||sil>=TR_MAX;
     return `<div class="tr-fi"><div><b>${f.name}</b><small>+${f.sily>=100?'do pełna':f.sily+' sił'}${f.need?` · masz: ${trHave(f.need)}`:''}${used?' · dziś już była':''}</small></div><button type="button" class="btn s" data-f="${f.k}" ${dis?'disabled':''}>${fmtGr(f.price)}</button></div>`}).join('')}</div><button type="button" class="btn" data-a="close">Wróć</button>`;

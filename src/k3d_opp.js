@@ -2,6 +2,7 @@
    Na razie tylko w wersji testowej (test/index.html, window.KTEST). Opis: dokument projektowy „schematy, przeciwnicy i przepisy”. */
 var KTEST=!!window.KTEST,OTQ=KTEST?0:1; /* mnożnik czasu: w teście 0 = wszystko od razu */
 if(KTEST)window.__trShift=window.__trShift||0;
+if(KTEST)try{window.__realSily=localStorage.getItem('kosci-test-realsily')==='1'}catch(e){} /* TEST: „prawdziwe Siły” (odnawianie i koszt jak w grze) */
 
 /* ---------- rarytasy miejsc ---------- */
 Object.assign(TR_MAT,{loj:'Niedźwiedzi łój',srebro:'Srebro',dymask:'Dymaskowa stal',zloto:'Złoto',boraks:'Boraks',gwiazd:'Gwiezdne żelazo'});
@@ -305,7 +306,7 @@ function oppSheet(k,note){const o=trOv(),sh=o.querySelector('.sheet'),p=TR_PLACE
     if(a==='duel'){o.classList.remove('show');return oppPlay(k,s.duel.o)}
     if(a==='iwin'&&KTEST){const oo=oppFind(s.duel.o);delete s.duel;s.wins[oo.id]=(s.wins[oo.id]||0)+1;const got=oppLoot(k,oo);saveGame();try{walletRender()}catch(e){}return oppSheet(k,`Wygrana z: ${oo.name}. Łup: ${got.join(', ')}.`)}});
   o.classList.add('show')}
-function oppGo(k,oid){const p=TR_PLACES[k],s=oppS();if(trExp()||s.duel||trSily()<p.sily||!trTimeOk())return;if(!KTEST)trSetSily(trSily()-p.sily);const n=trNow();
+function oppGo(k,oid){const p=TR_PLACES[k],s=oppS();if(trExp()||s.duel||trSily()<p.sily||!trTimeOk())return;if(!KTEST||window.__realSily)trSetSily(trSily()-p.sily);const n=trNow();
   s.exp={p:k,t0:n,t1:n+p.min*60000,o:oid};saveGame();try{vibe(20)}catch(e){}trLabels();
   if(p.min<=0){s.duel={p:k,o:oid};delete s.exp;saveGame();trLabels()}oppSheet(k)}
 
@@ -380,11 +381,11 @@ if(KTEST){
   for(const f of Object.values(FORGE)){f.base=0;f.per=0}
   /* zwykłe wyprawy: czas 0, łup od razu, narzędzia zawsze są */
   for(const p of Object.values(TR_PLACES))if(p.min)p.min=0;
-  {const _g=trGo;trGo=function(k){const t=trS().tools;for(const x of Object.keys(TR_TOOLS))t[x]=Math.max(t[x]||0,10);trSetSily(TR_MAX);delete trS().exp;_g(k);if(trS().exp&&trS().exp.p===k){trS().exp.t1=trNow();trClaim()}}}
+  {const _g=trGo;trGo=function(k){const t=trS().tools;for(const x of Object.keys(TR_TOOLS))t[x]=Math.max(t[x]||0,10);if(!window.__realSily)trSetSily(TR_MAX);delete trS().exp;_g(k);if(trS().exp&&trS().exp.p===k){trS().exp.t1=trNow();trClaim()}}}
   /* piece: wynik od razu, bez odbierania */
   {const _fg=fgSheet;fgSheet=function(k){const j=fgJobs()[k];if(j){const out=fgOut(k,j);for(const [m,c] of Object.entries(out))trAdd(m,c);delete fgJobs()[k];saveGame();setTimeout(()=>toast('Gotowe od razu: '+Object.entries(out).map(([m,c])=>c+' × '+TR_MAT[m]).join(', ')+'.'),50);try{if(typeof kuzInv==='function')kuzInv()}catch(e){}}return _fg(k)}}
   /* bez limitu groszy i sił */
-  const topUp=()=>{try{if(SAVE.gr<999999){SAVE.gr=999999;walletRender()}if(trSily()<TR_MAX)trSetSily(TR_MAX)}catch(e){}};topUp();setInterval(topUp,1000);
+  const topUp=()=>{try{if(SAVE.gr<999999){SAVE.gr=999999;walletRender()}if(!window.__realSily&&trSily()<TR_MAX)trSetSily(TR_MAX)}catch(e){}};topUp();setInterval(topUp,1000);
   const bar=document.createElement('div');bar.id='ktestBar';bar.innerHTML='<button type="button" data-k="tog">TEST ▾</button><button type="button" data-k="trail">Szlak</button><button type="button" data-k="kuz">Kuźnia</button><button type="button" data-k="ws">Warsztat</button><button type="button" data-k="panel">Panel</button>';document.body.appendChild(bar);
   const st=document.createElement('style');st.textContent=`#ktestBar{position:fixed;right:4px;bottom:calc(env(safe-area-inset-bottom) + 120px);flex-direction:column;z-index:90;background:#8a1c1cee;color:#fff;font:600 12px "Alegreya Sans",sans-serif;padding:5px;border-radius:12px;white-space:nowrap;display:flex;gap:4px;align-items:center;box-shadow:0 2px 8px #0008}#ktestBar.min button:not([data-k=tog]){display:none}#ktestBar button{margin-left:2px;font:700 12px "Alegreya Sans";border-radius:10px;border:0;padding:3px 8px;background:#fff;color:#8a1c1c}
   .opp-drops{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.opp-drop{font-style:normal;text-transform:none;letter-spacing:0;padding:2px 7px;border-radius:9px;font-size:12px}.opp-drop.sch-r0{background:#eadcbc;color:#2a170a}.opp-drop.sch-r1{background:#2a4272;color:#e8eef8}.opp-drop.sch-r2{background:#b8892e;color:#fff3d6}.opp-drop.got{opacity:.55}
@@ -603,7 +604,7 @@ const nwSt=(txt,cls,ico)=>`<div class="nw-st ${cls||''}">${ico||''}<span>${txt}<
   if(e&&e.p===k){if(trNow()>=e.t1){st=nwSt('Wyprawa wróciła z łupem!','good');btn=`<button type="button" class="btn p nw-go" data-a="claim">Odbierz łup</button>`}
     else{const pc=Math.min(100,(trNow()-e.t0)/(e.t1-e.t0)*100);st=`<div class="nw-card nw-out"><h4>Wyprawa trwa</h4><div class="nw-prog"><i style="width:${pc}%"></i></div><div class="nw-time">${NW_TIME}<span>Wraca za <b>${trLeft(e.t1-trNow())}</b> · możesz wyjść z gry</span></div></div>`;btn=`<button type="button" class="btn nw-go" data-a="stop">Przerwij (bez łupu)</button>`}}
   else if(e){st=nwSt(`Trwa już wyprawa: ${TR_PLACES[e.p].name}. Naraz może trwać tylko jedna.`,'bad')}
-  else if(sil<p.sily){st=nwSt('Za mało sił. Wracają same, 10 na godzinę, albo posil się w karczmie.','bad');btn=`<button type="button" class="btn p nw-go" data-a="food">Idź do karczmarza</button>`}
+  else if(sil<p.sily){st=nwSt('Za mało sił. Wracają same, '+silRg()+' na godzinę, albo posil się w karczmie.','bad');btn=`<button type="button" class="btn p nw-go" data-a="food">Idź do karczmarza</button>`}
   else{if(!dur)st=nwSt(`Nie masz narzędzia (${tl.name.toLowerCase()}). Pójdziesz gołymi rękami i przyniesiesz połowę łupu. Narzędzie kupisz na Targu.`,'bad',nwTool(p.tool));btn=`<button type="button" class="btn p nw-go" data-a="go">Wyrusz</button>`}
   sh.innerHTML=`<div class="nw">${nwHd(nwTool(p.tool),p.name,p.desc)}
     <div class="nw-card"><h4>Przyniesiesz</h4><div class="nw-grid">${loot}</div></div>
@@ -742,9 +743,9 @@ const nwBars=w=>`<div class="nw-q hd" style="grid-template-columns:repeat(6,1fr)
 .nw-fd .mi{width:44px;height:44px}.nw-fd b{font:800 16px/1.1 "Alegreya Sans";color:#f6ead0}.nw-fd small{display:block;font:600 13px "Alegreya Sans";color:#cdbb98}.nw-fd small.plus{color:#b9e28f}.nw-fd .btn{margin:0;min-width:84px}.nw-fd.off{opacity:.5}
 .nw-sil{display:flex;align-items:center;gap:10px}.nw-sil .mi{width:36px;height:36px}.nw-sil div{flex:1}.nw-sil .nw-prog{margin:4px 0 0}.nw-sil b{font:800 18px "Alegreya Sans";color:#f6ead0}
 .nw-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nw-tl{display:flex;gap:8px;align-items:center;padding:8px;border-radius:12px;background:#00000040;border:1px solid #8a6a3a44}.nw-tl svg{width:36px;height:36px;color:#d8c8a8;fill:currentColor;flex:0 0 auto}.nw-tl b{font:800 13px/1.1 "Alegreya Sans";color:#f6ead0;display:block}.nw-tl small{font:600 12px "Alegreya Sans";color:#cdbb98}.nw-tl .nw-prog{height:7px;margin:4px 0 0}.nw-tl.none{opacity:.5}`;document.head.appendChild(st)}
-trFood=function(){const o=trOv(),sh=o.querySelector('.sheet'),sil=trSily(),today=new Date().toISOString().slice(0,10),s=trS();
+trFood=function(){const o=trOv(),sh=o.querySelector('.sheet'),sil=trSily(),today=dayKey(),s=trS(); /* uczta odnawia się o północy czasu lokalnego (było UTC) */
   const fi=k=>typeof FOOD_ICO!=='undefined'&&FOOD_ICO[k]?`<svg class="mi" viewBox="0 0 512 512" style="color:#e9c873;fill:currentColor">${FOOD_ICO[k]}</svg>`:'';
-  sh.innerHTML=`<div class="nw">${nwHd(fi('piwo'),'Strawa u karczmarza','Siły wracają same, 10 na godzinę. Strawa stawia na nogi od razu.')}
+  sh.innerHTML=`<div class="nw">${nwHd(fi('piwo'),'Strawa u karczmarza','Siły wracają same, '+silRg()+' na godzinę. Strawa stawia na nogi od razu.')}
     <div class="nw-card"><h4>Twoje siły</h4><div class="nw-sil">${nwIco('_sily','#e07a5a')}<div><b>${sil} / ${TR_MAX}</b><div class="nw-prog"><i style="width:${sil/TR_MAX*100}%"></i></div></div></div></div>
     <div class="nw-card"><h4>Jadłospis</h4><div class="nw-food">${TR_FOOD.map(f=>{const lack=f.need&&!trHave(f.need),used=f.daily&&s.feast===today,dis=lack||used||SAVE.gr<f.price||sil>=TR_MAX;
       return `<div class="nw-fd${dis?' off':''}">${fi(f.k)}<div><b>${f.name}</b><small class="plus">+${f.sily>=100?'do pełna':f.sily+' sił'}</small>${f.need?`<small>potrzeba 1: ${TR_MAT[f.need]} (masz ${trHave(f.need)})</small>`:''}${used?'<small>dziś już była</small>':''}</div><button type="button" class="btn ${dis?'':'p'}" data-f="${f.k}" ${dis?'disabled':''}>${fmtGr(f.price)}</button></div>`}).join('')}</div></div>
@@ -1070,6 +1071,9 @@ function skupCard(m){const k=SKUP[m],h=trHave(m),l=skupLeft(m),n=Math.min(h,l);
 function skupWire(root,m,re){const c=root.querySelector(`[data-skup="${m}"]`);if(!c)return;c.querySelector('[data-sk1]').onclick=()=>{skupSell(m,1);re()};c.querySelector('[data-ska]').onclick=()=>{skupSell(m,999);re()}}
 {const _f=trFood;trFood=function(){_f();const sh=trOv().querySelector('.sheet'),bk=sh.querySelector('.nw-back');if(!bk)return;bk.insertAdjacentHTML('beforebegin',skupCard('miod'));skupWire(sh,'miod',()=>{const sc=sh.scrollTop;trFood();sh.scrollTop=sc})}}
 SHOP_TABS.skup={label:'Skup',list:()=>({}),buyOnly:1};
+/* Targ: osobny napis „Skup” na głównym ekranie (wcześniej zakładka była widoczna dopiero po wejściu w inny dział) */
+MKT_ICON.sack='<path d="M9 3h6l-1.6 3.2c3.6 1.6 6.6 5.6 6.6 9.3 0 3.4-3.6 5.5-8 5.5s-8-2.1-8-5.5c0-3.7 3-7.7 6.6-9.3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 6.2h4M12 10.5v7M14.2 12c-.5-.8-1.3-1.1-2.2-1.1-1.3 0-2.2.7-2.2 1.6 0 2.2 4.6 1.2 4.6 3.4 0 1-1 1.7-2.4 1.7-1 0-1.9-.4-2.4-1.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>';
+{const d=MKT_SPOTS.door;delete MKT_SPOTS.door;MKT_SPOTS.skup={r:[.78,.36,1,.50],a:[.85,.515],icon:'sack',name:'Skup',sub:'Sprzedaj nadwyżki'};MKT_SPOTS.door=d}
 {const _r=shopRender;shopRender=function(note){_r(note);if(shopTab!=='skup'||shopMode==='chest')return;const L=$('#shopList');$('#shopHint').textContent='Kupiec bierze nadwyżki kamienia. Miód skupuje karczmarz.';
   L.innerHTML=`<div class="nw">${skupCard('kamien')}</div>`;skupWire(L,'kamien',()=>shopRender())}}
 /* ---------- ulepszenia chaty i kuźni za grosze: cel na późną grę (bez nowych surowców, tylko wygoda i czas) ---------- */
@@ -1082,7 +1086,9 @@ var UPG={chata:{name:'Ulepszenia chaty',ico:'fire',lv:[
     {name:'Murowana dymarka',price:2500,desc:'Piece trzymają żar. Praca o 35% krótsza.'},
     {name:'Palenisko mistrza',price:6000,desc:'Kuźnia jak w mieście. Praca o połowę krótsza.'}]}};
 function upLv(k){const s=trS();s.upg=s.upg||{};return s.upg[k]||0}
-{const _s=trSily;trSily=function(){const s=trS(),l=upLv('chata'),rg=l>=3?15:l>=1?12:10;if(rg===TR_REGEN||!s.sil)return _s();const n=trNow();return Math.floor(Math.min(TR_MAX,s.sil.v+Math.max(0,n-s.sil.t)/3600e3*rg))}}
+var SIL_RG=[10,12,12,15]; /* siły na godzinę wg poziomu chaty */
+function silRg(){return SIL_RG[Math.min(3,upLv('chata'))]}
+{const _s=trSily;trSily=function(){const s=trS(),rg=silRg();if(rg===TR_REGEN||!s.sil)return _s();const n=trNow();return Math.floor(Math.min(TR_MAX,s.sil.v+Math.max(0,n-s.sil.t)/3600e3*rg))}}
 {const _sp=trSpoil;trSpoil=function(){if(upLv('chata')<2)return _sp();const s=trS(),n=trNow();let lost=0;for(const k of TR_RAW){const a=(s.raw[k]||[]).filter(t=>n-t<TR_SPOIL*2);lost+=(s.raw[k]||[]).length-a.length;s.raw[k]=a}return lost}}
 {const _fm=fgMin;fgMin=function(k,n){const l=upLv('kuznia');return Math.max(1,Math.round(_fm(k,n)*[1,.8,.65,.5][l]))}}
 function upSheet(k,note){const o=trOv(),sh=o.querySelector('.sheet'),U=UPG[k],l=upLv(k);

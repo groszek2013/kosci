@@ -46,8 +46,12 @@ function trophyAward(T,place){
   const _r=shopRender;
   shopRender=function(note){_r(note);if(shopMode!=='chest'||shopTab!=='trophy')return;
     $('#shopHint').textContent='Trofea dostaje najlepsza trójka turnieju. Widać je też w Twoim profilu.';
-    $('#shopList').innerHTML='<div class="tr-shelf">'+Object.entries(TROPHIES).filter(([id,t])=>!t.hidden||trophyHave(id)).map(([id,t])=>{const n=trophyHave(id);
-      return n?`<div class="tr-slot">${trophyArt(t.art,0,t.metal)}<b>${t.name}</b><small>${t.sub}</small>${t.count?`<em>× ${n}</em>`:''}</div>`:`<div class="tr-slot empty">${trophyArt('cup',1)}<b>Miejsce na trofeum</b></div>`}).join('')+'</div>'};
+    /* tylko zdobyte trofea, bez pustych miejsc; nowe dopisują się na końcu (kolejność wg czasu zdobycia) */
+    const ST=SAVE.trophies||{},when=id=>{const v=+ST[id]||0;return v>1e12?v:0};
+    const got=Object.keys(TROPHIES).filter(id=>trophyHave(id)).sort((a,b)=>when(a)-when(b));
+    $('#shopList').innerHTML=got.length?'<div class="tr-shelf">'+got.map(id=>{const t=TROPHIES[id],n=trophyHave(id);
+      return `<div class="tr-slot">${trophyArt(t.art,0,t.metal)}<b>${t.name}</b><small>${t.sub}</small>${t.count?`<em>× ${n}</em>`:''}</div>`}).join('')+'</div>'
+      :`<div class="tr-shelf"><div class="tr-slot empty" style="grid-column:1/-1">${trophyArt('cup',1)}<b>Półka czeka na pierwsze trofeum</b></div></div>`};
   const _p=pubData;
   pubData=function(){const d=_p();d.troph=Object.keys(TROPHIES).map(id=>{const n=trophyHave(id);return n?(TROPHIES[id].count?id+':'+n:id):''}).filter(Boolean).join(',');return d};
 })();

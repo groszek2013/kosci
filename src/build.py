@@ -5,8 +5,8 @@ Wymaga: python3, node oraz pakietów npm acorn i acorn-walk (ścieżka w i18n/tr
 import os, subprocess
 S = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(S)
 rd = lambda p: open(os.path.join(S, p), encoding='utf-8').read()
-MODS = ['game','paint','village','extra','tourn','tavern','market','hall','inn','home','kuz','board','xmas','trophy','trail','icons_gi','opp']
-TMODS = MODS + ['kosciol']  # tylko test, do „wrzucaj” Patryka
+MODS = ['game','paint','village','extra','tourn','tavern','market','hall','inn','home','kuz','board','xmas','trophy','trail','icons_gi','opp','kosciol']
+TMODS = MODS  # 2.32: Kościół w grze
 t = rd('k3d_template.html')
 t = t.replace('/*LOGIC*/', rd('parts/parts_logic.js')).replace('/*SOUND*/', rd('k3d_audio.js')).replace('/*WOOD*/', rd('parts/parts_wood.js'))
 t = t.replace('/*GAME3D*/', '\n'.join(rd(f'k3d_{m}.js') for m in MODS))
