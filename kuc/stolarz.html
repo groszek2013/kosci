@@ -77,7 +77,7 @@ footer{width:100%;max-width:460px}
   <div id="cd" hidden></div>
   <div id="score"></div>
   <div id="intro">
-   <p><b>1. Piła.</b> Tniesz deskę wzdłuż prostej linii ołówka. Słoje ściągają piłę na boki. Przytrzymaj przycisk, żeby szła w prawo, puść, żeby szła w lewo, i trzymaj ją w złotym polu. Czas rusza dopiero, gdy pierwszy raz naciśniesz.</p>
+   <p><b>1. Piła.</b> Tniesz deskę wzdłuż prostej linii ołówka. Słoje ściągają piłę, więc złote pole powoli wędruje. Przytrzymaj przycisk, a znacznik pójdzie w prawo, puść, a wróci w lewo. Trzymaj go w złotym polu, a cięcie wyjdzie proste. Czas rusza dopiero, gdy pierwszy raz naciśniesz.</p>
    <p><b>2. Strug.</b> Pierścień zwęża się do celu na desce. Pchnij strug, gdy się z nim pokryje. Sześć pociągnięć, coraz szybciej.</p>
    <p><b>3. Wosk.</b> Drewno ciemnieje od wosku. Przestań nacierać, gdy znacznik dojdzie do koloru celu.</p>
    <p class="note" style="background:none;border:0">Wersja testowa. Nic się nie zapisuje.</p>
@@ -200,8 +200,8 @@ function pop(t,ok){sc.textContent=t;sc.style.color=ok===2?'#ffe9a0':ok?'#e3b23c'
 function next(fn,ms){act.disabled=true;setTimeout(()=>{act.disabled=false;fn()},ms)}
 function countdown(fn){const c=$('#cd');let n=3;act.disabled=true;c.hidden=false;c.textContent=n;knock();const it=setInterval(()=>{n--;if(n>0){c.textContent=n;knock()}else{clearInterval(it);c.textContent='Start!';setTimeout(()=>{c.hidden=true},500);act.disabled=false;fn()}},700)}
 /* ===== 1. PIŁA ===== */
-const P={len:10,dur:0,go:false,hold:false,lvl:.5,vel:0,inZone:0,zw:.2,ph:[rnd(0,6),rnd(0,6)],last:null,stroke:0};
-const zoneAt=t=>.5,grainAt=t=>.16*Math.sin(t*.8+P.ph[0])+.08*Math.sin(t*2.1+P.ph[1]);
+const P={len:10,dur:0,go:false,hold:false,lvl:.5,vel:0,inZone:0,zw:.24,ph:[rnd(0,6),rnd(0,6)],last:null,stroke:0};
+const zoneAt=t=>.5+.2*Math.sin(t*.55+P.ph[0])+.05*Math.sin(t*1.4+P.ph[1]);
 const xAt=t=>-PL.L/2+.2+(PL.L-.4)*Math.min(1,t/P.len),zAt=l=>(l-.5)*PL.W*.85;
 function drawLine(){mx.clearRect(0,0,mc.width,mc.height);const y=V(0),x0=U(-PL.L/2+.08),x1=U(PL.L/2-.08);mx.strokeStyle='rgba(35,28,22,.9)';mx.lineWidth=3.2;mx.lineCap='round';mx.beginPath();mx.moveTo(x0,y);mx.lineTo(x1,y);mx.stroke();
   mx.lineWidth=2;for(const xx of [x0+30,x1-30]){mx.beginPath();mx.moveTo(xx-9,y-14);mx.lineTo(xx+9,y+14);mx.moveTo(xx+9,y-14);mx.lineTo(xx-9,y+14);mx.stroke()}marks.needsUpdate=true}
@@ -209,8 +209,8 @@ function sawStart(){setStep(1);$('#intro').hidden=true;$('#res').hidden=true;$('
   Object.assign(P,{dur:0,go:false,hold:false,lvl:zoneAt(0),vel:0,inZone:0,last:null,stroke:0});drawLine();saw.visible=true;plane.visible=false;rag.visible=false;if(made){scene.remove(made);made=null}
   act.textContent='Prowadź piłę';hint.textContent='Przytrzymaj przycisk, czas ruszy, gdy zaczniesz';hgDraw()}
 function hgDraw(){const z=$('#hg .zone'),c=zoneAt(P.dur);z.style.left=(c-P.zw/2)*100+'%';z.style.width=P.zw*100+'%';$('#hg .mk').style.left=P.lvl*100+'%'}
-function sawTick(dt){if(!P.go&&P.hold)P.go=true;const x=xAt(P.dur),z=zAt(P.lvl);
-  if(P.go){P.dur+=dt;P.vel=(P.hold?.55:-.55)+grainAt(P.dur);P.lvl=Math.max(0,Math.min(1,P.lvl+P.vel*dt));
+function sawTick(dt){if(!P.go&&P.hold)P.go=true;const x=xAt(P.dur),z=zAt(.5+(P.lvl-zoneAt(P.dur))*.8);
+  if(P.go){P.dur+=dt;P.vel=lerp(P.vel,P.hold?.42:-.34,Math.min(1,dt*10));P.lvl=Math.max(0,Math.min(1,P.lvl+P.vel*dt));
     const c=zoneAt(P.dur),ok=Math.abs(P.lvl-c)<=P.zw/2;if(ok)P.inZone+=dt;$('#hg').classList.toggle('in',ok);
     const nx=U(x),ny=V(z);if(P.last){mx.strokeStyle='rgba(22,12,5,.9)';mx.lineWidth=4;mx.lineCap='round';mx.beginPath();mx.moveTo(P.last[0],P.last[1]);mx.lineTo(nx,ny);mx.stroke();P.dirty=(P.dirty||0)+dt;if(P.dirty>.12){P.dirty=0;marks.needsUpdate=true}}P.last=[nx,ny];
     P.stroke+=dt*7;if(Math.random()<.35)spawn(x-.05,PL.T,z+rnd(-.03,.03),1);
