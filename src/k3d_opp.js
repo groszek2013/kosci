@@ -1205,13 +1205,13 @@ function tPrizeScreen(pl,prize,onTake,EX){
 if(0){const _tp=tPayout; /* zastąpione przez tPayoutFor (2.26) */tPayout=function(){const st=SAVE.tourn&&TS_.tid&&SAVE.tourn[TS_.tid],was=st&&st.done;_tp();try{const s2=SAVE.tourn&&SAVE.tourn[TS_.tid];if(s2&&s2.done&&!was&&s2.prize){const draw=TS_.data.draw,M=TS_.data.m,me=tMySlot(draw),f=tMatches(draw,M).find(x=>x.mid==='f'),w=M.f.w===0?f.a:f.b;tPrizeScreen(me===w?1:(me===f.a||me===f.b)?2:3,s2.prize)}}catch(e){}}}
 /* ---------- Podgląd gry na żywo (turniej): grający wysyła stan stołu do live/{mid}_v, inni mogą oglądać (T_FAST, na razie test) ---------- */
 if(T_FAST){
- let TW_last=0,TW_tm=0,TW_sig='';
+ let TW_last=0,TW_tm=0,TW_sig='',TW_roll=0;{const _th=throwDice;throwDice=function(a,f){TW_roll++;return _th(a,f)}}
  const twCtx=()=>{try{
    if(MODE==='ai'&&typeof TOURN!=='undefined'&&TOURN&&S)return {mid:TOURN.mid,aIsP0:!!TOURN.meA,send:true};
    if(MODE==='online'&&ON&&ON.tourn&&S&&ON.started){const m=tMatches(TS_.data.draw||{slots:[]},TS_.data.m||{}).find(x=>x.mid===ON.tourn.mid);return {mid:ON.tourn.mid,aIsP0:m?m.a===ON.tourn.slots[0]:true,send:S.cur===ON.me}}
  }catch(e){}return null};
  const twSnap=c=>{const ab=x=>c.aIsP0?[x[0],x[1]]:[x[1],x[0]];let ss=0;try{ss=Math.max(0,scoreOf(selVals()))}catch(e){}
-   return {sc:ab(S.scores),cur:(S.cur===0)===c.aIsP0?0:1,tp:S.turn+(S.phase==='pick'?ss:0),ph:S.phase,d:S.dice.map(d=>[d.v|0,d.kept?1:0,d.sel?1:0]),fb:S.phase==='farkle'?S.turn:0}};
+   return {sc:ab(S.scores),cur:(S.cur===0)===c.aIsP0?0:1,tp:S.turn+(S.phase==='pick'?ss:0),ph:S.phase,d:S.dice.map(d=>[d.v|0,d.kept?1:0,d.sel?1:0]),fb:S.phase==='farkle'?S.turn:0,r:TW_roll,tt:S.turn,st:D.map(d=>d.style||'ivory'),o:S.dice.map(d=>d.kept?((d.owner===0)===c.aIsP0?0:1):-1)}};
  const twSend=()=>{TW_tm=0;const c=twCtx();if(!c||!c.send||!TS_.ref)return;const v=twSnap(c),sig=JSON.stringify(v);if(sig===TW_sig)return;TW_sig=sig;TW_last=Date.now();v.t=TS();TS_.ref.child('live/'+c.mid+'_v').set(v).catch(()=>{})};
  const _rnd=render;render=function(){_rnd.apply(this,arguments);try{if(!twCtx())return;if(TW_tm)return;const w=Math.max(0,450-(Date.now()-TW_last));TW_tm=setTimeout(twSend,w)}catch(e){}};
  /* widok widza */
@@ -1247,7 +1247,60 @@ if(T_FAST){
    mm.innerHTML=t;mm.className='twm '+c;
    const me=tMySlot(draw),ms=twMatches().filter(x=>x.a!==me&&x.b!==me);ov.querySelector('.twr').innerHTML=ms.length>1?ms.map(x=>`<button type="button" data-m="${x.mid}" class="${x.mid===TW_mid?'on':''}">${esc(tName(draw,x.a)).replace(' (bot)','')} – ${esc(tName(draw,x.b)).replace(' (bot)','')}</button>`).join(''):'';
    ov.querySelectorAll('.twr button').forEach(b=>b.onclick=()=>{TW_mid=b.dataset.m;twRender()})}
- window.tWatchOpen=function(mid){TW_mid=mid;ov.hidden=false;twRender()};
+ window.tWatchOpen2D=function(mid){TW_mid=mid;ov.hidden=false;twRender()};
+ /* 2.33: podgląd w 3D – ten sam stół i kości co w grze; widz odtwarza rzuty z migawek live/{mid}_v */
+ let WS=null;
+ const ws3=document.createElement('div');ws3.id='tW3';ws3.hidden=true;ws3.innerHTML='<div class="w3bot"><div class="w3top"><span class="w3live">NA ŻYWO</span><small></small></div><div class="w3r"></div><button type="button" class="btn p w3x">Wyjdź z podglądu</button></div>';document.body.appendChild(ws3);
+ {const st2=document.createElement('style');st2.textContent=`#tW3[hidden]{display:none}#tW3 .w3top{justify-self:center;display:flex;gap:8px;align-items:center;white-space:nowrap;max-width:94vw;overflow:hidden;padding:4px 12px;border-radius:999px;background:#000a;border:1px solid #ff8a6a88;font:800 12px "Alegreya Sans";color:#ff8a6a;letter-spacing:.1em;pointer-events:none}
+  #tW3 .w3live::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#ff5a3a;animation:tPulse 1.2s infinite}#tW3 .w3top small{color:#cdbb98;letter-spacing:0;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+  #tW3 .w3bot{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:40;display:grid;gap:8px;padding:0 14px}#tW3 .w3x{width:100%}
+  #tW3 .w3r{display:flex;gap:6px;overflow-x:auto}#tW3 .w3r:empty{display:none}#tW3 .w3r button{flex:none;padding:7px 11px;border-radius:10px;border:1px solid #e9c87355;background:#000a;color:#f6ead0;font:700 13px "Alegreya Sans";cursor:pointer}#tW3 .w3r button.on{background:#e9c87344;border-color:#ffd77a}
+  body.tw3 .acts,body.tw3 #menuBtn,body.tw3 #shoutBtn,body.tw3 #claimBtn,body.tw3 #coach{visibility:hidden!important}`;document.head.appendChild(st2)}
+ const wsNames=mid=>{const draw=TS_.data.draw,m=draw&&tMatches(draw,TS_.data.m||{}).find(x=>x.mid===mid);return m?[tName(draw,m.a).replace(' (bot)',''),tName(draw,m.b).replace(' (bot)','')]:['?','?']};
+ function wsStart(mid){
+   if(!WS&&S&&!['start','over'].includes(S.phase)){toast('Najpierw skończ swoją partię.');return}
+   if(!WS)WS={pmode:MODE,pln:LNAMES.slice()};WS.mid=mid;WS.r=null;WS.busy=false;WS.k='';WS.ph='';WS.fv='';WS.done=0;
+   $('#tournOv').classList.remove('show');$('#start').classList.remove('show');$('#end').classList.remove('show');$('#menu').classList.remove('show');try{hideScenes()}catch(e){}if(typeof villageHide==='function')villageHide();
+   const nm=wsNames(mid);MODE='local';LNAMES=nm;
+   S={scores:[0,0],cur:0,turn:0,dice:D,phase:'start',target:T_TARGET,busy:true,stake:0,diff:'normal',watch:1};WS.S=S;
+   D.forEach((d,i)=>{d.kept=false;d.sel=false;d.parked=true;d.ord=i;d.owner=i<3?0:1});
+   $('#c0 h3').textContent=nm[0];$('#c1 h3').textContent=nm[1];$('#d1').textContent='';$('#bub0').classList.remove('show');$('#bub1').classList.remove('show');
+   document.body.classList.add('tw3');ws3.hidden=false;render();msg('Czekamy na rzut…');wsTick();setTimeout(fit,50)}
+ function wsExit(back){if(!WS)return;const w=WS;WS=null;ws3.hidden=true;document.body.classList.remove('tw3');
+   if(S===w.S){LNAMES=w.pln;S=null;MODE='ai';newGame();try{applySetFor(0)}catch(e){}}
+   setTimeout(fit,50);if(back){try{showStart()}catch(e){}tOpen()}}
+ ws3.querySelector('.w3x').onclick=()=>wsExit(true);
+ function wsKept(v){let ord=D.filter(d=>d.kept).length;
+   D.forEach((d,i)=>{const x=v.d[i]||[1,0,0],k=!!x[1];
+     if(k&&!d.kept){d.kept=true;d.sel=false;d.parked=false;d.owner=v.o&&v.o[i]>=0?v.o[i]:v.cur;d.ord=ord++;if(x[0]&&x[0]!==d.v){d.v=x[0];try{d.off=new T.Quaternion().setFromUnitVectors(NORM[FACE_V.indexOf(d.v)],NORM[d.k||0])}catch(e){}}}
+     else if(!k&&d.kept){d.kept=false;d.parked=true;d.sel=false}})}
+ async function wsApply(v){
+   const who=LNAMES[v.cur]||'';S.scores=[v.sc[0]|0,v.sc[1]|0];
+   if(v.cur!==S.cur){S.cur=v.cur;D.forEach(d=>{if(d.kept){d.kept=false;d.parked=true}d.sel=false})}
+   const fv=JSON.stringify(v.d.filter(x=>!x[1]).map(x=>x[0]));
+   const newRoll=(v.ph==='pick'||v.ph==='farkle')&&(v.r!=null?v.r!==WS.r:((WS.ph!=='pick'&&WS.ph!=='farkle')||fv!==WS.fv));
+   wsKept(v);
+   if(newRoll){WS.r=v.r;const act=D.filter(d=>!d.kept),vals=act.map(d=>(v.d[D.indexOf(d)]||[1])[0]||1);S.phase='rolling';if(v.tt!=null)S.turn=v.tt;render();msg(`${who} rzuca…`);
+     const pr=throwDice(act,vals);if(v.st)D.forEach((d,i)=>{if(v.st[i]&&(SKINS[v.st[i]]||SPECIAL[v.st[i]]))applyStyle(d,v.st[i])});try{shake(.25)}catch(e){}await pr;if(!WS||S!==WS.S)return}
+   else if(v.ph==='rolling'){S.phase='rolling';render();msg(`${who} rzuca…`);WS.ph=v.ph;return}
+   D.forEach((d,i)=>{if(!d.kept)d.sel=!!(v.d[i]&&v.d[i][2])});
+   S.phase=v.ph;S.turn=v.tt!=null?v.tt:Math.max(0,(v.tp|0)-Math.max(0,scoreOf(selVals())));
+   WS.ph=v.ph;WS.fv=fv;render();
+   if(v.ph==='farkle'){msg(`${who}: pudło! Przepada ${v.fb} pkt.`,true);if(newRoll)try{sfxFarkle()}catch(e){}}
+   else if(v.ph==='pick'){const ss=scoreOf(selVals());msg(ss>0?`${who} wybiera: ${ss} pkt, w turze ${S.turn+ss}`:`${who} wybiera kości…`)}
+   else if(v.ph==='over')msg('Koniec meczu');else msg(`Kolej: ${who}`)}
+ async function wsTick(){if(!WS)return;if(S!==WS.S||MODE!=='local'){WS=null;ws3.hidden=true;document.body.classList.remove('tw3');return}
+   const D0=TS_.data,L=D0.live||{},v=L[WS.mid+'_v'],M=(D0.m||{})[WS.mid];
+   const ago=v&&v.t?Math.max(0,Math.round((tNow()-v.t)/1000)):null;ws3.querySelector('small').textContent=`${LNAMES[0]} – ${LNAMES[1]} · `+(M?'mecz zakończony':ago==null?'czekamy na pierwszy rzut':ago<5?'teraz':`${ago} s temu`);
+   {const draw=D0.draw,me=draw?tMySlot(draw):-1,ms=draw?twMatches().filter(x=>x.a!==me&&x.b!==me&&!(D0.m||{})[x.mid]):[];const h=ms.length>1?ms.map(x=>`<button type="button" data-m="${x.mid}" class="${x.mid===WS.mid?'on':''}">${esc(wsNames(x.mid).join(' – '))}</button>`).join(''):'';
+     const r=ws3.querySelector('.w3r');if(r.dataset.h!==h){r.dataset.h=h;r.innerHTML=h;r.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.m!==WS.mid)wsStart(b.dataset.m)})}}
+   if(M&&!WS.busy){if(!WS.done){WS.done=1;S.scores=M.s.slice();S.phase='over';render();msg(`Wygrywa ${LNAMES[M.w]}! ${M.s[0]} : ${M.s[1]}`)}return}
+   if(!v||WS.busy)return;const k=JSON.stringify([v.r,v.ph,v.d,v.cur,v.sc,v.tt]);if(k===WS.k)return;WS.k=k;WS.busy=true;try{await wsApply(v)}catch(e){console.warn(e)}if(WS){WS.busy=false;setTimeout(wsTick,30)}}
+ setInterval(()=>{try{wsTick()}catch(e){}},400);
+ {const _tp=tPlay;tPlay=function(){if(WS)wsExit(false);return _tp.apply(this,arguments)}}
+ window.tWatchOpen=function(mid){try{wsStart(mid)}catch(e){console.warn(e);window.tWatchOpen2D(mid)}};
+ window.tWatchExit=()=>wsExit(true);
+
  setInterval(twRender,1000);const _ad=tAfterData;tAfterData=function(){_ad();try{twRender()}catch(e){}};
  /* przycisk „Oglądaj” przy meczach w sekcji NA ŻYWO (oprócz własnego meczu) */
  const _r4=tRender;tRender=function(){_r4();try{const D=TS_.data,draw=D.draw;if(!draw)return;const me=tMySlot(draw),ms=twMatches().filter(m=>!(D.m||{})[m.mid]);

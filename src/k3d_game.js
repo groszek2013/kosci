@@ -1453,7 +1453,7 @@ let last=performance.now(),first=true;
 function frame(now){
   const dt=Math.min(.25,(now-last)/1000);last=now;const t=now/1000;
   stepPhysics(dt);syncMeshes(dt);
-  const az=MODE==='local'&&S&&S.cur===1?Math.PI:MODE==='online'&&ON&&ON.me===1?Math.PI:0;if(Math.abs(camAz-az)>.001){camAz+=(az-camAz)*(1-Math.exp(-dt*4));placeCam()}
+  const az=MODE==='local'&&S&&S.cur===1&&!S.watch?Math.PI:MODE==='online'&&ON&&ON.me===1?Math.PI:0;if(Math.abs(camAz-az)>.001){camAz+=(az-camAz)*(1-Math.exp(-dt*4));placeCam()}
   const f=1+.07*Math.sin(t*11.3)+.05*Math.sin(t*23.7+1.3)+.03*Math.sin(t*41.1);
   point.intensity=2.4*f;spot.intensity=2.4*f;flame.scale.set(.34*(2-f),.7*f,1);glow.material.opacity=.5*f;
   if(VIL&&VIL.on&&VIL.ready)vFrame(dt,t);else renderer.render(scene,camera);
