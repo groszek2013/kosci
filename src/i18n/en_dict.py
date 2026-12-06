@@ -1095,3 +1095,4 @@ D.update({"Czekamy na graczy. Można się jeszcze zapisać. Losowanie grup za":"
 D.update({"Turniej się zaczyna! Czekamy na graczy, losowanie grup za":"The tournament is starting! Waiting for players, group draw in"})
 D.update({"Z powodów technicznych turniej dziś o":"For technical reasons, today's tournament is at"})
 D.update({"A dziś o":"And today at","turniej mikołajkowy: najlepsza trójka dostanie dzwonki Mikołaja.":"the Saint Nicholas tournament: the top three get Saint Nicholas' bells."})
+D.update({"NA ŻYWO":"LIVE"})
