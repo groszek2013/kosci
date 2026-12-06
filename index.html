@@ -5149,6 +5149,10 @@ if(window.KTEST||window.T_CALL_LIVE){const _h=heraldText;heraldText=function(){c
 if(window.KTEST||window.T_CALL_LIVE){const _r=tRender;tRender=function(){_r();try{const pb=document.getElementById('tPlay'),st=document.querySelector('#tBody .tstat');if(pb&&st){const c=pb.cloneNode(true);c.id='tPlayTop';c.style.cssText='width:100%;margin:6px 0 10px;font-size:18px';c.onclick=tPlay;st.after(c)}}catch(e){}}}
 /* przycisk „Graj” zawsze widoczny: dolny pasek okna turnieju przyklejony, przycisk pulsuje */
 if(window.KTEST||window.T_CALL_LIVE){const st=document.createElement('style');st.textContent=`#tournOv #tAct{position:sticky;bottom:-1px;z-index:3;padding:10px 0 4px;background:linear-gradient(transparent,#1e1008 30%)}#tPlay,#tPlayTop{font-size:19px!important;min-height:54px;animation:tPulse 1.4s ease-in-out infinite}@keyframes tPulse{50%{box-shadow:0 0 0 4px #ffd77a88,0 0 18px #ffd77a}}`;document.head.appendChild(st)}
+/* po meczu: licznik do następnej rundy */
+if(window.KTEST||window.T_CALL_LIVE){const _r2=tRender;tRender=function(){_r2();try{const ph=tPhase();if(ph[0]!=='r')return;const ri=+ph[1];const m=tMyMatch();if(!m||(!m.res&&m.oppSlot!=null))return;
+  const p=[...document.querySelectorAll('#tBody .acctmsg')].pop();if(!p)return;if(ri>=4){p.insertAdjacentHTML('beforeend',' To był ostatni mecz.');return}
+  const nx=tRoundWin(TS_.T,ri+1)[0];p.insertAdjacentHTML('beforeend',` <b>Następna runda (${T_ROUNDS[ri+1].n}) za ${tLeft(nx-tNow())}.</b>`)}catch(e){}}}
 
 }
 </script>
