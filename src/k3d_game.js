@@ -121,6 +121,7 @@ function faceTex(v,id){
       for(let i=0;i<500;i++){g.fillStyle=R()<.6?'rgba(70,40,10,.18)':'rgba(255,245,220,.12)';g.fillRect(R()*128,R()*128,1+R()*2,1)}
       g.strokeStyle='rgba(60,35,10,.55)';g.lineWidth=1.2;for(let i=0;i<3;i++){let x=R()*128,y=R()*128;g.beginPath();g.moveTo(x,y);for(let k=0;k<5;k++){x+=(R()-.5)*30;y+=(R()-.5)*30;g.lineTo(x,y)}g.stroke()}}
     if(id==='jade'){const R=rng(v*3);for(let i=0;i<14;i++){g.strokeStyle=`rgba(255,255,255,${.06+R()*.1})`;g.lineWidth=1+R()*3;g.beginPath();g.moveTo(R()*128,R()*128);g.quadraticCurveTo(R()*128,R()*128,R()*128,R()*128);g.stroke()}}
+    if(st.paint)st.paint(g,v,rng(v*13+3));
     g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=5;g.strokeRect(2.5,2.5,123,123);
     for(const [x,y] of PIPS[v]){const r=v===1?15:10,pg=g.createRadialGradient(x-3,y-3,1,x,y,r);pg.addColorStop(0,st.p[0]);pg.addColorStop(1,st.p[1]);g.fillStyle=pg;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
     if(SPECIAL[id]&&v===1){g.strokeStyle=st.p[0];g.lineWidth=3;g.beginPath();g.arc(64,64,24,0,7);g.stroke()}

@@ -31,13 +31,39 @@ var T_DELAY={'2026-12-06':[20,30]};
 function tStartAt(y,m,d){const q=tWawParts(tWawTs(y,m,d,12,0)),k=`${q.y}-${String(q.m).padStart(2,'0')}-${String(q.d).padStart(2,'0')}`,hm=T_DELAY[k]||[20,0];return tWawTs(y,m,d,hm[0],hm[1])}
 function tHM(T){const p=tWawParts(T);return `${p.h}:${String(p.mi).padStart(2,'0')}`}
 /* turnieje dodatkowe (jednorazowe): T=0 znaczy „czeka na start”; start ustawiam na komendę Patryka */
-var T_EXTRA={'szansa-2026-12-06':{T:window.KTEST&&window.__tSzansaT?window.__tSzansaT:tWawTs(2026,12,6,22,15),fee:0,prizes:[1000,500,300],name:'Turniej drugiej szansy',tr:'szansa'}};
+var T_EXTRA={'szansa-2026-12-06':{T:window.KTEST&&window.__tSzansaT?window.__tSzansaT:tWawTs(2026,12,6,22,15),fee:0,prizes:[1000,500,300],name:'Turniej drugiej szansy',tr:'szansa',art:'hat',trName:'Czapka Mikołaja'},
+  /* 2.33: specjalne świąteczne (Patryk): wpisowe 200, pula jak w niedzielę (60/25/15), karczma dokłada 100 za bota, trofeum + limitowana kość dla 1.–3. miejsca; zapisy 3 dni przed startem */
+  'wigilia-2026-12-24':{T:window.KTEST&&window.__tExtraT&&window.__tExtraT.k==='wigilia'?window.__tExtraT.T:tWawTs(2026,12,24,18,0),fee:200,botfee:100,name:'Turniej wigilijny',tr:'wig',art:'tree',trName:'Choinka',die:'wigilia',reg:3*86400000},
+  'sylwester-2026-12-31':{T:window.KTEST&&window.__tExtraT&&window.__tExtraT.k==='sylwester'?window.__tExtraT.T:tWawTs(2026,12,31,16,0),fee:200,botfee:100,name:'Turniej sylwestrowy',tr:'syl',art:'y2026',trName:'Statuetka „Sylwester 2026”',die:'fajerwerk',reg:3*86400000}};
+/* limitowane kości z turniejów świątecznych (gift: nie ma ich w sklepie, w skrzyni widać tylko zdobyte) */
+if(typeof SPECIAL!=='undefined')Object.assign(SPECIAL,{
+  wigilia:{name:'Kość wigilijna',desc:'Limitowana, z Turnieju wigilijnego 2026. Jedynka i piątka wypadają częściej, trójka trochę częściej.',w:W6([1.45,1,1.2,1,1.45,1]),price:0,gift:1,c:['#4f9a5a','#1f5f2c','#0b2c14'],p:['#fff0a8','#c8962e'],
+    paint:(g,v,R)=>{for(let i=0;i<26;i++){const x=R()*128,y=R()*128,r=.6+R()*1.6;g.fillStyle=`rgba(255,250,235,${.35+R()*.45})`;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+      const sprig=(x,y,a)=>{g.save();g.translate(x,y);g.rotate(a);g.strokeStyle='#0c3a18';g.lineWidth=2.4;g.beginPath();g.moveTo(0,0);g.lineTo(26,0);g.stroke();g.strokeStyle='#2f7a3c';g.lineWidth=1.4;for(let k=3;k<26;k+=3){g.beginPath();g.moveTo(k,0);g.lineTo(k+5,-5);g.moveTo(k,0);g.lineTo(k+5,5);g.stroke()}g.fillStyle='#c8202a';g.beginPath();g.arc(4,3,2.6,0,7);g.arc(8,-2,2.2,0,7);g.fill();g.restore()};
+      sprig(8,8,Math.PI/4);sprig(120,120,-3*Math.PI/4);g.strokeStyle='#d8b04a';g.lineWidth=2;g.strokeRect(5,5,118,118)}},
+  fajerwerk:{name:'Kość fajerwerkowa',desc:'Limitowana, z Turnieju sylwestrowego 2026. Szóstka i piątka wypadają dużo częściej, jedynka trochę częściej.',w:W6([1.2,1,1,1,1.5,1.75]),price:0,gift:1,c:['#2d3478','#151a4c','#050720'],p:['#fff6c8','#f0a020'],
+    paint:(g,v,R)=>{for(let i=0;i<40;i++){g.fillStyle=`rgba(255,255,255,${.2+R()*.5})`;g.fillRect(R()*128,R()*128,1,1)}
+      const cols=['#ff5a6a','#5ad0ff','#ffd04a','#9aff7a','#d27aff'];
+      for(let b=0;b<3;b++){const cx=[22,106,30][b]+(R()-.5)*8,cy=[24,30,104][b]+(R()-.5)*8,c=cols[(v+b)%5],n=12,r=11+R()*5;g.strokeStyle=c;g.lineWidth=1.3;
+        for(let k=0;k<n;k++){const a=k/n*6.283;g.globalAlpha=.85;g.beginPath();g.moveTo(cx+Math.cos(a)*3,cy+Math.sin(a)*3);g.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);g.stroke();g.fillStyle=c;g.fillRect(cx+Math.cos(a)*(r+2)-1,cy+Math.sin(a)*(r+2)-1,2,2)}g.globalAlpha=1}}}
+});
+/* kalendarz niedziel (20 tygodni) – nazwy; trofea zwykłe (puchary), wyjątki w TROPHY_DAYS */
+var T_NAMES={'2026-12-13':'Turniej śnieżynek','2026-12-20':'Turniej przedświąteczny','2026-12-27':'Turniej poświąteczny','2027-01-03':'Turniej noworoczny','2027-01-10':'Turniej zimowy','2027-01-17':'Turniej karczmarza',
+  '2027-01-24':'Turniej kowali','2027-01-31':'Turniej górników','2027-02-07':'Turniej zapustny','2027-02-14':'Turniej walentynkowy','2027-02-21':'Turniej drwali','2027-02-28':'Turniej rybaków','2027-03-07':'Turniej pszczelarzy',
+  '2027-03-14':'Turniej kupców','2027-03-21':'Turniej wiosenny','2027-03-28':'Turniej wielkanocny','2027-04-04':'Turniej rycerski','2027-04-11':'Turniej zbójników','2027-04-18':'Turniej mnichów','2027-04-25':'Wielki turniej karczmy'};
+const tExPr=(e,D)=>{if(e.prizes)return `1. miejsce ${fmtGr(e.prizes[0])}, 2. miejsce ${fmtGr(e.prizes[1])}, 3. miejsce ${fmtGr(e.prizes[2])}`;const p=tPot(D||{},Object.keys(T_EXTRA).find(k=>T_EXTRA[k]===e));return `pula ${fmtGr(p)}: 1. miejsce ${fmtGr(Math.round(p*.6))}, 2. miejsce ${fmtGr(Math.round(p*.25))}, 3. miejsce ${fmtGr(Math.round(p*.15))}`};
+const tExFee=e=>e.fee?`Wpisowe ${fmtGr(e.fee)}`:'Wpisowe za darmo';
+const tExDie=e=>e.die&&typeof SPECIAL!=='undefined'&&SPECIAL[e.die]?SPECIAL[e.die].name:'';
+const tDay=T=>{const q=tWawParts(T);return `${q.y}-${String(q.m).padStart(2,'0')}-${String(q.d).padStart(2,'0')}`};
+const tDayTxt=T=>{const n=tNow();if(tDay(T)===tDay(n))return 'dziś';if(tDay(T)===tDay(n+86400000))return 'jutro';return new Date(T).toLocaleDateString('pl-PL',{timeZone:'Europe/Warsaw',weekday:'long',day:'numeric',month:'numeric'})};
+function tCalendar(){const now=tNow(),L=[];for(const [d,n] of Object.entries(T_NAMES)){const [y,m,dd]=d.split('-').map(Number),T=tStartAt(y,m,dd);L.push({T,n,fee:500})}
+  for(const [tid,e] of Object.entries(T_EXTRA))if(e.fee)L.push({T:e.T,n:e.name,fee:e.fee,ex:e});return L.filter(x=>x.T>now-3*3600000).sort((a,b)=>a.T-b.T)}
 const tExtra=tid=>T_EXTRA[tid===undefined?TS_.tid:tid]||null;
 const tFeeOf=tid=>{const e=T_EXTRA[tid];return e?e.fee:500};
 function tDelayed(T){if(Object.values(T_EXTRA).some(e=>e.T===T))return false;const p=tWawParts(T);return p.h!==20||p.mi!==0}
 function tCurrent(){
   if(window.__tOverride)return window.__tOverride;
-  {const now=tNow();for(const [tid,e] of Object.entries(T_EXTRA))if(e.T&&now<e.T+3*3600000&&e.T-now<12*3600000)return {tid,T:e.T}}
+  {const now=tNow();for(const [tid,e] of Object.entries(T_EXTRA).sort((a,b)=>(window.__tExtraT&&b[0].startsWith(window.__tExtraT.k+'-')?1:0)-(window.__tExtraT&&a[0].startsWith(window.__tExtraT.k+'-')?1:0)))if(e.T&&now<e.T+3*3600000&&e.T-now<(e.reg||12*3600000))return {tid,T:e.T}}
   const now=tNow(),p=tWawParts(now);let add=(7-p.wd)%7;
   let T=tStartAt(p.y,p.m,p.d+add);if(now>T+60*60000)T=tStartAt(p.y,p.m,p.d+add+7);
   const q=tWawParts(T);return {tid:`${q.y}-${String(q.m).padStart(2,'0')}-${String(q.d).padStart(2,'0')}`,T};
@@ -86,7 +112,7 @@ const tName=(draw,i)=>{const s=tSlot(draw,i);return !s?'?':s.bot?s.bot+' (bot)':
 const tIsBot=(draw,i)=>{const s=tSlot(draw,i);return !s||!!s.bot||!!s.fake}; // fake: gość próbnego turnieju (test), gra jak bot
 const tMySlot=draw=>USER&&draw?draw.slots.findIndex(s=>s&&s.uid===USER.uid):-1;
 /* pula: 500 gr od każdego zapisanego gracza + 250 gr od każdego bota (przed losowaniem zakładamy, że wolne miejsca zajmą boty) */
-function tPot(D,tid){const ex=tExtra(tid);if(ex)return ex.prizes.reduce((a,b)=>a+b,0);const n=Object.keys(D.reg||{}).length,bots=D.draw&&D.draw.slots?D.draw.slots.filter(x=>x&&x.bot).length:Math.max(0,T_SEATS-n);return T_FEE*n+T_BOTFEE*bots}
+function tPot(D,tid){const ex=tExtra(tid);if(ex&&ex.prizes)return ex.prizes.reduce((a,b)=>a+b,0);const T_FEE=ex?ex.fee:500,T_BOTFEE=ex&&ex.botfee!=null?ex.botfee:250;const n=Object.keys(D.reg||{}).length,bots=D.draw&&D.draw.slots?D.draw.slots.filter(x=>x&&x.bot).length:Math.max(0,T_SEATS-n);return T_FEE*n+T_BOTFEE*bots}
 /* początki rund 0..4 i koniec finału (indeks 5); w trybie T_FAST liczone z czasów wyników, więc każdy telefon wylicza to samo */
 function tRS(T){const st=[T+T_LOBBY];const D=TS_.data||{},draw=D.draw;
   if(!T_FAST||!draw||draw.cancelled||T!==TS_.T){for(let i=1;i<=T_ROUNDS.length;i++)st.push(T+T_LOBBY+i*T_ROUND);return st}
@@ -194,7 +220,7 @@ function tPayoutFor(tid,D,T,past){
   let pl,prize;
   if(tIsV2(draw)){const t3=ms.find(x=>x.mid==='t3'),th=M.t3.w===0?t3.a:t3.b,fo=M.t3.w===0?t3.b:t3.a;pl=me===win?1:me===second?2:me===th?3:me===fo?4:0;prize=pl?Math.round(pot*[0,.6,.25,.15,0][pl]):0}
   else{const sfl=['sf0','sf1'].map(k=>{const m=ms.find(x=>x.mid===k);return M[k]?(M[k].w===0?m.b:m.a):null});pl=me===win?1:me===second?2:sfl.includes(me)?3:0;prize=pl?Math.round(pot*[0,.6,.25,.075][pl]):0}
-  if(EX)prize=pl&&pl<=3?EX.prizes[pl-1]:0;
+  if(EX&&EX.prizes)prize=pl&&pl<=3?EX.prizes[pl-1]:0;
   st.done=1;st.prize=prize;st.pl=pl;st.tr=1;if(prize)SAVE.gr+=prize;if(pl===1)stat('tournWins');saveGame();walletRender();
   const give=()=>{try{if(EX)tTrophyExtra(EX,pl);else if(typeof trophyAward==='function')trophyAward(T,pl)}catch(e){console.warn(e)}};
   if(prize&&pl<=3&&typeof tPrizeScreen==='function'){give();try{tPrizeScreen(pl,prize,null,EX);try{coinSfx(8)}catch(e){}return}catch(e){console.warn(e)}}
@@ -207,7 +233,7 @@ function tDbg(step,x){try{if(!USER||!fbDb||USER.uid!=='qiqPoAnqXwQyeX2SS2Mefitbz
   const o=Object.assign({step,ver:VERSION,cloud:typeof cloudReady!=='undefined'?cloudReady:null,cloudErr:typeof cloudErr!=='undefined'?String(cloudErr).slice(0,120):'',nick:NICK||'',cur:TS_.tid||'',save:st?JSON.stringify(st):'brak',gr:SAVE.gr,
     ios:/iP(hone|ad|od)/.test(navigator.userAgent)?1:0,pwa:((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone)?1:0,merge:!!(document.getElementById('merge')&&document.getElementById('merge').classList.contains('show'))},x||{});
   const k=JSON.stringify(o);if(k===T_DBG_LAST)return;T_DBG_LAST=k;o.t=TS();fbDb.ref('tourn/2026-12-06/live/dbg_'+USER.uid).set(o).catch(()=>{})}catch(e){}}
-function tTrophyExtra(e,pl){if(!(pl>=1&&pl<=3))return;SAVE.trophies=SAVE.trophies||{};const id=e.tr+pl;if(!SAVE.trophies[id])SAVE.trophies[id]=Date.now();saveGame();try{pubT=0;pubPush()}catch(x){}
+function tTrophyExtra(e,pl){if(!(pl>=1&&pl<=3))return;SAVE.trophies=SAVE.trophies||{};const id=e.tr+pl;if(!SAVE.trophies[id])SAVE.trophies[id]=Date.now();if(e.die&&typeof SPECIAL!=='undefined'&&SPECIAL[e.die]){SAVE.owned.spec=SAVE.owned.spec||{};SAVE.owned.spec[e.die]=1}saveGame();try{pubT=0;pubPush()}catch(x){}
   setTimeout(()=>{toast(`Nowe trofeum na półce w skrzyni: ${TROPHIES[id]?TROPHIES[id].name:id}.`);try{coinSfx(8)}catch(x){}},2500)}
 function tPayoutPast(){tDbg('tick');if(!USER||!fbDb||(typeof cloudReady!=='undefined'&&!cloudReady))return;const now=tNow();
   for(const [tid,e] of Object.entries(T_EXTRA)){if(!e.T||tid===TS_.tid||T_PAST[tid]||now<e.T+15*60000||now-e.T>8*86400000)continue;const st=SAVE.tourn&&SAVE.tourn[tid];T_PAST[tid]=1;if(st&&st.done)continue;
@@ -279,8 +305,8 @@ function tRender(){
   const D=TS_.data,T=TS_.T,now=tNow(),ph=tPhase(),regs=Object.entries(D.reg||{}).sort((a,b)=>(a[1].t||0)-(b[1].t||0)),pot=tPot(D),mine=!!tReg();
   $('#tWhen').textContent=tWhen(T);
   {const x=$('#tDelay');if(x){const d=tDelayed(T)&&['reg','lock'].includes(tPhase());x.hidden=!d;if(d)x.textContent=`Z powodów technicznych turniej rozpocznie się o ${tHM(T)}.`}}
-  {const x=$('#tXmas'),e=tExtra();if(x){if(!x.dataset.orig)x.dataset.orig=x.innerHTML;if(e){x.innerHTML=`<b>${e.name}!</b> Wpisowe za darmo. Nagrody: 1. miejsce ${fmtGr(e.prizes[0])}, 2. miejsce ${fmtGr(e.prizes[1])}, 3. miejsce ${fmtGr(e.prizes[2])} i <b>Czapka Mikołaja</b> na półkę.`;x.hidden=false}else{const sp=typeof trophySpecial==='function'?trophySpecial(T):null;if(sp){x.innerHTML=`<b>${sp.title}!</b> Najlepsza trójka dostanie wyjątkowe trofea: <b>${sp.names.join(', ').toLowerCase()}</b>.`;x.hidden=false}else{x.innerHTML=x.dataset.orig;x.hidden=!(typeof trophyDay==='function'&&trophyDay(T)===TROPHY_XMAS_DAY)}}}}
-  if(tExtra()){const e=tExtra();$('#tPot').innerHTML=`Nagrody: 1. miejsce <b>${fmtGr(e.prizes[0])}</b> · 2. miejsce ${fmtGr(e.prizes[1])} · 3. miejsce ${fmtGr(e.prizes[2])}`}else
+  {const x=$('#tXmas'),e=tExtra();if(x){if(!x.dataset.orig)x.dataset.orig=x.innerHTML;if(e){x.innerHTML=`<b>${e.name}!</b> ${tExFee(e)}. Nagrody: ${tExPr(e,D)}. Najlepsza trójka dostaje trofeum <b>${e.trName}</b>${tExDie(e)?` oraz limitowaną kość: <b>${tExDie(e)}</b>`:''}.`;x.hidden=false}else if(T_NAMES[tDay(T)]&&!(typeof trophySpecial==='function'&&trophySpecial(T))){x.innerHTML=`<b>${T_NAMES[tDay(T)]}</b> · niedziela o ${tHM(T)}.`;x.hidden=false}else{const sp=typeof trophySpecial==='function'?trophySpecial(T):null;if(sp){x.innerHTML=`<b>${sp.title}!</b> Najlepsza trójka dostanie wyjątkowe trofea: <b>${sp.names.join(', ').toLowerCase()}</b>.`;x.hidden=false}else{x.innerHTML=x.dataset.orig;x.hidden=!(typeof trophyDay==='function'&&trophyDay(T)===TROPHY_XMAS_DAY)}}}}
+  if(tExtra()&&tExtra().prizes){const e=tExtra();$('#tPot').innerHTML=`Nagrody: 1. miejsce <b>${fmtGr(e.prizes[0])}</b> · 2. miejsce ${fmtGr(e.prizes[1])} · 3. miejsce ${fmtGr(e.prizes[2])}`}else
   $('#tPot').innerHTML=`Pula: <b>${fmtGr(pot)}</b> · 1. miejsce ${fmtGr(Math.round(pot*.6))} · 2. miejsce ${fmtGr(Math.round(pot*.25))} · `+(T_FAST?`3. miejsce ${fmtGr(Math.round(pot*.15))}`:`półfinały po ${fmtGr(Math.round(pot*.075))}`);
   const body=$('#tBody'),act=$('#tAct');let h='',a='';
   if(ph==='reg'||ph==='lock'){
@@ -305,8 +331,10 @@ function tRender(){
     for(let g=0;g<4;g++){h+=`<div class="tg"><b>Grupa ${'ABCD'[g]}</b>`+tTable(draw,M,g).map((r,i)=>`<div class="${r.slot===me?'me':''}${(i===0||(i===1&&tIsV2(draw)))&&tGroupWinner(draw,M,g)!=null?' w':''}"><span>${esc(tName(draw,r.slot))}</span><em>${r.w}/${r.p}</em></div>`).join('')+'</div>'}
     h+='</div>';
   }
-  if(tExtra())h+=`<details class="trules"><summary>Zasady turnieju</summary><p>${tExtra().name}: jednorazowy turniej, start o ${tHM(T)}. Wpisowe za darmo. Gra 16 graczy w 4 grupach po 4: każdy z każdym, partie do ${T_TARGET} pkt. Z każdej grupy awansują 2 osoby do ćwierćfinałów, potem półfinały, finał i mecz o 3. miejsce. Gdy wszystkie mecze rundy się skończą, następna rusza po 30 sekundach.</p><p>Nagrody: 1. miejsce ${fmtGr(tExtra().prizes[0])}, 2. miejsce ${fmtGr(tExtra().prizes[1])}, 3. miejsce ${fmtGr(tExtra().prizes[2])} oraz Czapka Mikołaja (złota, srebrna, brązowa). Puste miejsca zajmują boty.</p></details>`;else
+  if(tExtra())h+=`<details class="trules"><summary>Zasady turnieju</summary><p>${tExtra().name}: jednorazowy turniej, ${tDayTxt(T)} o ${tHM(T)}. ${tExFee(tExtra())}. Gra 16 graczy w 4 grupach po 4: każdy z każdym, partie do ${T_TARGET} pkt. Z każdej grupy awansują 2 osoby do ćwierćfinałów, potem półfinały, finał i mecz o 3. miejsce. Gdy wszystkie mecze rundy się skończą, następna rusza po 30 sekundach.</p><p>Nagrody: ${tExPr(tExtra(),D)} oraz trofeum ${tExtra().trName} (złote, srebrne, brązowe)${tExDie(tExtra())?` oraz limitowana kość (${tExDie(tExtra())}), której nie da się kupić ani wykuć`:''}. Puste miejsca zajmują boty${tExtra().fee?`, a karczma dokłada do puli ${fmtGr(tExtra().botfee)} za każdego bota`:''}.</p></details>`;else
   h+=`<details class="trules"><summary>Zasady turnieju</summary><p>Turniej odbywa się co niedzielę o 20:00 (czas polski)${tDelayed(T)?`, dziś wyjątkowo o ${tHM(T)}`:''}. Wpisowe ${fmtGr(T_FEE)}. Gra 16 graczy w 4 grupach po 4: każdy z każdym, partie do ${T_TARGET} pkt. ${T_FAST?'Z każdej grupy awansują 2 osoby do ćwierćfinałów, potem półfinały i finał.':'Zwycięzcy grup grają półfinały, a potem finał.'} ${T_FAST?'Runda trwa najwyżej 10 minut. Gdy wszystkie mecze rundy się skończą, następna rusza po 30 sekundach.':'Każda runda trwa 10 minut.'} Nierozegrany mecz rozstrzyga wynik w chwili końca rundy, a mecz z botem bez gry wygrywa bot.</p><p>Bądź w grze o 20:00. Kto się nie pojawi, tego zastąpi bot, a wpisowe przepada. Wolne miejsca też zajmują boty. Do puli trafia wpisowe graczy, a karczma dokłada ${fmtGr(T_BOTFEE)} za każdego bota. Podział puli: 1. miejsce 60%, 2. miejsce 25%, ${T_FAST?'3. miejsce 15%. Przegrani półfinałów grają o 3. miejsce równolegle z finałem, 4. miejsce jest bez nagrody.':'przegrani półfinaliści po 7,5%.'}</p></details>`;
+  {const L=tCalendar();if(L.length)h+=`<details class="trules"><summary>Kalendarz turniejów</summary><div class="tcal">${L.map(x=>`<div${x.ex?' class="ex"':''}><span>${new Date(x.T).toLocaleDateString('pl-PL',{timeZone:'Europe/Warsaw',weekday:'short',day:'numeric',month:'numeric'})} · ${tHM(x.T)}</span><b>${x.n}</b><em>${fmtGr(x.fee)}</em></div>`).join('')}</div><p>Niedziele: wpisowe ${fmtGr(500)}, pula dla 1.–3. miejsca i puchary. Turnieje świąteczne: wpisowe ${fmtGr(200)}, specjalne trofea i limitowane kości.</p></details>`;
+    if(!document.getElementById('tcalCss')){const st=document.createElement('style');st.id='tcalCss';st.textContent='.tcal{display:grid;gap:4px;margin:6px 0}.tcal div{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:5px 8px;border-radius:8px;background:#0003;font-size:13px}.tcal div span{color:#cdbb98;white-space:nowrap}.tcal div em{font-style:normal;color:#e9c873;white-space:nowrap}.tcal div.ex{background:#5a1e1e55;outline:1px solid #e9c87366}.tcal div.ex b{color:#ffd77a}';document.head.appendChild(st)}}
   body.innerHTML=h;act.innerHTML=a;
   const rb=$('#tReg'),ub=$('#tUnreg'),pb=$('#tPlay');if(rb)rb.onclick=tRegister;if(ub)ub.onclick=tUnregister;if(pb)pb.onclick=tPlay;
 }
@@ -320,7 +348,7 @@ function heraldText(){
   if((ph==='reg'||ph==='lock')&&tDelayed(T)&&T-now<=2*86400000&&T-now>15*60000){HER_KEY='delay:'+id;return `Z powodów technicznych turniej dziś o ${tHM(T)}!`}
   if(ph==='reg'){if(now>=T){HER_KEY='lobby:'+id;return `Turniej się zaczyna! Czekamy na graczy, losowanie grup za ${tLeft(T+T_LOBBY-now)}. Zapisani: ${n}/${T_SEATS}.`}
     if(T-now<=15*60000){HER_KEY='soon:'+id;return `Turniej za ${tLeft(T-now)}! Zapisani: ${n}/${T_SEATS}. Bądź w grze o ${tHM(T)}.`}
-    if(tExtra()){HER_KEY='reg2:'+id;return `${tExtra().name} dziś o ${tHM(T)}! Wpisowe za darmo, nagrody ${fmtGr(tExtra().prizes[0])}, ${fmtGr(tExtra().prizes[1])} i ${fmtGr(tExtra().prizes[2])}. Zapisy w Ratuszu!`}
+    if(tExtra()){HER_KEY='reg2:'+id;const e=tExtra();return `${e.name} ${tDayTxt(T)} o ${tHM(T)}! ${tExFee(e)}, nagrody dla najlepszej trójki: grosze, trofeum ${e.trName}${tExDie(e)?' i '+tExDie(e):''}. Zapisy w Ratuszu!`}
     if(T-now<=2*86400000){HER_KEY='reg2:'+id;return `Turniej w niedzielę o ${tHM(T)}. Wpisowe ${fmtGr(T_FEE)}, pula ${fmtGr(tPot(D))}. Zapisy w Ratuszu!`}
     HER_KEY='reg:'+id;return `Zapisy na niedzielny turniej otwarte! Pula ${fmtGr(tPot(D))}. Szczegóły w Ratuszu.`}
   if(ph==='lock'){HER_KEY='lock:'+id;return 'Losowanie grup turniejowych…'}
