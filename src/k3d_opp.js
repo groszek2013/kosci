@@ -1064,11 +1064,32 @@ function skupLeft(m){return Math.max(0,SKUP[m].cap-(skupS()[m]||0))}
 function skupSell(m,n){n=Math.min(n,skupLeft(m),trHave(m));if(n<=0)return 0;for(let i=0;i<n;i++)trTake(m);skupS()[m]+=n;const g=n*SKUP[m].price;SAVE.gr+=g;saveGame();try{walletRender();coinSfx(Math.min(6,n))}catch(e){}return g}
 function skupCard(m){const k=SKUP[m],h=trHave(m),l=skupLeft(m),n=Math.min(h,l);
   return `<div class="nw-card nw-skup" data-skup="${m}"><h4>Skup: ${TR_MAT[m]}</h4><div class="sk-row${n?'':' off'}">${matIco(m)}<div><b>${k.price} gr za sztukę</b><small>Masz ${h}. Dziś kupię jeszcze ${l} z ${k.cap}.</small></div></div>
-    <div class="sk-btns"><button type="button" class="btn ${n?'p':''}" data-sk1 ${n?'':'disabled'}>Sprzedaj 1</button><button type="button" class="btn" data-ska ${n>1?'':'disabled'}>Sprzedaj ${n} · ${fmtGr(n*k.price)}</button></div><p class="sk-note">${k.who} bierze tylko nadwyżki. Limit odnawia się co dzień.</p></div>`}
+    ${window.KTEST?skupQtyHtml(m,n,k.price):`<div class="sk-btns"><button type="button" class="btn ${n?'p':''}" data-sk1 ${n?'':'disabled'}>Sprzedaj 1</button><button type="button" class="btn" data-ska ${n>1?'':'disabled'}>Sprzedaj ${n} · ${fmtGr(n*k.price)}</button></div>`}<p class="sk-note">${k.who} bierze tylko nadwyżki. Limit odnawia się co dzień.</p></div>`}
 {const st=document.createElement('style');st.textContent=`.nw-skup .sk-row{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center}.nw-skup .sk-row.off{opacity:.55}.nw-skup .sk-row .mi,.nw-skup .sk-row svg{width:48px;height:48px;color:#d9cbb0}
 .nw-skup .sk-row b{font:800 17px/1.1 "Alegreya Sans";color:#f6ead0}.nw-skup .sk-row small{display:block;font:600 13.5px/1.3 "Alegreya Sans";color:#cdbb98;margin-top:3px}
 .nw-skup .sk-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 6px}.nw-skup .sk-btns .btn{margin:0;min-height:42px;font-size:14px;padding:0 6px}.nw-skup .sk-note{margin:0;font:500 12.5px/1.3 "Alegreya Sans";color:#b8a888}`;document.head.appendChild(st)}
-function skupWire(root,m,re){const c=root.querySelector(`[data-skup="${m}"]`);if(!c)return;c.querySelector('[data-sk1]').onclick=()=>{skupSell(m,1);re()};c.querySelector('[data-ska]').onclick=()=>{skupSell(m,999);re()}}
+/* test: wybór ilości − / + i jeden przycisk „Sprzedaj” (zamiast „Sprzedaj 1” / „Sprzedaj wszystko”); przytrzymanie − / + liczy szybciej */
+var SKQ={};
+function skupQtyHtml(m,n,price){const q=SKQ[m]=Math.max(n?1:0,Math.min(SKQ[m]||1,n));
+  return `<div class="sk-qty"><button type="button" class="sk-st" data-skm aria-label="Mniej" ${q>1?'':'disabled'}>−</button><div class="sk-q"><b data-skn>${q}</b><small>z ${n}</small></div><button type="button" class="sk-st" data-skp aria-label="Więcej" ${q<n?'':'disabled'}>+</button><button type="button" class="sk-max" data-skx ${q<n?'':'disabled'}>Wszystko</button></div>
+    <button type="button" class="btn ${n?'p':''} sk-sell" data-sks ${n?'':'disabled'}>Sprzedaj <span data-skt>${q}</span> · <span data-skg>${fmtGr(q*price)}</span></button>`}
+function skupWire(root,m,re){const c=root.querySelector(`[data-skup="${m}"]`);if(!c)return;
+  if(!window.KTEST){c.querySelector('[data-sk1]').onclick=()=>{skupSell(m,1);re()};c.querySelector('[data-ska]').onclick=()=>{skupSell(m,999);re()};return}
+  const n=Math.min(trHave(m),skupLeft(m)),pr=SKUP[m].price,$q=s=>c.querySelector(s);
+  const show=()=>{const q=SKQ[m];$q('[data-skn]').textContent=q;$q('[data-skt]').textContent=q;$q('[data-skg]').textContent=fmtGr(q*pr);$q('[data-skm]').disabled=q<=1;$q('[data-skp]').disabled=$q('[data-skx]').disabled=q>=n};
+  const step=d=>{const q=Math.max(1,Math.min(n,SKQ[m]+d));if(q===SKQ[m])return false;SKQ[m]=q;show();return true};
+  const hold=(b,d)=>{let t=null,k=0;const stop=()=>{clearTimeout(t);t=null};
+    b.addEventListener('pointerdown',e=>{e.preventDefault();if(b.disabled)return;step(d);k=0;const go=()=>{k++;if(step(d*(k>12?5:1)))t=setTimeout(go,k>4?70:150);else stop()};t=setTimeout(go,420)});
+    ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));b.onclick=e=>{if(e.detail===0)step(d)}};
+  hold($q('[data-skm]'),-1);hold($q('[data-skp]'),1);
+  $q('[data-skx]').onclick=()=>{SKQ[m]=n;show()};
+  $q('[data-sks]').onclick=()=>{const q=SKQ[m];if(q>0){skupSell(m,q);SKQ[m]=1}re()}}
+{const st=document.createElement('style');st.textContent=`.nw-skup .sk-qty{display:grid;grid-template-columns:52px 1fr 52px auto;gap:8px;align-items:center;margin:12px 0 8px}
+.nw-skup .sk-st{height:48px;border-radius:10px;border:1px solid #b8913f;background:linear-gradient(#5a3d22,#3b2614);color:#f6ead0;font:800 26px/1 "Alegreya Sans";touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
+.nw-skup .sk-st:disabled,.nw-skup .sk-max:disabled{opacity:.4;cursor:default}.nw-skup .sk-st:not(:disabled):active{transform:scale(.94);filter:brightness(1.2)}
+.nw-skup .sk-q{text-align:center;background:rgba(0,0,0,.25);border-radius:10px;padding:4px 0;min-height:40px}.nw-skup .sk-q b{display:block;font:800 22px/1.1 "Alegreya Sans";color:#f6ead0}.nw-skup .sk-q small{font:600 12px/1 "Alegreya Sans";color:#cdbb98}
+.nw-skup .sk-max{height:48px;padding:0 10px;border-radius:10px;border:1px solid #7a6034;background:rgba(0,0,0,.2);color:#e8d6ae;font:700 13.5px/1 "Alegreya Sans";touch-action:manipulation;cursor:pointer}
+.nw-skup .sk-sell{display:block;width:100%;margin:0 0 6px;min-height:46px;font-size:15.5px}`;document.head.appendChild(st)}
 {const _f=trFood;trFood=function(){_f();const sh=trOv().querySelector('.sheet'),bk=sh.querySelector('.nw-back');if(!bk)return;bk.insertAdjacentHTML('beforebegin',skupCard('miod'));skupWire(sh,'miod',()=>{const sc=sh.scrollTop;trFood();sh.scrollTop=sc})}}
 SHOP_TABS.skup={label:'Skup',list:()=>({}),buyOnly:1};
 /* Targ: osobny napis „Skup” na głównym ekranie (wcześniej zakładka była widoczna dopiero po wejściu w inny dział) */
