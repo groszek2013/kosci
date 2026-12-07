@@ -5794,27 +5794,35 @@ function ekoStock(){const w=ekoWk(),ids=Object.keys(EKO_SK),cyc=Math.floor(w/3),
   return {w,skins:p.slice((w%3)*3,(w%3)*3+3),ut:w%2?'hg':'map'}}
 function ekoBuys(){const e=ekoS(),w=ekoWk();if(!e.wk||e.wk.w!==w)e.wk={w,n:0};return e.wk}
 function ekoLeft(ms){const h=Math.floor(ms/36e5),d=Math.floor(h/24);return d?`${d} ${d===1?'dzień':'dni'} ${h%24} godz.`:h?`${h} godz.`:'niecałą godzinę'}
-function ekoRender(note){const L=$('#shopList'),st=ekoStock(),e=ekoS(),u=EKO_UT[st.ut],b=ekoBuys(),ul=EKO_WK_MAX-b.n;
-  $('#shopHint').textContent='Wędrowny kupiec przywozi co poniedziałek nowy towar. Surowców i schematów nie sprzedaje: te zdobywasz na szlaku.';
+/* kupiec ma własne okno (Patryk 7.12: osobne przyciski), nie zakładkę Targu: dwa przyciski „Wzory zza morza” i „Towar tygodnia” */
+var EKO_TAB='sk';
+function ekoRender(note){const o=trOv(),sh=o.querySelector('.sheet'),st=ekoStock(),e=ekoS(),u=EKO_UT[st.ut],b=ekoBuys(),ul=EKO_WK_MAX-b.n;
   const sk=st.skins.map(id=>{const it=SKINS[id],own=owned('skin',id),eq=SAVE.skin===id;
     return `<div class="eko-sk${own?' own':''}"><img src="${preview('skin',id)}" alt=""><b>${it.name}</b>${own?`<button type="button" class="btn ${eq?'':'p'}" data-ekeq="${id}" ${eq?'disabled':''}>${eq?'Założone':'Załóż'}</button>`:`<button type="button" class="btn ${SAVE.gr>=it.price?'s':''}" data-ekb="${id}" ${SAVE.gr>=it.price?'':'disabled'}>${fmtGr(it.price)}</button>`}</div>`}).join('');
   const have=(e.map?`<span>${ekoIco('treasure-map',18)} Mapa: ${e.map}</span>`:'')+(e.hg?`<span>${ekoIco('empty-hourglass',18)} Klepsydra: ${e.hg}</span>`:'');
-  L.innerHTML=`<div class="nw">
-    <div class="nw-card eko-hd"><div class="eko-row">${ekoIco('caravan',48)}<div><b>Wędrowny kupiec</b><small>Przyjechał z dalekich stron. Odjeżdża za ${ekoLeave()>0?ekoLeft(ekoLeave()):'chwilę'}, w poniedziałek przywiezie inny towar.</small></div></div></div>
-    ${note?nwSt(note,'good'):''}
-    <div class="nw-card"><h4>Wzory kości zza morza</h4><div class="eko-sks">${sk}</div><p class="eko-note">Tylko wygląd, bez bonusów. Kupione założysz też w skrzyni. Kupiec wraca z każdym wzorem co kilka tygodni.</p></div>
-    <div class="nw-card"><h4>Towar tygodnia</h4><div class="eko-row">${ekoIco(u.ico,44)}<div><b>${u.name}</b><small>${u.desc}</small></div></div>
+  const body=EKO_TAB==='sk'?`<div class="nw-card"><h4>Wzory kości zza morza</h4><div class="eko-sks">${sk}</div><p class="eko-note">Tylko wygląd, bez bonusów. Kupione założysz też w skrzyni. Kupiec wraca z każdym wzorem co kilka tygodni.</p></div>`
+    :`<div class="nw-card"><h4>Towar tygodnia</h4><div class="eko-row">${ekoIco(u.ico,44)}<div><b>${u.name}</b><small>${u.desc}</small></div></div>
       <button type="button" class="btn ${ul>0&&SAVE.gr>=u.price?'p':''} nw-go" data-eku="${st.ut}" ${ul>0&&SAVE.gr>=u.price?'':'disabled'}>${ul<=0?'Na ten tydzień wyprzedane':SAVE.gr<u.price?'Za mało groszy ('+fmtGr(u.price)+')':'Kup za '+fmtGr(u.price)}</button>
-      <p class="eko-note">W tym tygodniu możesz kupić jeszcze ${Math.max(0,ul)} z ${EKO_WK_MAX}.</p>${have?`<div class="eko-have">Masz: ${have}</div>`:''}</div></div>`;
-  L.querySelectorAll('[data-ekb]').forEach(x=>x.onclick=()=>{const id=x.dataset.ekb,it=SKINS[id];if(!ekoStock().skins.includes(id)||owned('skin',id)||SAVE.gr<it.price)return;
-    SAVE.gr-=it.price;SAVE.owned.skin=SAVE.owned.skin||{};SAVE.owned.skin[id]=1;stat('grSpent',it.price);stat('bought');stat('kupiec');saveGame();try{coinSfx(4);vibe(25);walletRender();checkAch()}catch(e){}
-    $('#shopWallet').textContent=fmtGr(SAVE.gr);ekoRender(`Kupione: ${it.name}. Możesz od razu założyć.`)});
-  L.querySelectorAll('[data-ekeq]').forEach(x=>x.onclick=()=>{SAVE.skin=x.dataset.ekeq;saveGame();try{applyIdleDice()}catch(e){}ekoRender(`Założone: ${SKINS[SAVE.skin].name}.`)});
-  L.querySelectorAll('[data-eku]').forEach(x=>x.onclick=()=>{const k=x.dataset.eku,it=EKO_UT[k],bb=ekoBuys();if(k!==ekoStock().ut||bb.n>=EKO_WK_MAX||SAVE.gr<it.price)return;
-    SAVE.gr-=it.price;bb.n++;ekoS()[k]=(ekoS()[k]||0)+it.n;stat('grSpent',it.price);stat('kupiec');saveGame();try{coinSfx(4);vibe(25);walletRender()}catch(e){}
-    $('#shopWallet').textContent=fmtGr(SAVE.gr);ekoRender(`Kupione: ${it.name}. Działa na ${it.n} następne ${k==='map'?'wyprawy':'roboty w piecach'}.`)})}
-SHOP_TABS.kupiec={label:'Kupiec',list:()=>({}),buyOnly:1};
-{const _r=shopRender;shopRender=function(note){_r(note);if(shopTab==='kupiec'&&shopMode!=='chest')ekoRender(note)}}
+      <p class="eko-note">W tym tygodniu możesz kupić jeszcze ${Math.max(0,ul)} z ${EKO_WK_MAX}.</p>${have?`<div class="eko-have">Masz: ${have}</div>`:''}</div>`;
+  sh.innerHTML=`<div class="nw">${nwHd(ekoIco('caravan',34),'Wędrowny kupiec',`Przyjechał z dalekich stron. Odjeżdża za ${ekoLeave()>0?ekoLeft(ekoLeave()):'chwilę'}, w poniedziałek przywiezie inny towar.`)}
+    <div class="eko-purse">Sakiewka: <b>${fmtGr(SAVE.gr)}</b></div>
+    <div class="eko-tabs"><button type="button" data-ekt="sk" class="${EKO_TAB==='sk'?'on':''}" aria-pressed="${EKO_TAB==='sk'}">${ekoIco('gems',30)}<b>Wzory zza morza</b><small>${st.skins.filter(id=>!owned('skin',id)).length} do kupienia</small></button><button type="button" data-ekt="ut" class="${EKO_TAB==='ut'?'on':''}" aria-pressed="${EKO_TAB==='ut'}">${ekoIco(u.ico,30)}<b>Towar tygodnia</b><small>${u.name}</small></button></div>
+    ${note?nwSt(note,'good'):''}${body}
+    <p class="eko-note" style="margin:8px 4px">Surowców i schematów kupiec nie sprzedaje: te zdobywasz na szlaku.</p>
+    <button type="button" class="btn nw-back" data-ekx="1">Wróć na Targ</button></div>`;
+  sh.scrollTop=0;
+  sh.querySelectorAll('[data-ekt]').forEach(x=>x.onclick=()=>{EKO_TAB=x.dataset.ekt;try{sfxUI()}catch(err){}ekoRender()});
+  sh.querySelector('[data-ekx]').onclick=()=>{o.classList.remove('show');try{mktLayout()}catch(err){}};
+  sh.querySelectorAll('[data-ekb]').forEach(x=>x.onclick=()=>{const id=x.dataset.ekb,it=SKINS[id];if(!ekoStock().skins.includes(id)||owned('skin',id)||SAVE.gr<it.price)return;
+    SAVE.gr-=it.price;SAVE.owned.skin=SAVE.owned.skin||{};SAVE.owned.skin[id]=1;stat('grSpent',it.price);stat('bought');stat('kupiec');saveGame();try{coinSfx(4);vibe(25);walletRender();checkAch()}catch(err){}
+    ekoRender(`Kupione: ${it.name}. Możesz od razu założyć.`)});
+  sh.querySelectorAll('[data-ekeq]').forEach(x=>x.onclick=()=>{SAVE.skin=x.dataset.ekeq;saveGame();try{applyIdleDice()}catch(err){}ekoRender(`Założone: ${SKINS[SAVE.skin].name}.`)});
+  sh.querySelectorAll('[data-eku]').forEach(x=>x.onclick=()=>{const k=x.dataset.eku,it=EKO_UT[k],bb=ekoBuys();if(k!==ekoStock().ut||bb.n>=EKO_WK_MAX||SAVE.gr<it.price)return;
+    SAVE.gr-=it.price;bb.n++;ekoS()[k]=(ekoS()[k]||0)+it.n;stat('grSpent',it.price);stat('kupiec');saveGame();try{coinSfx(4);vibe(25);walletRender()}catch(err){}
+    ekoRender(`Kupione: ${it.name}. Działa na ${it.n} następne ${k==='map'?'wyprawy':'roboty w piecach'}.`)});
+  o.classList.add('show')}
+function ekoOpen(){EKO_TAB='sk';ekoRender()}
+{const _t=mktTap;mktTap=function(k){if(k==='kupiec'){try{sfxUI()}catch(e){}return ekoOpen()}return _t(k)}}
 MKT_ICON.caravan='<path d="M3 17V9a6 5 0 0 1 12 0v8M15 12h3l3 3v2M3 17h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7" cy="18.5" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="18.5" r="2" fill="none" stroke="currentColor" stroke-width="2"/>';
 {const d=MKT_SPOTS.door;delete MKT_SPOTS.door;MKT_SPOTS.kupiec={r:[.55,.12,1,.33],a:[.70,.215],icon:'caravan',name:'Wędrowny kupiec',sub:'Nowy towar co tydzień'};MKT_SPOTS.door=d}
 MKT_TALK.idle.push('Widziałeś wóz kupca zza morza? Co poniedziałek ma coś nowego.');
@@ -5830,6 +5838,9 @@ function ekoMapUse(before){const s=trS(),x=s.exp;if(!x||x===before||x.ekm||x.t1<
 .eko-sk.own{border-color:#e9c87399;background:#e9c87312}.eko-sk img{width:64px;height:64px;border-radius:12px;box-shadow:0 3px 8px #0008}.eko-sk b{font:800 14px/1.15 "Alegreya Sans";color:#f6ead0;min-height:2.3em;display:flex;align-items:center}
 .eko-sk .btn{margin:0;width:100%;min-height:40px;padding:0 4px;font-size:14px}
 .eko-have{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font:700 13px "Alegreya Sans";color:#f3dc9a;align-items:center}.eko-have span{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:10px;background:#e9c87322;border:1px solid #e9c87355}
+.eko-purse{display:inline-flex;gap:6px;margin:2px 0 10px;padding:5px 12px;border-radius:12px;background:#00000050;border:1px solid #e9c87366;font:600 14px "Alegreya Sans";color:#e2d2b0}.eko-purse b{color:#f3dc9a}
+.eko-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}.eko-tabs button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:14px;background:#00000045;border:1.5px solid #8a6a3a66;color:#e2d2b0;cursor:pointer;font:inherit;min-height:44px}
+.eko-tabs button.on{border-color:#e9c873;background:linear-gradient(160deg,#6a4a1888,#2a1a0c88);box-shadow:0 0 12px #e9c87333}.eko-tabs b{font:800 15px/1.1 "Alegreya Sans";color:#f6ead0}.eko-tabs small{font:600 12.5px/1.2 "Alegreya Sans";color:#cdbb98}
 .eko-who{margin-top:8px}.eko-who b{color:#f3dc9a}`;document.head.appendChild(st)}
 /* TEST: zlecenia z prawdziwym czasem (żeby było co skracać czeladnikiem) i przewijanie tygodnia kupca */
 if(KTEST){const bar=document.getElementById('ktestBar');if(bar){
@@ -5837,7 +5848,7 @@ if(KTEST){const bar=document.getElementById('ktestBar');if(bar){
     if(!J.mielerz){J.mielerz={t0:n-1e5,t1:n+60*60000,n:3,v:2,out:{wegiel:3},czt:1,eks:1};out.push('mielerz')}
     if(!s.ws){const ks=Object.keys(BT),k=ks.find(x=>s.bsch&&s.bsch[x])||ks[0];s.ws={k,q:1,t0:n,t1:n+60*60000,czt:1};out.push('stolarz ('+BT[k].name+')')}
     saveGame();toast(out.length?'Na godzinę pracują: '+out.join(' i ')+'. Wejdź do Kuźni albo Warsztatu i zapłać czeladnikowi.':'Piec i stolarz już pracują.',5000)};bar.appendChild(b);
-  const b2=document.createElement('button');b2.type='button';b2.textContent='Kupiec: nast. tydzień';b2.onclick=()=>{window.__ekoWk=(window.__ekoWk|0)+1;try{localStorage.setItem('kosci-test-ekowk',String(window.__ekoWk))}catch(e){}toast('Kupiec przywiózł towar z następnego tygodnia.');if($('#shop').classList.contains('show')&&shopTab==='kupiec')shopRender()};bar.appendChild(b2);
+  const b2=document.createElement('button');b2.type='button';b2.textContent='Kupiec: nast. tydzień';b2.onclick=()=>{window.__ekoWk=(window.__ekoWk|0)+1;try{localStorage.setItem('kosci-test-ekowk',String(window.__ekoWk))}catch(e){}toast('Kupiec przywiózł towar z następnego tygodnia.');if(trOv().classList.contains('show')&&trOv().querySelector('[data-ekx]'))ekoRender()};bar.appendChild(b2);
   try{window.__ekoWk=+localStorage.getItem('kosci-test-ekowk')||0}catch(e){}}}
 
 }
