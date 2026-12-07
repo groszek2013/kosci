@@ -975,7 +975,7 @@ function woodTex(W,H,o){
 function rot(c){const d=document.createElement('canvas');d.width=c.height;d.height=c.width;const g=d.getContext('2d');g.translate(d.width,0);g.rotate(Math.PI/2);g.drawImage(c,0,0);return d}
 
 /* zapis gry na urządzeniu: sakiewka, zakupy, ustawienia, statystyki, osiągnięcia */
-const VERSION='2.32';
+const VERSION='2.33';
 const SAVE={gr:200,owned:{skin:{ivory:1},spec:{},board:{oak:1},table:{tavern:1}},skin:'ivory',set:[],board:'oak',table:'tavern',diff:'normal',stake:20,target:4000,loanDay:'',vibe:true,stats:{},ach:{}};
 try{const s=JSON.parse(localStorage.getItem('kosci-save'));if(s)for(const k in s)SAVE[k]=(typeof s[k]==='object'&&s[k]&&!Array.isArray(s[k])&&typeof SAVE[k]==='object')?Object.assign(SAVE[k],s[k]):s[k];
   else{const old=JSON.parse(localStorage.getItem('kosci-stats')||'null');if(old){SAVE.stats.aiWins=old.w||0;SAVE.stats.aiLosses=old.l||0}const t=+localStorage.getItem('kosci-target');if(t)SAVE.target=t}}catch(e){}
@@ -3751,6 +3751,15 @@ function giftBurst(fx){
 }
 xmasSnowBuild();
 if(XPREV)setTimeout(()=>toast('St. Nicholas preview mode: only you can see this.'),2500);
+/* 2.33: stały pasek we wsi dla tych, którzy nie odebrali prezentu (sam herold znikał po 7 s) */
+(function(){const b=document.createElement('button');b.type='button';b.id='xgBan';b.hidden=true;
+  b.innerHTML='<i class="xg-box"></i><span><b>A gift from Santa is waiting!</b><small></small></span>';b.onclick=()=>{try{giftOpen()}catch(e){}};document.body.appendChild(b);
+  const st=document.createElement('style');st.textContent=`#xgBan{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 150px);white-space:nowrap;z-index:6;display:flex;align-items:center;gap:10px;max-width:92vw;padding:8px 14px 8px 10px;border-radius:14px;border:2px solid #ffd77a;background:linear-gradient(160deg,#b81f22,#5e0b0e);color:#fff6e0;text-align:left;box-shadow:0 4px 14px #000a,0 0 18px #ffd77a55;cursor:pointer;animation:xgPulse 2s ease-in-out infinite}
+   #xgBan[hidden],body:not(.vil) #xgBan,body.intav #xgBan,body.inboard #xgBan{display:none}#xgBan b{display:block;font:800 15px "Alegreya Sans"}#xgBan small{display:block;font:600 12px "Alegreya Sans";color:#ffe3b0}
+   #xgBan .xg-box{position:relative;flex:none;width:30px;height:26px;margin-top:4px;border-radius:4px;background:linear-gradient(90deg,#c8202a 0 40%,#ffd77a 40% 60%,#c8202a 60%);box-shadow:inset 0 -3px 0 #0003}#xgBan .xg-box::before{content:"";position:absolute;left:-3px;right:-3px;top:-7px;height:8px;border-radius:3px;background:linear-gradient(90deg,#e5473f 0 40%,#ffd77a 40% 60%,#e5473f 60%)}
+   @keyframes xgPulse{50%{box-shadow:0 4px 14px #000a,0 0 28px #ffd77aaa}}`;document.head.appendChild(st);
+  const up=()=>{try{const on=xmasGiftAvail()&&!XPREV&&!document.querySelector('.ov.show');b.hidden=!on;if(on)b.querySelector('small').textContent=xmasToday()===XMAS.open[XMAS.open.length-1]?'Last day! Claim it before midnight.':'Tap to open.'}catch(e){}};
+  setInterval(up,1500);setTimeout(up,500)})();
 
 /* ================= TROFEA: półka w skrzyni, dzwonki Mikołaja i puchary za miejsca 1–3 ================= */
 const TROPHY_XMAS_DAY='2026-12-06';

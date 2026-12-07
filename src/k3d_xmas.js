@@ -61,3 +61,12 @@ function giftBurst(fx){
 }
 xmasSnowBuild();
 if(XPREV)setTimeout(()=>toast('Tryb podglądu Mikołajek: widzisz to tylko Ty.'),2500);
+/* 2.33: stały pasek we wsi dla tych, którzy nie odebrali prezentu (sam herold znikał po 7 s) */
+(function(){const b=document.createElement('button');b.type='button';b.id='xgBan';b.hidden=true;
+  b.innerHTML='<i class="xg-box"></i><span><b>Prezent od Mikołaja czeka!</b><small></small></span>';b.onclick=()=>{try{giftOpen()}catch(e){}};document.body.appendChild(b);
+  const st=document.createElement('style');st.textContent=`#xgBan{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 150px);white-space:nowrap;z-index:6;display:flex;align-items:center;gap:10px;max-width:92vw;padding:8px 14px 8px 10px;border-radius:14px;border:2px solid #ffd77a;background:linear-gradient(160deg,#b81f22,#5e0b0e);color:#fff6e0;text-align:left;box-shadow:0 4px 14px #000a,0 0 18px #ffd77a55;cursor:pointer;animation:xgPulse 2s ease-in-out infinite}
+   #xgBan[hidden],body:not(.vil) #xgBan,body.intav #xgBan,body.inboard #xgBan{display:none}#xgBan b{display:block;font:800 15px "Alegreya Sans"}#xgBan small{display:block;font:600 12px "Alegreya Sans";color:#ffe3b0}
+   #xgBan .xg-box{position:relative;flex:none;width:30px;height:26px;margin-top:4px;border-radius:4px;background:linear-gradient(90deg,#c8202a 0 40%,#ffd77a 40% 60%,#c8202a 60%);box-shadow:inset 0 -3px 0 #0003}#xgBan .xg-box::before{content:"";position:absolute;left:-3px;right:-3px;top:-7px;height:8px;border-radius:3px;background:linear-gradient(90deg,#e5473f 0 40%,#ffd77a 40% 60%,#e5473f 60%)}
+   @keyframes xgPulse{50%{box-shadow:0 4px 14px #000a,0 0 28px #ffd77aaa}}`;document.head.appendChild(st);
+  const up=()=>{try{const on=xmasGiftAvail()&&!XPREV&&!document.querySelector('.ov.show');b.hidden=!on;if(on)b.querySelector('small').textContent=xmasToday()===XMAS.open[XMAS.open.length-1]?'Ostatni dzień! Odbierz do północy.':'Stuknij, żeby otworzyć.'}catch(e){}};
+  setInterval(up,1500);setTimeout(up,500)})();
