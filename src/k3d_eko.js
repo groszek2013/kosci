@@ -1,5 +1,5 @@
 /* ================= EKONOMIA 7.12 – TYLKO TEST (build.py: TMODS) do „wrzucaj” Patryka =================
-   1) karczmarz i gracz zaczynają na zmianę, 2) czeladnik za grosze kończy piece i stolarza, 3) Kościół: osobne duże przyciski Wyprawa / Szczęście / Prośba.
+   1) karczmarz i gracz zaczynają na zmianę, 2) czeladnik za grosze kończy piece i stolarza.
    Korzysta z ekoIco/EKO_ICO z k3d_kupiec.js. */
 /* ---------- 1. Karczmarz i gracz zaczynają partię na zmianę ----------
    Przegląd ekonomii 6.12: gdy zawsze zaczyna gracz, na trudnym przy stawce 500 gr wychodzi średnio ok. +128 gr na partię.
@@ -45,17 +45,3 @@ if(KTEST){const bar=document.getElementById('ktestBar');if(bar){
     if(!s.ws){const ks=Object.keys(BT),k=ks.find(x=>s.bsch&&s.bsch[x])||ks[0];s.ws={k,q:1,t0:n,t1:n+60*60000,czt:1};out.push('stolarz ('+BT[k].name+')')}
     saveGame();toast(out.length?'Na godzinę pracują: '+out.join(' i ')+'. Wejdź do Kuźni albo Warsztatu i zapłać czeladnikowi.':'Piec i stolarz już pracują.',5000)};bar.appendChild(b);
 }}
-/* ---------- 3. Kościół: osobne duże przyciski zamiast małych zakładek (Patryk 7.12) ---------- */
-{const _ks=kosSheet;kosSheet=function(note,tab){const r=_ks.apply(this,arguments);const sh=trOv().querySelector('.sheet'),box=sh&&sh.querySelector('.kos-tabs');if(!box)return r;
-  const e=trExp(),l=kosLuckLeft(),q=kosQ(),rq=q.done===dayKey(),req=kosReq();
-  const sub={exp:e?(e.t1>trNow()?'Wraca za '+trLeft(e.t1-trNow()):'Już na miejscu'):'Skróć drogę wyprawy',luck:l?'Działa: '+trLeft(l):'Darmowy przerzut',req:rq?'Na dziś zrobione':req.n+' × '+KOS_REQ_N[req.m]};
-  const ico={exp:'candles',luck:'prayer',req:'holy'},nm={exp:'Wyprawa',luck:'Szczęście',req:'Prośba'};
-  box.classList.add('kos-big');box.querySelectorAll('[data-tab]').forEach(b=>{const k=b.dataset.tab;b.setAttribute('aria-pressed',KOS_TAB===k);
-    b.innerHTML=`${kosIco(ico[k],30)}<b>${nm[k]}</b><small>${sub[k]}</small>${k==='req'&&!rq?'<i class="kos-dot" aria-label="nowa prośba"></i>':''}`});
-  return r}}
-{const st=document.createElement('style');st.textContent=`
-.kos-tabs.kos-big{gap:8px;padding:0;background:none;border:0;margin:6px 0 10px}
-.kos-tabs.kos-big button{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:96px;padding:10px 4px;border-radius:14px;background:#00000045;border:1.5px solid #8a6a3a66;color:#e2d2b0}
-.kos-tabs.kos-big button.on{border-color:#e9c873;background:linear-gradient(160deg,#6a4a1888,#2a1a0c88);box-shadow:0 0 12px #e9c87333}
-.kos-tabs.kos-big b{font:800 15px/1.1 "Alegreya Sans";color:#f6ead0}.kos-tabs.kos-big small{font:600 12px/1.2 "Alegreya Sans";color:#cdbb98;text-align:center}
-.kos-tabs.kos-big .kos-dot{position:absolute;top:7px;right:9px;width:10px;height:10px;border-radius:50%;background:#e9c873;box-shadow:0 0 8px #e9c873}`;document.head.appendChild(st)}
